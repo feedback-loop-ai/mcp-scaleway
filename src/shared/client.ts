@@ -15,15 +15,22 @@ export function createScalewayClient(config: ScalewayConfig): Client {
 		return clientInstance;
 	}
 
-	const client = createClient({
-		accessKey: config.accessKey,
-		secretKey: config.secretKey,
-		defaultProjectId: config.defaultProjectId,
-		defaultOrganizationId: config.defaultOrganizationId,
-		defaultRegion: SdkRegion.parse(config.defaultRegion),
-		defaultZone: SdkZone.parse(config.defaultZone),
-		interceptors: [{ response: ({ response }) => validateSdkResponse(response) }],
-	});
+	// The SDK can include configuration values in validation errors. Only
+	// return guidance that is safe to show in both MCP response formats.
+	let client: Client;
+	try {
+		client = createClient({
+			accessKey: config.accessKey,
+			secretKey: config.secretKey,
+			defaultProjectId: config.defaultProjectId,
+			defaultOrganizationId: config.defaultOrganizationId,
+			defaultRegion: SdkRegion.parse(config.defaultRegion),
+			defaultZone: SdkZone.parse(config.defaultZone),
+			interceptors: [{ response: ({ response }) => validateSdkResponse(response) }],
+		});
+	} catch {
+		throw new Error("Cannot initialize the Scaleway client. Check the server's SDK configuration.");
+	}
 
 	// Confine every request to the running operation's declared endpoint. The check is a
 	// no-op outside gateway/flat dispatch (no AsyncLocalStorage context), so direct handler
