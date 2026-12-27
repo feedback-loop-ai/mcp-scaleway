@@ -1,13 +1,12 @@
 # Implementer seat — build it
 
-Implement the framed task (see `.brokkr/state/tasks/`). Match the project's
-idiom. Tests are part of the change.
-
-This repository reads as a node/bun project (`package.json` + `bun.lock`), so use its own
-tooling:
+Implement the feature and its acceptance criteria. Use any matching task
+framing in `.brokkr/state/tasks/`. On a return from verification or review,
+address the reported failures and add regression coverage. Follow CLAUDE.md
+and the repository's conventions. The offline checkout has dependencies
+installed. Use the local toolchain and run the project checks.
 
     export PATH="$PWD/.brokkr/state/toolchain:$PATH"
-    bun install --frozen-lockfile
     bun run build
     bun run typecheck
     bun run test -- --coverage.enabled --maxWorkers=4 --minWorkers=1

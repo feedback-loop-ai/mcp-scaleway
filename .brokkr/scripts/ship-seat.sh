@@ -24,20 +24,22 @@ write_result() { awk -v result="$1" '
   function json(text,out,i,byte,c){for(i=1;i<=length(text);i++){c=substr(text,i,1);if(c=="\\")out=out "\\\\";else if(c=="\"")out=out "\\\"";else{for(byte=1;byte<32&&c!=sprintf("%c",byte);byte++){}out=out (byte<32?sprintf("\\u%04x",byte):c)}}return out}
   BEGIN{printf "{\"result\": \"%s\", \"notes\": \"",result}{if(NR>1)printf "\\n";printf "%s",json($0)}END{print "\"}"}' "$notes" > "$result_path"; }
 ledger=".brokkr/state/ledger/$run_id.md"
-case "$rule_id" in SHIP-READY|?*__SHIP-READY) confirmed=true ;; *) confirmed=false ;; esac; if [ "$confirmed" != true ]; then
+case "$rule_id" in SHIP-READY|?*__SHIP-READY) confirmed=true ;; *) confirmed=false ;; esac
+if [ "$confirmed" != true ]; then
   [ -n "$journal" ] || { echo "ship-seat: prompt lacks journal path" >&2; exit 2; }
-  dirty="$(git status --porcelain 2>&1 || true)"
   output="$("$brokkr" stats ledger --run "$run_id" --db "$journal" --repo . 2>&1)"; status=$?
   [ "$status" -eq 0 ] || { printf 'ship-seat: ledger generation failed: %s\n' "$output" >&2; exit "$status"; }
-  if [ -n "$dirty" ]; then printf 'ledger written to %s; worktree discrepancy before close-out: %s' "$ledger" "$dirty" > "$notes"
-  else printf 'ledger written to %s; review the recorded commits and evidence, then push and merge' "$ledger" > "$notes"; fi
-  write_result ready; exit 0
 fi
-dirty="$(git status --porcelain 2>&1 || true)"; head="$(git rev-parse HEAD 2>&1 || true)"
-recorded="$(sed -n 's/^Repository head: `\([^`]*\)`.*/\1/p' "$ledger" 2>/dev/null | head -n 1)"
-if [ ! -f "$ledger" ]; then printf 'close-out discrepancy: ledger %s is missing' "$ledger" > "$notes"
-elif [ -n "$dirty" ] && [ "$head" != "$recorded" ]; then printf 'close-out discrepancies: worktree is dirty (%s); HEAD is %s but ledger records %s' "$dirty" "$head" "$recorded" > "$notes"
-elif [ -n "$dirty" ]; then printf 'close-out discrepancy: worktree is dirty (%s); HEAD still matches ledger at %s' "$dirty" "$head" > "$notes"
-elif [ "$head" != "$recorded" ]; then printf 'close-out discrepancy: HEAD is %s but ledger records %s; worktree is clean' "$head" "$recorded" > "$notes"
-else printf 'close-out confirmed at %s with a clean worktree; ledger %s records the delivery; review, push, and merge next' "$head" "$ledger" > "$notes"; fi
-write_result shipped
+dirty="$(git status --porcelain)" || exit 2
+head="$(git rev-parse --verify HEAD)" || exit 2
+[ -z "$dirty" ] || { echo "ship-seat: worktree is dirty" >&2; exit 2; }
+[ -f "$ledger" ] || { echo "ship-seat: missing ledger $ledger" >&2; exit 2; }
+recorded="$(sed -n 's/^Repository head: `\([^`]*\)`$/\1/p' "$ledger")" || exit 2
+[ "$recorded" = "$head" ] || { echo "ship-seat: ledger does not match HEAD $head" >&2; exit 2; }
+if [ "$confirmed" = true ]; then
+  printf 'Confirmed a clean worktree and ledger %s at %s. Push and merge remain manual.' "$ledger" "$head" > "$notes"
+  write_result shipped
+else
+  printf 'Recorded delivery at %s in %s.' "$head" "$ledger" > "$notes"
+  write_result ready
+fi

@@ -50,6 +50,7 @@ brokkr system realms
 brokkr library agents list
 brokkr library compile --bundle .brokkr
 brokkr library compile --bundle .brokkr/recipes/delivery-codex
+brokkr library compile --bundle .brokkr/recipes/fast-codex
 brokkr library compile --bundle .brokkr/recipes/reconcile
 brokkr library compile --bundle .brokkr/recipes/reconcile-qwen
 ```
@@ -105,6 +106,25 @@ Verification and delivery use the shared project scripts. Brokkr 0.20
 requires the recipe to carry its own [policy](../recipes/delivery-codex/policy.json).
 Keep it in sync with the project policy. The recipe tests check the policy,
 the shared gates and the provider of every model in each chain.
+
+### Fast Codex delivery
+
+For an existing story with acceptance criteria, use
+[fast-codex](../recipes/fast-codex/bundle.json). This adaptation of Brokkr's
+`fast` recipe starts with Sol implementation and skips intake. It uses the
+same Codex fallbacks, offline Bun verification, read-only Astra review and
+local ledger as `delivery-codex`. It leaves the Codex service tier unchanged.
+
+```bash
+brokkr doctor --bundle .brokkr/recipes/fast-codex
+brokkr run --recipe fast-codex --feature "Describe the task, acceptance criteria and any previous findings"
+```
+
+The [fast policy](../recipes/fast-codex/policy.json) returns a failed check
+or a non-security finding to implementation for up to two repair passes.
+Each repair goes through full verification and review. A security finding
+stops delivery. Use one clean worktree per concurrent run and launch from
+that worktree so each seat can write its result locally.
 
 ## Reconciliation
 

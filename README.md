@@ -1747,6 +1747,8 @@ brokkr run --feature "Describe the change and its acceptance criteria"
 For [Codex-only delivery](.brokkr/agents/README.md#codex-only-delivery), run
 `brokkr run --recipe delivery-codex --feature "Describe the change and its acceptance criteria"`.
 This keeps the same verification, read-only review and delivery rules.
+For a fully specified story, [fast-codex](.brokkr/agents/README.md#fast-codex-delivery)
+starts at implementation and can return failed checks to the implementer.
 
 The verification gate needs Bun and Node inside its offline workspace.
 [Setup instructions](.brokkr/agents/README.md#toolchain) cover user-local Bun installs.
