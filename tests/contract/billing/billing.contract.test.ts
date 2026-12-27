@@ -622,6 +622,56 @@ describe("invoice reconciliation over the SDK HTTP transport", () => {
 			}
 		});
 
+		it("validates signed Money on both MCP interfaces", async () => {
+			const client = await connect(createServer({ mode: "both", filters: { tools: [op] } }));
+			const fields = "untaxed_value" in line ? [amount, "untaxed_value"] : [amount];
+			const limit = 999_999_999;
+			try {
+				for (const call of [
+					{ name: "scaleway_read", arguments: { op, params: { invoice_id } } },
+					{ name: `scaleway_${op}`, arguments: { invoice_id } },
+				]) {
+					const read = async (field: string, value: typeof money) => {
+						const body = { [collection]: [{ ...line, [field]: value }], total_count: 1 };
+						http.mockResolvedValueOnce(Response.json(body));
+						return { body, result: await client.callTool(call) };
+					};
+					for (const field of fields) {
+						for (const invalid of [
+							{ currency_code: "EURO" },
+							{ currency_code: "E2R" },
+							{ units: 0, nanos: limit + 1 },
+							{ units: 0, nanos: -limit - 1 },
+							{ units: 1, nanos: -1 },
+							{ units: -1, nanos: 1 },
+						]) {
+							const { result } = await read(field, { ...money, ...invalid });
+							expect(result.isError).toBe(true);
+							expect(textJson(result).error).toEqual({
+								type: "server_error",
+								statusCode: 502,
+								message: "Invalid upstream response (invalid_schema)",
+							});
+						}
+						for (const [units, nanos] of [
+							[1, limit],
+							[-1, -limit],
+							[0, limit],
+							[0, -limit],
+							[1, 0],
+							[-1, 0],
+						]) {
+							const { body, result } = await read(field, { ...money, units, nanos });
+							expect(textJson(result)).toEqual(body);
+							expect(result.structuredContent).toEqual({ format: "json", data: body });
+						}
+					}
+				}
+			} finally {
+				await client.close();
+			}
+		});
+
 		it("rejects malformed IDs and pagination before sending a request", async () => {
 			const client = await connect(createServer({ filters: { tools: [op] } }));
 			try {

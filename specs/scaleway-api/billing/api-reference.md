@@ -26,9 +26,9 @@ Offset-based via `page` (1-indexed) and `page_size`. List responses return
 
 | Field | Type | Description |
 |-------|------|-------------|
-| currency_code | string | ISO 4217 currency code (e.g. `EUR`) |
+| currency_code | string | Three uppercase letters for the ISO 4217 currency code (e.g. `EUR`) |
 | units | number | Whole units of the amount |
-| nanos | number | Nano units (10^-9) of the amount (0-999,999,999) |
+| nanos | number | Nano units (10^-9) from −999,999,999 through 999,999,999 inclusive. Nonzero nanos must match the sign of nonzero units. Zero units allow either sign. |
 
 ### Consumption
 
@@ -257,6 +257,7 @@ The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirr
 corroborates the fields, pagination and paths. Its supplied `converted.json`
 SHA-256 is `f273d1454354299e5809ef2d74594ae4015b7cc8ceb90d1829bc5eee46148535`.
 The [SDK projection](../../../scripts/contract-overrides/billing-lines.json)
-uses the existing Billing Money schema and adds required collection and count
-checks for MCP. This evidence establishes the offline contract. Live
+checks the collection and count and applies the Money rules from
+`@scaleway/sdk-client` 2.19.0 (`dist/scw/custom-types.d.ts`) to invoice and
+discount lines. This evidence establishes the offline contract. Live
 availability remains unverified.

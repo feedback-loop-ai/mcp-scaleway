@@ -113453,11 +113453,14 @@
 					"google.type.Money": {
 						"properties": {
 							"currency_code": {
-								"type": "string"
+								"type": "string",
+								"pattern": "^[A-Z]{3}$"
 							},
 							"nanos": {
 								"format": "int32",
-								"type": "integer"
+								"type": "integer",
+								"minimum": -999999999,
+								"maximum": 999999999
 							},
 							"units": {
 								"format": "int64",
@@ -113466,7 +113469,43 @@
 								"maximum": 9007199254740991
 							}
 						},
-						"type": "object"
+						"type": "object",
+						"allOf": [
+							{
+								"if": {
+									"required": ["units"],
+									"properties": {
+										"units": {
+											"minimum": 1
+										}
+									}
+								},
+								"then": {
+									"properties": {
+										"nanos": {
+											"minimum": 0
+										}
+									}
+								}
+							},
+							{
+								"if": {
+									"required": ["units"],
+									"properties": {
+										"units": {
+											"maximum": -1
+										}
+									}
+								},
+								"then": {
+									"properties": {
+										"nanos": {
+											"maximum": 0
+										}
+									}
+								}
+							}
+						]
 					}
 				}
 			}
