@@ -299,7 +299,8 @@
 						},
 						"memory": {
 							"type": "integer",
-							"format": "uint64"
+							"format": "uint64",
+							"maximum": 9007199254740991
 						},
 						"architecture": {
 							"type": "string",
@@ -328,23 +329,28 @@
 								},
 								"private_network_bandwidth": {
 									"type": "integer",
-									"format": "uint64"
+									"format": "uint64",
+									"maximum": 9007199254740991
 								},
 								"block_bandwidth": {
 									"type": "integer",
-									"format": "uint64"
+									"format": "uint64",
+									"maximum": 9007199254740991
 								},
 								"internet_bandwidth": {
 									"type": "integer",
-									"format": "uint64"
+									"format": "uint64",
+									"maximum": 9007199254740991
 								},
 								"l_ssd_size": {
 									"type": "integer",
-									"format": "uint64"
+									"format": "uint64",
+									"maximum": 9007199254740991
 								},
 								"scratch_size": {
 									"type": "integer",
-									"format": "uint64"
+									"format": "uint64",
+									"maximum": 9007199254740991
 								},
 								"scratch_volumes_count": {
 									"type": "integer",
@@ -371,7 +377,8 @@
 								},
 								"memory": {
 									"type": "integer",
-									"format": "uint64"
+									"format": "uint64",
+									"maximum": 9007199254740991
 								}
 							}
 						},

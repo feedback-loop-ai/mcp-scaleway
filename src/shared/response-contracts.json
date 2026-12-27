@@ -114649,7 +114649,8 @@
 							},
 							"domains_count": {
 								"type": "integer",
-								"format": "uint64"
+								"format": "uint64",
+								"maximum": 9007199254740991
 							},
 							"roles": {
 								"type": "object",
@@ -115430,6 +115431,7 @@
 							},
 							"size": {
 								"format": "uint64",
+								"maximum": 9007199254740991,
 								"type": "integer"
 							},
 							"use_all_available_space": {
@@ -115725,6 +115727,7 @@
 						"properties": {
 							"bandwidth_in_bps": {
 								"format": "uint64",
+								"maximum": 9007199254740991,
 								"type": "integer"
 							}
 						},
@@ -115734,6 +115737,7 @@
 						"properties": {
 							"bandwidth_in_bps": {
 								"format": "uint64",
+								"maximum": 9007199254740991,
 								"type": "integer"
 							}
 						},
@@ -116126,7 +116130,9 @@
 						"properties": {
 							"id": {
 								"type": "string",
-								"format": "uuid"
+								"format": "uuid",
+								"minLength": 36,
+								"maxLength": 36
 							},
 							"name": {
 								"type": "string"
@@ -116136,7 +116142,9 @@
 								"properties": {
 									"id": {
 										"type": "string",
-										"format": "uuid"
+										"format": "uuid",
+										"minLength": 36,
+										"maxLength": 36
 									},
 									"name": {
 										"type": "string"
@@ -116146,7 +116154,8 @@
 							},
 							"size": {
 								"type": ["integer", "null"],
-								"format": "uint64"
+								"format": "uint64",
+								"maximum": 9007199254740991
 							},
 							"status": {
 								"type": "string",
@@ -116163,11 +116172,15 @@
 							},
 							"project_id": {
 								"type": "string",
-								"format": "uuid"
+								"format": "uuid",
+								"minLength": 36,
+								"maxLength": 36
 							},
 							"organization_id": {
 								"type": "string",
-								"format": "uuid"
+								"format": "uuid",
+								"minLength": 36,
+								"maxLength": 36
 							},
 							"tags": {
 								"type": "array",
@@ -117389,7 +117402,8 @@
 							},
 							"memory": {
 								"type": "integer",
-								"format": "uint64"
+								"format": "uint64",
+								"maximum": 9007199254740991
 							},
 							"architecture": {
 								"type": "string",
@@ -117418,23 +117432,28 @@
 									},
 									"private_network_bandwidth": {
 										"type": "integer",
-										"format": "uint64"
+										"format": "uint64",
+										"maximum": 9007199254740991
 									},
 									"block_bandwidth": {
 										"type": "integer",
-										"format": "uint64"
+										"format": "uint64",
+										"maximum": 9007199254740991
 									},
 									"internet_bandwidth": {
 										"type": "integer",
-										"format": "uint64"
+										"format": "uint64",
+										"maximum": 9007199254740991
 									},
 									"l_ssd_size": {
 										"type": "integer",
-										"format": "uint64"
+										"format": "uint64",
+										"maximum": 9007199254740991
 									},
 									"scratch_size": {
 										"type": "integer",
-										"format": "uint64"
+										"format": "uint64",
+										"maximum": 9007199254740991
 									},
 									"scratch_volumes_count": {
 										"type": "integer",
@@ -117461,7 +117480,8 @@
 									},
 									"memory": {
 										"type": "integer",
-										"format": "uint64"
+										"format": "uint64",
+										"maximum": 9007199254740991
 									}
 								}
 							},

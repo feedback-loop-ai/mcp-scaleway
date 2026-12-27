@@ -197,25 +197,22 @@ describe("epic #85 response and setup boundaries", () => {
 		expect(http).not.toHaveBeenCalled();
 	});
 
-	it.each([
-		["instances_list_dedicated_pools", "dedicated_pools"],
-		["instances_list_dedicated_pool_server_types", "server_types"],
-		["file_storage_list_snapshots", "snapshots"],
-		["mailbox_list_forwardings", "forwardings"],
-		["audit_trail_list_custom_alert_rule_fields", "fields"],
-	])("preserves safe totals and rejects rounded raw JSON counts for %s", async (op, collection) => {
+	async function checkUint64(op: string, body: object) {
+		// Substitute the literal after serialization so the mock sends the exact wire digits.
+		const template = JSON.stringify(body);
 		await invokeBoth(op, async (invoke) => {
-			const respond = (count: string) =>
+			const respond = (value: string) =>
 				http.mockResolvedValueOnce(
-					new Response(`{"${collection}":[],"total_count":${count}}`, {
+					new Response(template.replace('"uint64"', value), {
 						headers: { "content-type": "application/json" },
 					}),
 				);
 			respond("9007199254740991");
-			const page = textJson(await invoke());
-			expect(page.totalCount ?? page.total_count).toBe(Number.MAX_SAFE_INTEGER);
-			for (const count of ["9007199254740992", "9007199254740993", "18446744073709551616"]) {
-				respond(count);
+			const valid = await invoke();
+			expect(valid.isError).not.toBe(true);
+			expect(JSON.stringify(valid.structuredContent)).toContain("9007199254740991");
+			for (const value of ["9007199254740992", "9007199254740993", "18446744073709551616"]) {
+				respond(value);
 				const result = await invoke();
 				expect(result.isError).toBe(true);
 				expect(textJson(result).error).toMatchObject({
@@ -223,6 +220,94 @@ describe("epic #85 response and setup boundaries", () => {
 					message: expect.stringContaining("invalid_schema"),
 				});
 			}
+		});
+	}
+
+	it.each([
+		["instances_list_dedicated_pools", "dedicated_pools"],
+		["instances_list_dedicated_pool_server_types", "server_types"],
+		["file_storage_list_snapshots", "snapshots"],
+		["mailbox_list_forwardings", "forwardings"],
+		["audit_trail_list_custom_alert_rule_fields", "fields"],
+	])("preserves safe totals and rejects rounded raw JSON counts for %s", async (op, collection) => {
+		await checkUint64(op, { [collection]: [], total_count: "uint64" });
+	});
+
+	const snapshot = wireValue("file-storage-sdk", {
+		$ref: "#/components/schemas/Snapshot",
+	}) as Record<string, unknown>;
+	it.each(["file_storage_create_snapshot", "file_storage_list_snapshots"])(
+		"requires bare UUIDs in every snapshot ID field for %s",
+		async (op) => {
+			const urn = `urn:uuid:${project}`;
+			await invokeBoth(op, async (invoke) => {
+				for (const fields of [
+					{ id: urn },
+					{ parent_filesystem: { id: urn, name: "parent" } },
+					{ project_id: urn },
+					{ organization_id: urn },
+				]) {
+					const invalid = { ...snapshot, ...fields };
+					const body =
+						op === "file_storage_list_snapshots"
+							? { snapshots: [snapshot, invalid], total_count: 2 }
+							: invalid;
+					http.mockResolvedValueOnce(Response.json(body));
+					const result = await invoke();
+					expect(result.isError).toBe(true);
+					expect(textJson(result).error).toMatchObject({
+						statusCode: 502,
+						message: expect.stringContaining("invalid_schema"),
+					});
+				}
+			});
+		},
+	);
+
+	it("checks snapshot byte counts in single and list responses", async () => {
+		const item = { ...snapshot, size: "uint64" };
+		await checkUint64("file_storage_create_snapshot", item);
+		await checkUint64("file_storage_list_snapshots", { snapshots: [item], total_count: 1 });
+	});
+
+	it.each([
+		{ memory: "uint64" },
+		{ gpu_info: { memory: "uint64" } },
+		...[
+			"private_network_bandwidth",
+			"block_bandwidth",
+			"internet_bandwidth",
+			"l_ssd_size",
+			"scratch_size",
+		].map((field) => ({ limits: { [field]: "uint64" } })),
+	])("checks dedicated pool server type integers in %j", async (item) => {
+		await checkUint64("instances_list_dedicated_pool_server_types", {
+			server_types: [{ name: "test", ...item }],
+			total_count: 1,
+		});
+	});
+
+	it.each(["public_bandwidth", "private_network"])(
+		"checks %s on commitment responses",
+		async (type) => {
+			await checkUint64("elastic_metal_update_server_commitment", {
+				id: commitment.server_id,
+				options: [{ type, [type]: { bandwidth_in_bps: "uint64" } }],
+			});
+		},
+	);
+
+	it("checks partition sizes on commitment responses", async () => {
+		await checkUint64("elastic_metal_upgrade_server_commitment", {
+			id: commitment.server_id,
+			install: { partitioning_schema: { disks: [{ partitions: [{ size: "uint64" }] }] } },
+		});
+	});
+
+	it("checks the domain count for each contact", async () => {
+		await checkUint64("domain_registrar_list_contacts", {
+			contacts: [{ domains_count: "uint64" }],
+			total_count: 1,
 		});
 	});
 

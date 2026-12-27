@@ -93,6 +93,7 @@ MCP layer normalizes this to `{ items, totalCount, page, pageSize }` via
 - Response: `{ contacts: ContactRoles[], total_count: number }`
 - Each item wraps the same [Contact](#contact) under `contact`, alongside `roles`,
   `domains_count` and `compatibility_states`. Use `items[].contact.id` in the MCP response.
+- `domains_count` accepts integers from 0 through 9007199254740991. Larger values yield `502 invalid_schema`.
 - The pinned SDK defines [ListContacts](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L5069),
   [ListContactsResponse](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L2829)
   and [ContactRoles](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L2345).

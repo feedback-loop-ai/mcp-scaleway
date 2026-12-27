@@ -57,7 +57,12 @@ the same protection. The [transport tests](../tests/contract/transport/guarded-j
 exercise both input and output handling with the SDK logger enabled.
 
 The new list operations accept `total_count` from 0 through 9007199254740991.
-A larger count produces `502 invalid_schema` before pagination to avoid rounding.
+The same bound applies to snapshot sizes, dedicated pool server memory and uint64
+limits, Elastic Metal commitment bandwidths and partition sizes, and contact
+domain counts. Larger values yield `502 invalid_schema` to prevent rounding.
+Snapshot IDs, including the parent filesystem, project and organization IDs,
+must be bare 36-character UUIDs in both single and list responses.
+
 Both dedicated pool lists require a nonempty string for a continuation token.
 An omitted or null token ends pagination. An empty string yields `502 invalid_schema`.
 

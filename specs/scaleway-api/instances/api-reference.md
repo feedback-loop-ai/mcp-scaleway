@@ -192,6 +192,8 @@ Responses preserve upstream snake_case fields.
 - Query accepts only the two cursor parameters.
 - Response `{ server_types: DedicatedPoolServerType[], total_count: uint64, next_page_token: string | null }`
 
+Memory, GPU memory and the bandwidth and storage limits must fit in the safe integer range 0 through 9007199254740991. Larger values yield `502 invalid_schema`.
+
 ### Update dedicated pool
 
 `PATCH /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}`

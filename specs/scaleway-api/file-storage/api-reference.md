@@ -111,10 +111,10 @@ The [SDK entity](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8
 
 | Wire fields | Type |
 | --- | --- |
-| `id`, `project_id`, `organization_id` | UUID strings |
+| `id`, `project_id`, `organization_id` | Bare 36-character UUID strings |
 | `name`, `region`, `srn` | Strings |
-| `parent_filesystem` | Object with UUID `id` and string `name`, or null after parent deletion |
-| `size` | Unsigned byte count or null |
+| `parent_filesystem` | Object with a bare 36-character UUID `id` and string `name`, or null after parent deletion |
+| `size` | Byte count from 0 through 9007199254740991 or null |
 | `created_at`, `updated_at` | RFC 3339 timestamps or null |
 | `tags` | Array of strings |
 | `status` | `unknown_status`, `available`, `error`, `creating`, `deleting`, `deleted`, `locked`, `cloning` |

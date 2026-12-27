@@ -143,7 +143,7 @@ export const Snapshot = z.object({
 	id: z.string().uuid(),
 	name: z.string(),
 	parent_filesystem: z.object({ id: z.string().uuid(), name: z.string() }).nullable(),
-	size: z.number().int().nonnegative().nullable(),
+	size: z.number().int().nonnegative().safe().nullable(),
 	status: SnapshotStatus,
 	project_id: z.string().uuid(),
 	organization_id: z.string().uuid(),
