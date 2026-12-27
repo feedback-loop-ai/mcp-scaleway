@@ -352,7 +352,7 @@ export type MailboxForwarding = z.infer<typeof MailboxForwarding>;
 
 export const ListForwardingsResponse = z.object({
 	forwardings: z.array(Forwarding),
-	total_count: z.number().int().nonnegative(),
+	total_count: z.number().int().nonnegative().safe(),
 });
 export type ListForwardingsResponse = z.infer<typeof ListForwardingsResponse>;
 

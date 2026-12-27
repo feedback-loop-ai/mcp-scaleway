@@ -156,11 +156,13 @@
 						},
 						"start_date": {
 							"type": ["string", "null"],
-							"format": "date-time"
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 						},
 						"stop_date": {
 							"type": ["string", "null"],
-							"format": "date-time"
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 						},
 						"unit_price": {
 							"$ref": "#/components/schemas/google.type.Money"

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Rfc3339Timestamp } from "../../shared/types.js";
 
 // ── Enums ──────────────────────────────────────────────────────────────────
 
@@ -236,15 +237,7 @@ const ExtensionFr = z
 			association_info: z
 				.object(
 					{
-						// Zod's datetime check allows omitted seconds and unrestricted offsets.
-						publication_jo: z
-							.string()
-							.datetime({ offset: true })
-							.regex(
-								/T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/,
-								"Use RFC 3339 with seconds and a valid UTC offset",
-							)
-							.nullable(),
+						publication_jo: Rfc3339Timestamp.nullable(),
 						publication_jo_page: z.number().int().min(0).max(4294967295),
 					},
 					privateField,

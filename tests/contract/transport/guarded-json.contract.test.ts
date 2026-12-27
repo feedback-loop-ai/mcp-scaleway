@@ -6,6 +6,7 @@ import { loadAuthConfig } from "../../../src/shared/auth.js";
 import { createScalewayClient, resetClient } from "../../../src/shared/client.js";
 import { usesGuardedJson } from "../../../src/shared/response-validation.js";
 import { withRouteContext } from "../../../src/shared/route-guard.js";
+import { successFixture, wireCatalog, wireValue } from "../../helpers/wire-fixtures.js";
 import { connect, textJson } from "../../unit/gateway/fixtures.js";
 
 // The SDK binds its HTTP implementation when imported, before beforeEach runs.
@@ -112,5 +113,141 @@ describe("guarded JSON transport", () => {
 
 	it("keeps unregistered names out of the guarded JSON route selection", () => {
 		expect(usesGuardedJson("unknown")).toBe(false);
+	});
+});
+
+// The operation keys select the exact method and path in tests/parity-matrix.json
+// and the corresponding entry in specs/scaleway-api/<service>/api-reference.md.
+describe("epic #85 response and setup boundaries", () => {
+	const inputs: Record<string, Record<string, unknown>> = examples;
+	async function invokeBoth(
+		op: string,
+		check: (invoke: () => Promise<Record<string, unknown>>) => Promise<void>,
+	) {
+		const name = `scaleway_${op}`;
+		const params = inputs[name];
+		const method = wireCatalog.routes[name][0].method;
+		const client = await connect(createServer({ mode: "both", filters: { tools: [op] } }));
+		try {
+			await check(() =>
+				client.callTool({
+					name: method === "GET" ? "scaleway_read" : "scaleway_call",
+					arguments: { op, params },
+				}),
+			);
+			await check(() => client.callTool({ name, arguments: params }));
+		} finally {
+			await client.close();
+		}
+	}
+
+	it.each([
+		"mailbox_create_forwarding",
+		"mailbox_list_forwardings",
+		"mailbox_get_forwarding",
+		"mailbox_update_forwarding",
+		"mailbox_delete_forwarding",
+		"mailbox_get_mailbox_forwarding",
+		"mailbox_update_mailbox_forwarding",
+		"audit_trail_list_custom_alert_rule_fields",
+		"audit_trail_get_custom_alert_rule",
+		"audit_trail_get_trail",
+		"audit_trail_update_trail",
+		"containers_get_private_endpoint_ca",
+	])("reports invalid local SDK configuration before dispatch for %s", async (op) => {
+		vi.stubEnv("SCW_DEFAULT_ZONE", diagnostic);
+		await invokeBoth(op, async (invoke) => {
+			const result = await invoke();
+			const error = {
+				type: "server_error",
+				statusCode: 500,
+				message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+			};
+			expect(result.isError).toBe(true);
+			expect(result.structuredContent).toMatchObject({ data: { error } });
+			expect(textJson(result)).toEqual({ error });
+			expect(JSON.stringify(result)).not.toContain(diagnostic);
+		});
+		expect(http).not.toHaveBeenCalled();
+	});
+
+	it.each([
+		["instances_list_dedicated_pools", "dedicated_pools"],
+		["instances_list_dedicated_pool_server_types", "server_types"],
+		["file_storage_list_snapshots", "snapshots"],
+		["mailbox_list_forwardings", "forwardings"],
+		["audit_trail_list_custom_alert_rule_fields", "fields"],
+	])("preserves safe totals and rejects rounded raw JSON counts for %s", async (op, collection) => {
+		await invokeBoth(op, async (invoke) => {
+			const respond = (count: string) =>
+				http.mockResolvedValueOnce(
+					new Response(`{"${collection}":[],"total_count":${count}}`, {
+						headers: { "content-type": "application/json" },
+					}),
+				);
+			respond("9007199254740991");
+			const page = textJson(await invoke());
+			expect(page.totalCount ?? page.total_count).toBe(Number.MAX_SAFE_INTEGER);
+			for (const count of ["9007199254740992", "9007199254740993", "18446744073709551616"]) {
+				respond(count);
+				const result = await invoke();
+				expect(result.isError).toBe(true);
+				expect(textJson(result).error).toMatchObject({
+					statusCode: 502,
+					message: expect.stringContaining("invalid_schema"),
+				});
+			}
+		});
+	});
+
+	const timestamps = ["created_at", "updated_at"];
+	it.each([
+		{ op: "file_storage_create_snapshot", fields: timestamps },
+		{ op: "file_storage_update_snapshot", fields: timestamps },
+		{ op: "file_storage_delete_snapshot", fields: timestamps },
+		{ op: "file_storage_get_snapshot", fields: timestamps },
+		{ op: "audit_trail_get_custom_alert_rule", fields: timestamps },
+		{
+			op: "file_storage_list_snapshots",
+			fields: timestamps,
+			collection: "snapshots",
+			model: "Snapshot",
+		},
+		{
+			op: "billing_list_invoice_lines",
+			fields: ["start_date", "stop_date"],
+			collection: "invoice_lines",
+			model: "scaleway.billing.v2beta1.InvoiceLine",
+		},
+	])("checks RFC 3339 offsets on $op", async ({ op, fields, collection, model }) => {
+		const [route] = wireCatalog.routes[`scaleway_${op}`];
+		const contract =
+			wireCatalog.documents[route.area].paths[route.sourcePath][route.method.toLowerCase()];
+		const fixture = successFixture(route.area, contract);
+		const body = JSON.parse(fixture.body as string);
+		const item = collection
+			? wireValue(route.area, { $ref: `#/components/schemas/${model}` })
+			: body;
+		if (collection) {
+			body[collection] = [{ ...item }, item];
+			body.total_count = 2;
+		}
+		await invokeBoth(op, async (invoke) => {
+			for (const field of fields) {
+				item[field] = "2027-01-02T03:04:05+0530";
+				http.mockResolvedValueOnce(Response.json(body));
+				const result = await invoke();
+				expect(result.isError).toBe(true);
+				expect(textJson(result).error).toMatchObject({
+					statusCode: 502,
+					message: expect.stringContaining("invalid_schema"),
+				});
+				item[field] = "2027-01-02t03:04:05+05:30";
+			}
+			http.mockResolvedValueOnce(Response.json(body));
+			const result = await invoke();
+			expect(result.isError).not.toBe(true);
+			expect(JSON.stringify(result.structuredContent)).toContain("2027-01-02t03:04:05+05:30");
+		});
 	});
 });

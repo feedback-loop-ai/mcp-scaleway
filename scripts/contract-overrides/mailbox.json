@@ -352,7 +352,8 @@
 						"total_count": {
 							"type": "integer",
 							"format": "uint64",
-							"minimum": 0
+							"minimum": 0,
+							"maximum": 9007199254740991
 						},
 						"forwardings": {
 							"type": "array",

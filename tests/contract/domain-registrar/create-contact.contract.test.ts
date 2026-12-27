@@ -283,15 +283,36 @@ describe("project contact through the MCP server and SDK transport", () => {
 		"2026-01-01T00:00:00Z",
 		"2026-01-01T00:00:00.123+01:30",
 		"2026-01-01T00:00:00-06:00",
+		"2027-01-02t03:04:05+05:30",
+		"2027-01-02t03:04:05z",
 		null,
 	])("round-trips the French publication date %s", async (publication_jo) => {
 		await connect();
 		const extension_fr = association(publication_jo);
 		const stored = { ...contact, extension_fr };
-		http.mockResolvedValueOnce(json(stored));
-		const result = await call(tool, { ...input, extension_fr });
-		expect(result.structuredContent).toEqual({ format: "json", data: stored });
-		expect(await http.mock.calls[0][0].json()).toMatchObject({ extension_fr });
+		const entry = { contact: stored, roles: {}, domains_count: 0, compatibility_states: {} };
+		for (const flat of [false, true]) {
+			http
+				.mockResolvedValueOnce(json(stored))
+				.mockResolvedValueOnce(json(stored))
+				.mockResolvedValueOnce(json({ contacts: [entry], total_count: 1 }));
+			const params = { ...input, extension_fr };
+			const result = flat ? await call(tool, params) : await create(params);
+			expect(result.structuredContent).toEqual({ format: "json", data: stored });
+			expect(await http.mock.calls.at(-1)?.[0].json()).toMatchObject({ extension_fr });
+			const get = "domain_registrar_get_contact";
+			const lookup = { contact_id: stored.id };
+			const read = flat
+				? await call(`scaleway_${get}`, lookup)
+				: await call("scaleway_read", { op: get, params: lookup });
+			expect(read.structuredContent).toEqual({ format: "json", data: stored });
+			const list = "domain_registrar_list_contacts";
+			const scope = { project_id: project };
+			const page = flat
+				? await call(`scaleway_${list}`, scope)
+				: await call("scaleway_read", { op: list, params: scope });
+			expect(page.structuredContent).toMatchObject({ data: { items: [entry] } });
+		}
 	});
 
 	it.each([

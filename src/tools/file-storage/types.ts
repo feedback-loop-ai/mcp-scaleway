@@ -1,5 +1,10 @@
 import { z } from "zod";
-import { PaginationParams, ScalewayRegion, ScalewayZone } from "../../shared/types.js";
+import {
+	PaginationParams,
+	Rfc3339Timestamp,
+	ScalewayRegion,
+	ScalewayZone,
+} from "../../shared/types.js";
 
 // --- Enums ---
 
@@ -143,8 +148,8 @@ export const Snapshot = z.object({
 	project_id: z.string().uuid(),
 	organization_id: z.string().uuid(),
 	tags: z.array(z.string()),
-	created_at: z.string().datetime({ offset: true }).nullable(),
-	updated_at: z.string().datetime({ offset: true }).nullable(),
+	created_at: Rfc3339Timestamp.nullable(),
+	updated_at: Rfc3339Timestamp.nullable(),
 	region: z.string(),
 	srn: z.string(),
 });
@@ -152,7 +157,7 @@ export type Snapshot = z.infer<typeof Snapshot>;
 
 export const ListSnapshotsResponse = z.object({
 	snapshots: z.array(Snapshot),
-	total_count: z.number().int().nonnegative(),
+	total_count: z.number().int().nonnegative().safe(),
 });
 export type ListSnapshotsResponse = z.infer<typeof ListSnapshotsResponse>;
 

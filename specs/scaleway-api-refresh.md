@@ -52,6 +52,11 @@ changing the caller's logger. The contact lookup and list operations share
 the same protection. The [transport tests](../tests/contract/transport/guarded-json.contract.test.ts)
 exercise both input and output handling with the SDK logger enabled.
 
+The new list operations accept `total_count` from 0 through 9007199254740991.
+A larger count produces `502 invalid_schema` before pagination to avoid rounding.
+Contact publication dates, snapshot and custom alert timestamps, and invoice
+line dates accept lowercase `t` and `z`. Numeric offsets require a colon.
+
 ## Offline checks
 
 The contract suite uses mocked HTTP. Run `bun run test:parity` to check the

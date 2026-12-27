@@ -1,7 +1,11 @@
 import { urlParams } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
-import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import {
+	ClientInitializationError,
+	formatErrorResponse,
+	mapScalewayError,
+} from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
 import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import type {
@@ -185,6 +189,9 @@ export async function handleDeleteAuditTrailExportJob(params: DeleteAuditTrailEx
 }
 
 function auditTrailRequestError(error: unknown) {
+	if (error instanceof ClientInitializationError) {
+		return formatErrorResponse(mapScalewayError(error));
+	}
 	const { type, statusCode } = mapScalewayError(error);
 	return formatErrorResponse({
 		type,

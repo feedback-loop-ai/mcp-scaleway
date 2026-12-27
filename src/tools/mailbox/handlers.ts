@@ -2,7 +2,11 @@ import { urlParams } from "@scaleway/sdk-client";
 import type { ZodType } from "zod";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
-import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import {
+	ClientInitializationError,
+	formatErrorResponse,
+	mapScalewayError,
+} from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
 import { UpstreamResponseError } from "../../shared/response-validation.js";
 import { Forwarding, ListForwardingsResponse, MailboxForwarding } from "./types.js";
@@ -352,7 +356,7 @@ function validateForwarding<T>(schema: ZodType<T>, response: T) {
 }
 
 function forwardingError(error: unknown) {
-	if (error instanceof UpstreamResponseError) {
+	if (error instanceof ClientInitializationError || error instanceof UpstreamResponseError) {
 		return formatErrorResponse(mapScalewayError(error));
 	}
 	const { type, statusCode } = mapScalewayError(error);

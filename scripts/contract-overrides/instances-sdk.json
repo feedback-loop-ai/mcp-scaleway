@@ -398,7 +398,8 @@
 						},
 						"total_count": {
 							"type": "integer",
-							"format": "uint64"
+							"format": "uint64",
+							"maximum": 9007199254740991
 						}
 					}
 				},
@@ -417,7 +418,8 @@
 						},
 						"total_count": {
 							"type": "integer",
-							"format": "uint64"
+							"format": "uint64",
+							"maximum": 9007199254740991
 						}
 					}
 				},

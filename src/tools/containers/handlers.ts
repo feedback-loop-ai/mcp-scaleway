@@ -1,7 +1,11 @@
 import { randomUUID } from "node:crypto";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
-import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import {
+	ClientInitializationError,
+	formatErrorResponse,
+	mapScalewayError,
+} from "../../shared/errors.js";
 import { buildPaginatedResponse, paginationToQuery } from "../../shared/pagination.js";
 import { UpstreamResponseError, upstreamFailureMessage } from "../../shared/response-validation.js";
 import type { ApiErrorType } from "../../shared/types.js";
@@ -163,6 +167,9 @@ export async function handleGetPrivateEndpointCa(params: GetPrivateEndpointCaPar
 		if (!file.success) throw new UpstreamResponseError("invalid_body");
 		return formatResponse(file.data);
 	} catch (error) {
+		if (error instanceof ClientInitializationError) {
+			return formatErrorResponse(mapScalewayError(error));
+		}
 		const mapped = mapScalewayError(error);
 		if (error instanceof UpstreamResponseError) {
 			return formatErrorResponse({

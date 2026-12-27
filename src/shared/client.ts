@@ -1,5 +1,6 @@
 import { type Client, createClient } from "@scaleway/sdk-client";
 import type { ScalewayConfig } from "./auth.js";
+import { ClientInitializationError } from "./errors.js";
 import {
 	assertOperationAvailable,
 	usesGuardedJson,
@@ -52,7 +53,7 @@ export function createScalewayClient(config: ScalewayConfig): Client {
 			interceptors: [{ response: ({ response }) => validateSdkResponse(response) }],
 		});
 	} catch {
-		throw new Error("Cannot initialize the Scaleway client. Check the server's SDK configuration.");
+		throw new ClientInitializationError();
 	}
 
 	// Confine every request to the running operation's declared endpoint. The check is a
