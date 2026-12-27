@@ -54,6 +54,14 @@ export function wireValue(document: string, raw: Schema, depth = 0): unknown {
 	) {
 		return { mode: "individual", individual_info: { whois_opt_in: false } };
 	}
+	// The Money allOf clauses constrain signs but supply no field values.
+	if (
+		document === "billing-lines-sdk" &&
+		typeof raw !== "boolean" &&
+		raw.$ref === "#/components/schemas/google.type.Money"
+	) {
+		return { currency_code: "EUR", units: 1, nanos: 0 };
+	}
 	if ("const" in schema) return schema.const;
 	if (Array.isArray(schema.enum)) return schema.enum[0];
 	if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];

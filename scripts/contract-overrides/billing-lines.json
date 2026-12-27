@@ -271,6 +271,7 @@
 						}
 					},
 					"type": "object",
+					"required": ["currency_code", "units", "nanos"],
 					"allOf": [
 						{
 							"if": { "required": ["units"], "properties": { "units": { "minimum": 1 } } },

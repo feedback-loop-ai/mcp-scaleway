@@ -137,7 +137,8 @@ nonempty `invoice_id`. MCP requires a UUID and forwards `page` (1 through
 50). Each response must contain its own array and the provider's nonnegative
 `total_count` for all pages. Empty arrays are valid. The server preserves
 quantity strings and Money fields, including signed amounts, without price
-calculations. Counts and whole units must fit the JavaScript safe integer range.
+calculations. Each supplied Money object must include `currency_code`, `units`
+and `nanos`. Counts and whole units must fit the JavaScript safe integer range.
 
 Invalid input fails before HTTP. HTTP 400 maps to `invalid_input`, 401/403 to
 `permission_denied`, 404 to `not_found`, 429 to `rate_limited` and 5xx to

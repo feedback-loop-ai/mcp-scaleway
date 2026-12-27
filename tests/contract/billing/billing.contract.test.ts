@@ -622,7 +622,7 @@ describe("invoice reconciliation over the SDK HTTP transport", () => {
 			}
 		});
 
-		it("validates signed Money on both MCP interfaces", async () => {
+		it("validates complete, signed Money on both MCP interfaces", async () => {
 			const client = await connect(createServer({ mode: "both", filters: { tools: [op] } }));
 			const fields = "untaxed_value" in line ? [amount, "untaxed_value"] : [amount];
 			const limit = 999_999_999;
@@ -631,21 +631,24 @@ describe("invoice reconciliation over the SDK HTTP transport", () => {
 					{ name: "scaleway_read", arguments: { op, params: { invoice_id } } },
 					{ name: `scaleway_${op}`, arguments: { invoice_id } },
 				]) {
-					const read = async (field: string, value: typeof money) => {
+					const read = async (field: string, value: Partial<typeof money>) => {
 						const body = { [collection]: [{ ...line, [field]: value }], total_count: 1 };
 						http.mockResolvedValueOnce(Response.json(body));
 						return { body, result: await client.callTool(call) };
 					};
 					for (const field of fields) {
 						for (const invalid of [
-							{ currency_code: "EURO" },
-							{ currency_code: "E2R" },
-							{ units: 0, nanos: limit + 1 },
-							{ units: 0, nanos: -limit - 1 },
-							{ units: 1, nanos: -1 },
-							{ units: -1, nanos: 1 },
+							{ units: 1, nanos: 0 },
+							{ currency_code: "EUR", nanos: 0 },
+							{ currency_code: "EUR", units: 1 },
+							{ ...money, currency_code: "EURO" },
+							{ ...money, currency_code: "E2R" },
+							{ ...money, units: 0, nanos: limit + 1 },
+							{ ...money, units: 0, nanos: -limit - 1 },
+							{ ...money, units: 1, nanos: -1 },
+							{ ...money, units: -1, nanos: 1 },
 						]) {
-							const { result } = await read(field, { ...money, ...invalid });
+							const { result } = await read(field, invalid);
 							expect(result.isError).toBe(true);
 							expect(textJson(result).error).toEqual({
 								type: "server_error",
