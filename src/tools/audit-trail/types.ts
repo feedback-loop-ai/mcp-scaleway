@@ -34,6 +34,7 @@ export const AuditTrailResourceType = z.enum([
 	"account_organization",
 	"account_project",
 	"account_contract_signature",
+	"instance_dedicated_pool",
 	"instance_server",
 	"instance_placement_group",
 	"instance_security_group",
@@ -41,6 +42,7 @@ export const AuditTrailResourceType = z.enum([
 	"instance_snapshot",
 	"instance_image",
 	"instance_template",
+	"instance_private_network_interface",
 	"apple_silicon_server",
 	"baremetal_server",
 	"baremetal_setting",
@@ -60,8 +62,11 @@ export const AuditTrailResourceType = z.enum([
 	"vpc_subnet",
 	"vpc_route",
 	"vpc_acl",
+	"vpc_connector",
+	"vpc_ingress_rule",
 	"edge_services_plan",
 	"edge_services_pipeline",
+	"edge_services_vpc_endpoint",
 	"edge_services_dns_stage",
 	"edge_services_tls_stage",
 	"edge_services_cache_stage",
@@ -86,13 +91,61 @@ export const AuditTrailResourceType = z.enum([
 	"rdb_instance_logs",
 	"rdb_instance_read_replica",
 	"rdb_instance_snapshot",
+	"mongodb_instance",
+	"mongodb_instance_snapshot",
+	"mongodb_instance_endpoint",
+	"mongodb_instance_maintenance",
+	"apple_silicon_runner",
+	"audit_trail_alert_rule",
+	"audit_trail_custom_alert_rule",
+	"dtwh_deployment",
+	"dtwh_deployment_endpoint",
+	"dtwh_deployment_database",
+	"dtwh_deployment_user",
+	"ssdb_database",
+	"ssdb_database_backup",
+	"observability_datasource",
+	"observability_token",
+	"observability_exporter",
+	"ili_partner",
+	"ili_connection",
+	"ili_link",
+	"ili_routing_policy",
+	"autoscaling_group",
+	"gapi_dedicated_deployment",
+	"gapi_dedicated_model",
+	"serverless_containers_namespace",
+	"serverless_containers_container",
+	"serverless_containers_domain",
+	"serverless_containers_trigger",
+	"serverless_functions_namespace",
+	"serverless_functions_function",
+	"serverless_functions_domain",
+	"serverless_functions_cron",
+	"serverless_functions_trigger",
+	"wofl_workflow_definition",
+	"wofl_workflow_run",
+	"wofl_workflow_version",
+	"annotations_key",
+	"annotations_value",
+	"annotations_binding",
+	"serverless_jobs_job_definition",
+	"serverless_jobs_job_run",
+	"serverless_jobs_secret",
+	"serverless_jobs_trigger",
+	"kafka_cluster",
 ]);
 export type AuditTrailResourceType = z.infer<typeof AuditTrailResourceType>;
 
 export const ListEventsOrderBy = z.enum(["recorded_at_desc", "recorded_at_asc"]);
 export type ListEventsOrderBy = z.infer<typeof ListEventsOrderBy>;
 
-export const ListExportJobsOrderBy = z.enum(["created_at_asc", "created_at_desc"]);
+export const ListExportJobsOrderBy = z.enum([
+	"name_asc",
+	"name_desc",
+	"created_at_asc",
+	"created_at_desc",
+]);
 export type ListExportJobsOrderBy = z.infer<typeof ListExportJobsOrderBy>;
 
 // --- Entity schemas (response shapes) ---
@@ -109,7 +162,9 @@ export type EventPrincipal = z.infer<typeof EventPrincipal>;
  */
 export const AuditTrailResource = z.object({
 	id: z.string(),
-	type: AuditTrailResourceType,
+	type: AuditTrailResourceType.optional(),
+	resource_type: z.string().optional(),
+	resource_srn: z.string().optional(),
 	name: z.string().nullable().optional(),
 	created_at: z.string().datetime({ offset: true }).nullable().optional(),
 	updated_at: z.string().datetime({ offset: true }).nullable().optional(),
@@ -215,7 +270,7 @@ export type TestAuditTrailCustomAlertRuleParams = z.infer<
 >;
 
 export const ListAuditTrailEventsParams = z.object({
-	region: ScalewayRegion.describe("Region to query events in (fr-par, nl-ams, pl-waw)"),
+	region: ScalewayRegion.describe("Region to query events in (fr-par, nl-ams)"),
 	organizationId: z.string().uuid().describe("Organization ID to list events for"),
 	projectId: z.string().uuid().optional().describe("Filter events by project ID"),
 	resourceType: AuditTrailResourceType.optional().describe("Filter by resource type"),
@@ -236,7 +291,10 @@ export const ListAuditTrailEventsParams = z.object({
 		.optional()
 		.describe("Only return events recorded before this RFC3339 timestamp"),
 	productName: z.string().optional().describe("Filter by Scaleway product name (e.g. instance)"),
-	serviceName: z.string().optional().describe("Filter by API service name"),
+	serviceName: z
+		.string()
+		.optional()
+		.describe("Filter by the full service name starting with 'scaleway.' from the product list"),
 	resourceId: z.string().optional().describe("Filter by a specific resource ID"),
 	principalId: z.string().optional().describe("Filter by the principal (user/application) ID"),
 	sourceIp: z.string().optional().describe("Filter by the source IP address of the request"),
@@ -253,17 +311,17 @@ export const ListAuditTrailEventsParams = z.object({
 export type ListAuditTrailEventsParams = z.infer<typeof ListAuditTrailEventsParams>;
 
 export const ListAuditTrailProductsParams = z.object({
-	region: ScalewayRegion.describe("Region to query products in (fr-par, nl-ams, pl-waw)"),
+	region: ScalewayRegion.describe("Region to query products in (fr-par, nl-ams)"),
 	organizationId: z.string().uuid().describe("Organization ID to list integrated products for"),
 });
 export type ListAuditTrailProductsParams = z.infer<typeof ListAuditTrailProductsParams>;
 
 export const ListAuditTrailExportJobsParams = z.object({
-	region: ScalewayRegion.describe("Region of the export jobs (fr-par, nl-ams, pl-waw)"),
+	region: ScalewayRegion.describe("Region of the export jobs (fr-par, nl-ams)"),
 	organizationId: z.string().uuid().describe("Organization ID to list export jobs for"),
 	name: z.string().optional().describe("Filter export jobs by name"),
 	tags: z.array(z.string()).optional().describe("Filter export jobs by tags"),
-	orderBy: ListExportJobsOrderBy.optional().describe("Sort order (default created_at_desc)"),
+	orderBy: ListExportJobsOrderBy.optional().describe("Sort order (default name_asc)"),
 	page: z.number().int().positive().optional().default(1).describe("Page number (1-indexed)"),
 	pageSize: z
 		.number()
@@ -277,7 +335,7 @@ export const ListAuditTrailExportJobsParams = z.object({
 export type ListAuditTrailExportJobsParams = z.infer<typeof ListAuditTrailExportJobsParams>;
 
 export const CreateAuditTrailExportJobParams = z.object({
-	region: ScalewayRegion.describe("Region to create the export job in (fr-par, nl-ams, pl-waw)"),
+	region: ScalewayRegion.describe("Region to create the export job in (fr-par, nl-ams)"),
 	organizationId: z.string().uuid().describe("Organization ID owning the export job"),
 	name: z.string().min(1).describe("Name for the export job"),
 	s3Bucket: z.string().min(1).describe("Destination Object Storage bucket name"),
@@ -293,7 +351,7 @@ export const CreateAuditTrailExportJobParams = z.object({
 export type CreateAuditTrailExportJobParams = z.infer<typeof CreateAuditTrailExportJobParams>;
 
 export const DeleteAuditTrailExportJobParams = z.object({
-	region: ScalewayRegion.describe("Region of the export job (fr-par, nl-ams, pl-waw)"),
+	region: ScalewayRegion.describe("Region of the export job (fr-par, nl-ams)"),
 	exportJobId: z.string().uuid().describe("ID of the export job to delete"),
 });
 export type DeleteAuditTrailExportJobParams = z.infer<typeof DeleteAuditTrailExportJobParams>;

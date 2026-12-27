@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { PaginationParams, ScalewayRegion } from "../../shared/types.js";
+import { PaginationParams, SdkRegion } from "../../shared/types.js";
+
+const SnsRegion = SdkRegion.extract(["fr-par", "nl-ams"]);
 
 // --- Enums ---
 
@@ -56,7 +58,7 @@ export const SnsCredentialsSchema = z.object({
 	createdAt: z.string().optional().describe("Credentials creation date"),
 	updatedAt: z.string().optional().describe("Credentials last modification date"),
 	accessKey: z.string().describe("Access key ID"),
-	secretKey: z.string().describe("Secret key ID (only returned on create)"),
+	secretKey: z.string().optional().describe("Secret key (only returned on create)"),
 	secretChecksum: z.string().describe("Checksum of the secret key"),
 	permissions: SnsPermissionsSchema.optional().describe(
 		"Permissions associated with these credentials",
@@ -67,7 +69,7 @@ export type SnsCredentials = z.infer<typeof SnsCredentialsSchema>;
 // --- Request Schemas ---
 
 export const ActivateSnsSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	projectId: z
@@ -78,7 +80,7 @@ export const ActivateSnsSchema = z.object({
 export type ActivateSnsInput = z.infer<typeof ActivateSnsSchema>;
 
 export const DeactivateSnsSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	projectId: z
@@ -89,7 +91,7 @@ export const DeactivateSnsSchema = z.object({
 export type DeactivateSnsInput = z.infer<typeof DeactivateSnsSchema>;
 
 export const GetSnsInfoSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	projectId: z.string().optional().describe("Project to retrieve Topics and Events info from"),
@@ -98,7 +100,7 @@ export type GetSnsInfoInput = z.infer<typeof GetSnsInfoSchema>;
 
 export const ListSnsCredentialsSchema = z
 	.object({
-		region: ScalewayRegion.optional().describe(
+		region: SnsRegion.optional().describe(
 			"Region to target. If none is passed will use default region from the config",
 		),
 		projectId: z
@@ -111,7 +113,7 @@ export const ListSnsCredentialsSchema = z
 export type ListSnsCredentialsInput = z.infer<typeof ListSnsCredentialsSchema>;
 
 export const GetSnsCredentialsSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	snsCredentialsId: z.string().describe("ID of the Topics and Events credentials to get"),
@@ -119,7 +121,7 @@ export const GetSnsCredentialsSchema = z.object({
 export type GetSnsCredentialsInput = z.infer<typeof GetSnsCredentialsSchema>;
 
 export const CreateSnsCredentialsSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	projectId: z.string().optional().describe("Project containing the Topics and Events credentials"),
@@ -131,7 +133,7 @@ export const CreateSnsCredentialsSchema = z.object({
 export type CreateSnsCredentialsInput = z.infer<typeof CreateSnsCredentialsSchema>;
 
 export const UpdateSnsCredentialsSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	snsCredentialsId: z.string().describe("ID of the Topics and Events credentials to update"),
@@ -143,7 +145,7 @@ export const UpdateSnsCredentialsSchema = z.object({
 export type UpdateSnsCredentialsInput = z.infer<typeof UpdateSnsCredentialsSchema>;
 
 export const DeleteSnsCredentialsSchema = z.object({
-	region: ScalewayRegion.optional().describe(
+	region: SnsRegion.optional().describe(
 		"Region to target. If none is passed will use default region from the config",
 	),
 	snsCredentialsId: z.string().describe("ID of the credentials to delete"),

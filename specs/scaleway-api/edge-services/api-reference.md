@@ -127,11 +127,15 @@ return `{ <collection>: T[], total_count }`. The MCP layer normalizes to
 
 ### Create Backend Stage — `scaleway_edge_services_create_backend_stage`
 `POST /pipelines/{pipeline_id}/backend-stages`
-- Body: `{ scaleway_s3?: { bucket_name, bucket_region, is_website }, scaleway_lb?: { lbs: { id, zone, frontend_id, is_ssl, domain_name, has_websocket }[] } }` → `BackendStage`
+- Body: `{ scaleway_s3?: { bucket_name, bucket_region, is_website }, scaleway_lb?: { lbs: { id, zone, frontend_id, is_ssl, domain_name, has_websocket }[], health_check_mode? } }` → `BackendStage`
 
 ### Update Backend Stage — `scaleway_edge_services_update_backend_stage`
 `PATCH /backend-stages/{backend_stage_id}`
 - Body: `{ pipeline_id, scaleway_s3?, scaleway_lb? }` → `BackendStage`
+
+For both create and update, `scalewayLb.healthCheckMode` accepts `tcp` or `http`.
+The SDK serializes this field as `scaleway_lb.health_check_mode`. If omitted, the
+tool leaves the field out of the request. Scaleway documents TCP as the default.
 
 ### Delete Backend Stage — `scaleway_edge_services_delete_backend_stage`
 `DELETE /backend-stages/{backend_stage_id}` → empty

@@ -51,7 +51,8 @@ Responses include `total_count`. The MCP layer normalizes list responses into
 
 ### Create Cluster
 `POST /clusters`
-- Body: `{ name, version, cni, description?, tags?, type?, project_id?, pools? }`
+- Body: `{ name, version, cni, description?, tags?, type?, project_id, pools? }`
+- The tool sends `SCW_DEFAULT_PROJECT_ID` when `project_id` is omitted.
 - `cni`: `unknown_cni | cilium | calico | kilo | flannel | none`
 - `type`: `kapsule | multicloud` (also `unknown`)
 - Response: `Cluster`

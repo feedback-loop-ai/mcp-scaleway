@@ -11,7 +11,8 @@ interface ResponseContract {
 	content?: Record<string, { schema: JsonSchema }>;
 }
 interface ContractDocument {
-	components?: Record<string, unknown>;
+	components?: { schemas?: Record<string, JsonSchema> };
+	sdkSchemas?: Record<string, JsonSchema>;
 	paths: Record<string, Record<string, { responses: Record<string, ResponseContract> }>>;
 }
 export interface ResponseRoute {
@@ -67,8 +68,13 @@ export function responseSchema(documentId: string, schema: JsonSchema) {
 	const key = `${documentId}:${JSON.stringify(schema)}`;
 	let validate = compiled.get(key);
 	if (!validate) {
-		const root =
-			typeof schema === "boolean" ? schema : { ...schema, components: document.components };
+		const components = document.sdkSchemas
+			? {
+					...document.components,
+					schemas: { ...document.components?.schemas, ...document.sdkSchemas },
+				}
+			: document.components;
+		const root = typeof schema === "boolean" ? schema : { ...schema, components };
 		validate = ajv.compile(root as AnySchema);
 		compiled.set(key, validate);
 	}

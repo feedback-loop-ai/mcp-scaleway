@@ -48,9 +48,18 @@ referenced by `instance_id` in the query (list) or body (create).
 
 - `InstanceStatus`: unknown_status, ready, provisioning, configuring, deleting,
   error, initializing, locked, snapshotting
+- `MaintenanceStatus`: unknown_status, planned, done, cancelled, ongoing, error
 - `SnapshotStatus`: unknown_status, creating, ready, restoring, deleting, error,
   locked
 - `VolumeType`: sbs_5k, sbs_15k
+
+## Input formats
+
+- For instance creation and version filtering, use `major.minor` (e.g. `7.0`).
+  Call `scaleway_mongodb_list_versions` to find available versions.
+- Instance names, snapshot names, usernames and instance creation node types
+  accept ASCII letters, digits, hyphens and underscores. Instance creation
+  and list filters also allow `=` in tags.
 
 ## Instances
 
@@ -59,6 +68,7 @@ referenced by `instance_id` in the query (list) or body (create).
 - Query: `page` (int), `page_size` (int), `name` (string), `tags` (string[]),
   `project_id` (string), `organization_id` (string), `order_by` (string:
   created_at_asc|created_at_desc|name_asc|name_desc|status_asc|status_desc)
+- The API also supports `has_maintenance` (bool). The tool omits this filter.
 - Response: `{ instances: Instance[], total_count: number }`
 
 ### Get Instance — `scaleway_mongodb_get_instance`
@@ -85,8 +95,14 @@ referenced by `instance_id` in the query (list) or body (create).
 - Response: Instance object (status: deleting)
 
 ### Instance object (response shape)
-`{ id, name, project_id, organization_id, status, version, tags, node_amount,
-node_type, volume, endpoints, created_at, region, snapshot_schedule }`
+`{ id, srn, name, project_id, organization_id, status, version, tags, node_amount,
+node_type, volume, endpoints, created_at, region, snapshot_schedule, settings,
+upgradable_versions, maintenances }`
+
+Each entry in `maintenances` includes its own `region`, `srn` and `status`
+(`MaintenanceStatus`). A status of `error` indicates a failed maintenance
+operation. The `workflow` identifies an `engine_upgrade`, a `service_update`
+or an `infrastructure_update` with a `kubernetes_version_name`.
 
 ## Users
 
@@ -102,12 +118,12 @@ node_type, volume, endpoints, created_at, region, snapshot_schedule }`
 - Response: User object
 
 ### Update User — `scaleway_mongodb_update_user`
-`PATCH /instances/{instance_id}/users/{user_name}`
+`PATCH /instances/{instance_id}/users/{name}`
 - Body: `{ password? }`
 - Response: User object
 
 ### Delete User — `scaleway_mongodb_delete_user`
-`DELETE /instances/{instance_id}/users/{user_name}`
+`DELETE /instances/{instance_id}/users/{name}`
 - Response: empty (204)
 
 ## Snapshots (region-level)
@@ -126,7 +142,7 @@ node_type, volume, endpoints, created_at, region, snapshot_schedule }`
 
 ### Restore Snapshot — `scaleway_mongodb_restore_snapshot`
 `POST /snapshots/{snapshot_id}/restore`
-- Body: `{ instance_name, node_type, node_amount, volume_type? }`
+- Body: `{ instance_name, node_type, node_amount, volume_type }`
 - Response: Instance object (the newly restored instance)
 
 ### Delete Snapshot — `scaleway_mongodb_delete_snapshot`
@@ -134,7 +150,7 @@ node_type, volume, endpoints, created_at, region, snapshot_schedule }`
 - Response: Snapshot object (status: deleting)
 
 ### Snapshot object (response shape)
-`{ id, instance_id, name, status, size_bytes, expires_at, created_at,
+`{ id, srn, instance_id, name, status, size_bytes, expires_at, created_at,
 updated_at, instance_name, node_type, volume_type, region }`
 
 ## Reference
@@ -142,13 +158,14 @@ updated_at, instance_name, node_type, volume_type, region }`
 ### List Node Types — `scaleway_mongodb_list_node_types`
 `GET /node-types`
 - Query: `page` (int), `page_size` (int), `include_disabled` (bool)
+- The API also supports `project_id` (string). The tool omits this filter.
 - Response: `{ node_types: NodeType[], total_count: number }`
 - NodeType: `{ name, stock_status, description, vcpus, memory_bytes,
   available_volume_types, disabled, beta, instance_range }`
 
 ### List Versions — `scaleway_mongodb_list_versions`
 `GET /versions`
-- Query: `page` (int), `page_size` (int), `version` (string)
+- Query: `page` (int), `page_size` (int), `version` (string, `major.minor`)
 - Response: `{ versions: Version[], total_count: number }`
 
 ## Error codes

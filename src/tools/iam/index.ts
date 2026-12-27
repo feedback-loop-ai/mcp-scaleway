@@ -165,7 +165,7 @@ export function registerIamTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_iam_create_api_key",
-		"Create a new IAM API key",
+		"Create an IAM API key for exactly one user_id or application_id",
 		CreateApiKeyInput.shape,
 		async (params) => handleCreateApiKey(getClient(), CreateApiKeyInput.parse(params)),
 	);
@@ -201,7 +201,7 @@ export function registerIamTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_iam_create_policy",
-		"Create a new IAM policy with optional rules",
+		"Create an IAM policy with optional rules. Choose one of user_id, application_id, group_id or no_principal=true.",
 		CreatePolicyInput.shape,
 		async (params) => handleCreatePolicy(getClient(), CreatePolicyInput.parse(params)),
 	);
@@ -230,14 +230,14 @@ export function registerIamTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_iam_create_rule",
-		"Create a new rule for an IAM policy",
+		"Create an IAM policy rule. Provide exactly one of project_ids or organization_id.",
 		CreateRuleInput.shape,
 		async (params) => handleCreateRule(getClient(), CreateRuleInput.parse(params)),
 	);
 
 	server.tool(
 		"scaleway_iam_update_rule",
-		"Update an IAM policy rule",
+		"Update an IAM policy rule. To change scope, supply either project_ids or organization_id.",
 		UpdateRuleInput.shape,
 		async (params) => handleUpdateRule(getClient(), UpdateRuleInput.parse(params)),
 	);

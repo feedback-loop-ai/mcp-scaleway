@@ -21,6 +21,20 @@ export const ProductCatalogProductType = z.enum([
 	"secret_manager",
 	"key_manager",
 	"managed_redis_database",
+	"kubernetes",
+	"managed_relational_database",
+	"managed_mongodb",
+	"serverless_functions",
+	"serverless_containers",
+	"serverless_jobs",
+	"apache_kafka",
+	"open_search",
+	"instance_local_ssd_snapshot",
+	"instance_local_ssd_storage",
+	"file_storage",
+	"serverless_sql_database",
+	"cockpit",
+	"support_plan",
 ]);
 export type ProductCatalogProductType = z.infer<typeof ProductCatalogProductType>;
 

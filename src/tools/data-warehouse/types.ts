@@ -17,6 +17,7 @@ export const DeploymentStatus = z.enum([
 	"stopping",
 	"starting",
 	"stopped",
+	"encryption_key_error",
 ]);
 export type DeploymentStatus = z.infer<typeof DeploymentStatus>;
 
@@ -59,7 +60,9 @@ export const Deployment = z.object({
 	name: z.string(),
 	organization_id: z.string().uuid(),
 	project_id: z.string().uuid(),
-	status: DeploymentStatus,
+	status: DeploymentStatus.describe(
+		"Deployment status. encryption_key_error indicates a problem with the encryption key.",
+	),
 	tags: z.array(z.string()).optional(),
 	created_at: z.string().datetime({ offset: true }).nullable().optional(),
 	updated_at: z.string().datetime({ offset: true }).nullable().optional(),
@@ -175,7 +178,12 @@ export const CreateDeploymentParams = z.object({
 	name: z.string().min(1).describe("Name of the deployment"),
 	projectId: z.string().uuid().optional().describe("Project ID (uses default if omitted)"),
 	tags: z.array(z.string()).optional().describe("Tags to apply to the deployment"),
-	version: z.string().optional().describe("ClickHouse® version to use"),
+	version: z
+		.string()
+		.optional()
+		.describe(
+			"ClickHouse® version in v<number> format, as returned by scaleway_data_warehouse_list_versions",
+		),
 	replicaCount: z.number().int().positive().optional().describe("Number of replicas"),
 	shardCount: z.number().int().positive().optional().describe("Number of shards"),
 	password: z.string().optional().describe("Password for the initial admin user"),
@@ -323,6 +331,6 @@ export type ListPresetsParams = z.infer<typeof ListPresetsParams>;
 
 export const ListVersionsParams = PaginationParams.extend({
 	region: ScalewayRegion.describe("Region to target"),
-	version: z.string().optional().describe("Filter by a specific version"),
+	version: z.string().optional().describe("Filter by ClickHouse® version in v<number> format"),
 });
 export type ListVersionsParams = z.infer<typeof ListVersionsParams>;

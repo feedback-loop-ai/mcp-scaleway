@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PaginationParams } from "../../shared/types.js";
+import { PaginationParams, SdkRegion, SdkZone } from "../../shared/types.js";
 
 // ── Enums ──────────────────────────────────────────────────────────────────
 
@@ -90,7 +90,7 @@ export const DeleteDNSStageParams = z.object({
 
 export const TLSSecretSchema = z.object({
 	secretId: z.string().describe("ID of the Secret in Scaleway Secret Manager"),
-	region: z.string().describe("Region of the Secret"),
+	region: SdkRegion.describe("Region of the Secret"),
 });
 
 export const ListTLSStagesParams = PaginationParams.extend({
@@ -179,7 +179,7 @@ export const ScalewayS3ConfigSchema = z.object({
 
 export const ScalewayLbSchema = z.object({
 	id: z.string().describe("Load Balancer ID"),
-	zone: z.string().describe("Load Balancer zone"),
+	zone: SdkZone.describe("Load Balancer zone"),
 	frontendId: z.string().describe("Frontend ID"),
 	isSsl: z.boolean().optional().describe("Frontend handles SSL"),
 	domainName: z.string().optional().describe("FQDN for HTTP requests to the LB"),
@@ -187,6 +187,10 @@ export const ScalewayLbSchema = z.object({
 });
 
 export const ScalewayLbConfigSchema = z.object({
+	healthCheckMode: z
+		.enum(["tcp", "http"])
+		.optional()
+		.describe("Load Balancer health check mode (default tcp)"),
 	lbs: z.array(ScalewayLbSchema).describe("Load Balancer configuration"),
 });
 

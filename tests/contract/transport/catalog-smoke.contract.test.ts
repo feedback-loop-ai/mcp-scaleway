@@ -11,6 +11,7 @@ import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/m
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
+import examples from "../../../src/gateway/examples.json";
 import { registerAllTools } from "../../../src/tools/index.js";
 
 const UUID = "11111111-1111-4111-8111-111111111111";
@@ -298,7 +299,8 @@ describe("every registered operation constructs a well-formed authenticated requ
 
 	async function exercise(name: string): Promise<string | null> {
 		const record = records.get(name) as Rec;
-		const input = inputFor(record.shape);
+		// Supply required oneOf selections that a raw per-field shape cannot express.
+		const input = { ...examples[name as keyof typeof examples], ...inputFor(record.shape) };
 		let parsed = z.object(record.shape).safeParse(input);
 		if (!parsed.success) {
 			// Object-level refinements (e.g. "exactly one of A|B") are invisible in the raw shape;

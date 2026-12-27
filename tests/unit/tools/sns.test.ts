@@ -435,6 +435,7 @@ describe("sns handlers", () => {
 			expect(data.totalCount).toBe(1);
 			expect(data.items).toHaveLength(1);
 			expect(data.items[0].id).toBe("cred-id-123");
+			expect(data.items[0]).not.toHaveProperty("secretKey");
 			expect(data.items[0].createdAt).toBe("2025-01-01T00:00:00.000Z");
 			expect(data.page).toBe(1);
 			expect(data.pageSize).toBe(50);
@@ -484,8 +485,35 @@ describe("sns handlers", () => {
 			});
 			const data = JSON.parse(result.content[0].text);
 			expect(data.id).toBe("cred-id-123");
+			expect(data).not.toHaveProperty("secretKey");
 			expect(data.permissions.canPublish).toBe(true);
 		});
+
+		it.each([
+			{ permissions: null, expected: undefined },
+			{
+				permissions: { canManage: null, canReceive: null, canPublish: false },
+				expected: { canPublish: false },
+			},
+			{ permissions: { canPublish: null }, expected: {} },
+		])(
+			"omits null SDK fields and preserves false flags in $permissions",
+			async ({ permissions, expected }) => {
+				const api = getMockApi();
+				vi.mocked(api.getSnsCredentials).mockResolvedValue({
+					...MOCK_SNS_CREDENTIALS,
+					createdAt: null,
+					updatedAt: null,
+					permissions,
+				});
+				const result = await handleGetSnsCredentials({ snsCredentialsId: "cred-id-123" });
+				const data = JSON.parse(result.content[0].text);
+				expect(data.createdAt).toBeUndefined();
+				expect(data.updatedAt).toBeUndefined();
+				expect(data.permissions).toEqual(expected);
+				expect(SnsCredentialsSchema.parse(data)).toEqual(data);
+			},
+		);
 
 		it("handles credentials without dates", async () => {
 			const api = getMockApi();
@@ -570,6 +598,7 @@ describe("sns handlers", () => {
 			});
 			const data = JSON.parse(result.content[0].text);
 			expect(data.name).toBe("updated-name");
+			expect(data).not.toHaveProperty("secretKey");
 		});
 
 		it("handles errors", async () => {

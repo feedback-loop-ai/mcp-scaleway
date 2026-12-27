@@ -126,6 +126,8 @@ and return the raw Scaleway envelope (`{ <collection>, total_count }`).
 
 ### Create Token
 `POST /tokens`
+- Scaleway [deprecated CreateToken](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/function/v1beta1/function_sdk.go#L3095-L3110).
+  [Migrate private functions from legacy JWTs to IAM authentication](https://www.scaleway.com/en/docs/serverless-functions/how-to/migrate-jwt-to-iam-authentication/).
 - Body: `{ function_id, description?, expires_at? }`
 - `expires_at`: ISO 8601 datetime
 - Response: `Token` (plaintext `token` returned only on creation)

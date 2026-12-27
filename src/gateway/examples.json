@@ -199,6 +199,9 @@
 	},
 	"scaleway_block_storage_create_volume": {
 		"name": "example",
+		"fromEmpty": {
+			"size": 10000000000
+		},
 		"zone": "fr-par-1"
 	},
 	"scaleway_block_storage_delete_snapshot": {
@@ -1101,10 +1104,12 @@
 		"region": "fr-par"
 	},
 	"scaleway_iam_add_group_member": {
-		"group_id": "00000000-0000-4000-8000-000000000001"
+		"group_id": "00000000-0000-4000-8000-000000000001",
+		"user_id": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_iam_create_api_key": {
-		"description": ""
+		"description": "",
+		"application_id": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_iam_create_application": {
 		"name": "example",
@@ -1116,11 +1121,13 @@
 	},
 	"scaleway_iam_create_policy": {
 		"name": "example",
-		"description": ""
+		"description": "",
+		"application_id": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_iam_create_rule": {
 		"policy_id": "00000000-0000-4000-8000-000000000001",
-		"permission_set_names": ["example"]
+		"permission_set_names": ["example"],
+		"project_ids": ["00000000-0000-4000-8000-000000000001"]
 	},
 	"scaleway_iam_create_user": {
 		"organization_id": "00000000-0000-4000-8000-000000000001",
@@ -1190,7 +1197,8 @@
 		"page_size": 50
 	},
 	"scaleway_iam_remove_group_member": {
-		"group_id": "00000000-0000-4000-8000-000000000001"
+		"group_id": "00000000-0000-4000-8000-000000000001",
+		"user_id": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_iam_update_api_key": {
 		"access_key": "example"
@@ -1678,8 +1686,8 @@
 	"scaleway_k8s_create_cluster": {
 		"region": "fr-par",
 		"name": "example",
-		"version": "example",
-		"cni": "unknown_cni"
+		"version": "1.35.0",
+		"cni": "cilium"
 	},
 	"scaleway_k8s_create_pool": {
 		"region": "fr-par",
@@ -1740,7 +1748,7 @@
 	"scaleway_kafka_create_cluster": {
 		"region": "fr-par",
 		"name": "example",
-		"version": "example",
+		"version": "3.9.0",
 		"nodeType": "example",
 		"nodeAmount": 1,
 		"volumeSizeBytes": 1,
@@ -2116,7 +2124,7 @@
 	},
 	"scaleway_mongodb_create_instance": {
 		"name": "example",
-		"version": "example",
+		"version": "7.0",
 		"node_type": "example",
 		"node_amount": 1,
 		"user_name": "example",
@@ -2289,7 +2297,7 @@
 		"region": "fr-par",
 		"name": "example",
 		"nodeType": "example",
-		"version": "example"
+		"version": "2.0"
 	},
 	"scaleway_opensearch_create_endpoint": {
 		"region": "fr-par",
@@ -2461,7 +2469,7 @@
 		"name": "example",
 		"node_type": "example",
 		"node_count": 1,
-		"version": "example"
+		"version": "4.1"
 	},
 	"scaleway_rabbitmq_create_endpoint": {
 		"region": "fr-par",

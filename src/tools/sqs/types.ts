@@ -17,10 +17,17 @@ export type SqsCredentialsOrderBy = z.infer<typeof SqsCredentialsOrderBy>;
 
 // --- Permissions ---
 
+// PATCH must distinguish omitted flags from an explicit revocation.
+const SqsPermissionChanges = z.object({
+	can_publish: z.boolean().optional().describe("Allow publishing messages"),
+	can_receive: z.boolean().optional().describe("Allow receiving messages"),
+	can_manage: z.boolean().optional().describe("Allow managing queues"),
+});
+
 export const SqsPermissions = z.object({
-	can_publish: z.boolean().optional().default(false).describe("Allow publishing messages"),
-	can_receive: z.boolean().optional().default(false).describe("Allow receiving messages"),
-	can_manage: z.boolean().optional().default(false).describe("Allow managing queues"),
+	can_publish: SqsPermissionChanges.shape.can_publish.default(false),
+	can_receive: SqsPermissionChanges.shape.can_receive.default(false),
+	can_manage: SqsPermissionChanges.shape.can_manage.default(false),
 });
 export type SqsPermissions = z.infer<typeof SqsPermissions>;
 
@@ -102,6 +109,6 @@ export const UpdateSqsCredentialsInput = z.object({
 	region: z.string().optional().describe("Scaleway region (e.g., fr-par)"),
 	credential_id: z.string().uuid().describe("Credential ID"),
 	name: z.string().optional().describe("New credential name"),
-	permissions: SqsPermissions.optional().describe("Updated permission set"),
+	permissions: SqsPermissionChanges.optional().describe("Send only permission flags to change"),
 });
 export type UpdateSqsCredentialsInput = z.infer<typeof UpdateSqsCredentialsInput>;

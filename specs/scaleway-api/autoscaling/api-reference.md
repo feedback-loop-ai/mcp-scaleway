@@ -76,6 +76,8 @@ managed by the **Instance API v2alpha1** (not by this API).
 
 ### List Logs
 `GET /logs`
+- Scaleway [deprecated ListLogs](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go#L1187-L1225).
+  To view logs in Cockpit, open the [autoscaling group's Logs tab](https://www.scaleway.com/en/docs/instances/how-to/create-manage-instance-groups/).
 - Query:
   - `group_id` (string, **required**)
   - `start_time`, `end_time` (RFC 3339 timestamps)

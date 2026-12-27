@@ -1,3 +1,4 @@
+import type { Region, Zone } from "@scaleway/sdk-client";
 import { z } from "zod";
 
 export const Locality = z.enum(["zoned", "regional", "global"]);
@@ -39,3 +40,25 @@ export const ScalewayRegion = z
 export const ScalewayZone = z
 	.string()
 	.regex(/^[a-z]{2}-[a-z]{3}-[0-9]+$/, "Invalid zone format (e.g., fr-par-1)");
+
+// The JS SDK uses literal unions. Keep raw HTTP tools on the format checks above.
+export const SdkRegion = z.enum([
+	"fr-par",
+	"nl-ams",
+	"pl-waw",
+	"it-mil",
+]) satisfies z.ZodType<Region>;
+export const SdkZone = z.enum([
+	"fr-par-1",
+	"fr-par-2",
+	"fr-par-3",
+	"nl-ams-1",
+	"nl-ams-2",
+	"nl-ams-3",
+	"pl-waw-1",
+	"pl-waw-2",
+	"pl-waw-3",
+	"it-mil-1",
+	"it-mil-2",
+	"it-mil-3",
+]) satisfies z.ZodType<Zone>;

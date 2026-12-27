@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import additions from "./contract-additions.json";
 import { type SchemaObject, semanticSchema } from "./schema-diff.js";
 
 const root = resolve(import.meta.dir, "..");
@@ -28,7 +29,10 @@ const sources: Record<string, Omit<Source, "id">> = Object.fromEntries(
 	),
 );
 const documents: Record<string, SchemaObject> = Object.fromEntries(
-	Object.keys(sources).map((id) => [id, previous.documents[id]]),
+	Object.keys(sources).map((id) => {
+		const { sdkSchemas, ...document } = previous.documents[id];
+		return [id, document];
+	}),
 );
 if (process.argv.includes("--refresh")) {
 	for (const [id, source] of Object.entries(sources)) {
@@ -66,6 +70,34 @@ for (const file of (await readdir(resolve(root, "scripts/contract-overrides"))).
 		);
 	sources[id] = source;
 	documents[id] = override.document;
+}
+
+// Keep the public projections intact. Rebuild only the supplemented components
+// so removing a reviewed addition also removes it from the offline catalog.
+for (const [area, supplement] of Object.entries(additions)) {
+	if (sources[area]?.sha256 !== supplement.baseSha256)
+		throw new Error(`Review SDK additions after the base schema changed: ${area}`);
+	for (const id of supplement.documents) {
+		const schemas = (documents[id].components as SchemaObject).schemas as SchemaObject;
+		const sdkSchemas: SchemaObject = {};
+		for (const [name, values] of Object.entries(supplement.enums)) {
+			const schema = schemas[name] as SchemaObject;
+			const original = schema?.enum;
+			if (!Array.isArray(original) || values.some((value) => original.includes(value)))
+				throw new Error(`Review SDK enum additions for ${id}: ${name}`);
+			sdkSchemas[name] = { ...schema, enum: [...original, ...values] };
+		}
+		if ("properties" in supplement) {
+			for (const [name, fields] of Object.entries(supplement.properties)) {
+				const schema = schemas[name] as SchemaObject;
+				const properties = schema.properties as SchemaObject;
+				if (Object.keys(fields).some((field) => Object.hasOwn(properties, field)))
+					throw new Error(`Review SDK property additions for ${id}: ${name}`);
+				sdkSchemas[name] = { ...schema, properties: { ...properties, ...fields } };
+			}
+		}
+		documents[id].sdkSchemas = sdkSchemas;
+	}
 }
 
 const unavailable = JSON.parse(

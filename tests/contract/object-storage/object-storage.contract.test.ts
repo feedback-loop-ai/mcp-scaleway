@@ -5,7 +5,7 @@
  * and error codes against the S3-compatible API specification.
  *
  * API Reference: Scaleway Object Storage S3-compatible API
- * Spec: specs/scaleway-api/ (S3-compatible overlay)
+ * Spec: specs/scaleway-api/object-storage/api-reference.md
  * Parity: tests/parity-matrix.json#object-storage
  */
 
@@ -393,8 +393,8 @@ describe("Object Storage pagination contracts", () => {
 // --- Auth contracts ---
 
 describe("Object Storage auth contracts", () => {
-	it("S3Region only allows Scaleway regions (not AWS regions)", () => {
-		for (const validRegion of ["fr-par", "nl-ams", "pl-waw"]) {
+	it("S3Region accepts the four published Scaleway Object Storage regions", () => {
+		for (const validRegion of ["fr-par", "nl-ams", "pl-waw", "it-mil"]) {
 			expect(() => S3Region.parse(validRegion)).not.toThrow();
 		}
 		for (const invalidRegion of ["us-east-1", "eu-west-1", "ap-southeast-1"]) {

@@ -16,7 +16,7 @@ operations invoked by those SDK methods, verified against the official reference
 ## Regions
 - `fr-par`, `nl-ams`, `pl-waw`
 - `region` is optional on every MCP tool; when omitted the SDK falls back to the
-  default region from the client config.
+  default region from the client config. Supported SDK regions are `fr-par`, `nl-ams` and `pl-waw`.
 
 ## Pagination
 - List endpoints accept `page` (int, 1-indexed) and `page_size` (int, max 100).
@@ -110,6 +110,7 @@ operations invoked by those SDK methods, verified against the official reference
 {
   id: string,
   project_id: string,
+  organization_id: string,             // SDK field organizationId
   name: string,
   status: SecretStatus,               // unknown_status | ready | locked
   created_at?: string,                // RFC3339

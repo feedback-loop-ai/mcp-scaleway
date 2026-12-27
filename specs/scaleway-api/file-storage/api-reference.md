@@ -56,7 +56,7 @@ MCP tool that invokes it. Verified against `src/tools/file-storage/handlers.ts`.
 ## Enums
 
 ### FileSystemStatus
-`unknown_status`, `available`, `error`, `creating`, `updating`
+`unknown_status`, `available`, `error`, `creating`, `updating`, `snapshotting`
 
 ### AttachmentResourceType
 `unknown_resource_type`, `instance_server`

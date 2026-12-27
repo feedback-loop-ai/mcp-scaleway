@@ -7,7 +7,19 @@ import catalogJson from "../src/shared/response-contracts.json";
 import { responseSchema } from "../src/shared/response-validation.js";
 import { sampleInput } from "./sample-input.js";
 
+const id = "00000000-0000-4000-8000-000000000001";
 const overrides: Record<string, Record<string, unknown>> = {
+	scaleway_block_storage_create_volume: { fromEmpty: { size: 10_000_000_000 } },
+	scaleway_iam_add_group_member: { user_id: id },
+	scaleway_iam_remove_group_member: { user_id: id },
+	scaleway_iam_create_api_key: { application_id: id },
+	scaleway_iam_create_policy: { application_id: id },
+	scaleway_iam_create_rule: { project_ids: [id] },
+	scaleway_k8s_create_cluster: { cni: "cilium", version: "1.35.0" },
+	scaleway_kafka_create_cluster: { version: "3.9.0" },
+	scaleway_mongodb_create_instance: { version: "7.0" },
+	scaleway_opensearch_create_deployment: { version: "2.0" },
+	scaleway_rabbitmq_create_deployment: { version: "4.1" },
 	scaleway_rabbitmq_upgrade_deployment: { node_count: 3 },
 };
 

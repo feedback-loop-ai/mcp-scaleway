@@ -73,7 +73,7 @@ export function registerAutoscalingTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_autoscaling_list_instance_group_events",
-		"List scaling logs (events) of an Instance autoscaling group, optionally within a time window. Example: {zone: 'fr-par-1', instanceGroupId: '11111111-1111-4111-8111-111111111111'}",
+		"List scaling logs (events) for an Instance autoscaling group over an optional time window (deprecated upstream). View group logs in Cockpit. Example: {zone: 'fr-par-1', instanceGroupId: '11111111-1111-4111-8111-111111111111'}",
 		ListInstanceGroupEventsParams.shape,
 		async (params) => handleListInstanceGroupEvents(ListInstanceGroupEventsParams.parse(params)),
 	);

@@ -39,6 +39,21 @@ describe("createScalewayClient", () => {
 		expect(client).toBeDefined();
 	});
 
+	it("accepts Milan defaults supported by the SDK", () => {
+		createScalewayClient({ ...mockConfig, defaultRegion: "it-mil", defaultZone: "it-mil-3" });
+		expect(createClient).toHaveBeenCalledWith(
+			expect.objectContaining({ defaultRegion: "it-mil", defaultZone: "it-mil-3" }),
+		);
+	});
+
+	it.each([{ defaultRegion: "xx-xxx" }, { defaultZone: "fr-par-4" }])(
+		"rejects unsupported SDK defaults before creating the client (%o)",
+		(defaults) => {
+			expect(() => createScalewayClient({ ...mockConfig, ...defaults })).toThrow();
+			expect(createClient).not.toHaveBeenCalled();
+		},
+	);
+
 	it("returns the same instance on subsequent calls (singleton)", () => {
 		const first = createScalewayClient(mockConfig);
 		const second = createScalewayClient(mockConfig);

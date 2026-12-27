@@ -414,6 +414,17 @@ export async function handleGetBackendStage(
 	}
 }
 
+// The SDK requires healthCheckMode in its type, but the API accepts its omission.
+// Preserve the original wire body, especially when patching an existing stage.
+type LbConfig = EdgeServicesv1beta1.ScalewayLbBackendConfig;
+function sdkLbConfig(
+	config:
+		| (Omit<LbConfig, "healthCheckMode"> & Partial<Pick<LbConfig, "healthCheckMode">>)
+		| undefined,
+) {
+	return config as LbConfig | undefined;
+}
+
 export async function handleCreateBackendStage(
 	params: z.infer<typeof import("./types.js").CreateBackendStageParams>,
 ) {
@@ -422,7 +433,7 @@ export async function handleCreateBackendStage(
 		const stage = await api.createBackendStage({
 			pipelineId: params.pipelineId,
 			scalewayS3: params.scalewayS3,
-			scalewayLb: params.scalewayLb,
+			scalewayLb: sdkLbConfig(params.scalewayLb),
 		});
 		return successResponse(stage);
 	} catch (error) {
@@ -439,7 +450,7 @@ export async function handleUpdateBackendStage(
 			backendStageId: params.backendStageId,
 			pipelineId: params.pipelineId,
 			scalewayS3: params.scalewayS3,
-			scalewayLb: params.scalewayLb,
+			scalewayLb: sdkLbConfig(params.scalewayLb),
 		});
 		return successResponse(stage);
 	} catch (error) {

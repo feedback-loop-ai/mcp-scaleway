@@ -44,7 +44,7 @@ export async function handleListDatabases(input: ListDatabasesInput) {
 		const pq = paginationToQuery(input.page, input.pageSize);
 		params.set("page", String(pq.page));
 		params.set("page_size", String(pq.page_size));
-		if (input.project_id) params.set("project_id", input.project_id);
+		params.set("project_id", input.project_id ?? loadAuthConfig().defaultProjectId);
 		if (input.organization_id) params.set("organization_id", input.organization_id);
 		if (input.name) params.set("name", input.name);
 		if (input.order_by) params.set("order_by", input.order_by);
@@ -91,6 +91,7 @@ export async function handleCreateDatabase(input: CreateDatabaseInput) {
 		};
 		body.project_id = input.project_id ?? loadAuthConfig().defaultProjectId;
 		if (input.from_backup_id) body.from_backup_id = input.from_backup_id;
+		if (input.version !== undefined) body.version = input.version;
 
 		const response = await client.fetch<Database>({
 			method: "POST",

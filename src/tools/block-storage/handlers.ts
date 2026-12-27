@@ -3,6 +3,7 @@ import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { requireExactlyOne } from "../../shared/request-defaults.js";
 import type {
 	CreateSnapshotParams,
 	CreateVolumeParams,
@@ -91,6 +92,7 @@ export async function getVolume(params: GetVolumeParams) {
 
 export async function createVolume(params: CreateVolumeParams) {
 	try {
+		requireExactlyOne(params, "fromEmpty", "fromSnapshot");
 		const config = loadAuthConfig();
 		const client = createScalewayClient(config);
 		const zone = resolveZone(params.zone);

@@ -202,7 +202,7 @@ export function registerIotTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_iot_get_device_metrics",
-		"Get metrics for an IoT device",
+		"Get metrics for an IoT device (deprecated upstream). View device metrics in the Scaleway console.",
 		GetDeviceMetricsParams.shape,
 		async (params) => handleGetDeviceMetrics(GetDeviceMetricsParams.parse(params)),
 	);

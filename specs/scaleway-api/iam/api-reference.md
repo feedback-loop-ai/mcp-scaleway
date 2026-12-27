@@ -116,7 +116,7 @@ original endpoints and body text is not restricted or rewritten.
 ### Create API Key
 `POST /api-keys`
 - Body: `{ application_id?, user_id?, description, expires_at?, default_project_id? }`
-  (`application_id` and `user_id` are mutually exclusive)
+  (choose exactly one of `application_id` and `user_id`)
 - Response: ApiKey object (includes `secret_key`)
 - Tool: `scaleway_iam_create_api_key`
 
@@ -142,8 +142,10 @@ original endpoints and body text is not restricted or rewritten.
 
 ### Create Policy
 `POST /policies`
-- Body: `{ name, organization_id?, description, user_id?, group_id?, application_id?, rules? }`
-- Rule input: `{ permission_set_names, project_ids?, organization_id? }`
+- Body: `{ name, organization_id?, description, user_id?, group_id?, application_id?, no_principal?, rules? }`
+- Select exactly one of `user_id`, `group_id`, `application_id` or `no_principal: true`.
+- Each rule accepts `{ permission_set_names, condition?, deny?, project_ids?, organization_id? }`.
+  Use exactly one scope per rule, either `project_ids` or `organization_id`.
 - Tool: `scaleway_iam_create_policy`
 
 ### Update Policy
@@ -160,13 +162,13 @@ original endpoints and body text is not restricted or rewritten.
 `GET /rules`
 - Query: `policy_id`, `page`, `page_size`
 - Response: `{ rules: Rule[], total_count: number }`
-- Rule: `{ id, permission_set_names, project_ids, organization_id }`
+- Rule: `{ id, permission_set_names, condition, deny?, project_ids?, organization_id? }`
 - Tool: `scaleway_iam_list_rules`
 
 ### Set Rules (replace full set)
 `PUT /rules`
 - Body: `{ policy_id, rules: RuleSpecs[] }`
-- RuleSpecs: `{ permission_set_names, condition, project_ids? | organization_id? }`
+- RuleSpecs: `{ permission_set_names, condition, deny?, project_ids? | organization_id? }`
   (precisely one of `project_ids` / `organization_id` must be set)
 - Response: `{ rules: Rule[] }`
 
@@ -178,12 +180,12 @@ original endpoints and body text is not restricted or rewritten.
 
 ### Create Rule
 - Tool: `scaleway_iam_create_rule`
-- Params: `{ policy_id, permission_set_names, condition?, project_ids?, organization_id? }`
+- Params: `{ policy_id, permission_set_names, condition?, deny?, project_ids?, organization_id? }`
 - Implementation: `GET /rules?policy_id=` → append the new rule → `PUT /rules`.
 
 ### Update Rule
 - Tool: `scaleway_iam_update_rule`
-- Params: `{ policy_id, rule_id, permission_set_names?, condition?, project_ids?, organization_id? }`
+- Params: `{ policy_id, rule_id, permission_set_names?, condition?, deny?, project_ids?, organization_id? }`
 - Implementation: `GET /rules?policy_id=` → replace the matching rule's fields (setting
   `project_ids` clears `organization_id` and vice-versa) → `PUT /rules`. Errors if the
   `rule_id` is not present in the policy.
@@ -198,9 +200,10 @@ original endpoints and body text is not restricted or rewritten.
 > with equal lengths, and existing rules with complete permission, condition and scope
 > details. Partial pages, missing fields and nonnull `account_root_user_id` scopes stop
 > locally with a sanitized 502 before the replacement PUT. Policies spanning more than
-> the requested 100-rule page are not automatically paginated. Explicit nullable project
-> and organization scopes are preserved; no missing access details are invented.
-> A policy is assumed to have at most 100 rules (a single list page).
+> the requested 100-rule page are not automatically paginated. Each replacement preserves
+> the existing `deny` value, including `false`, unless explicitly changed. A lone nullable
+> scope is preserved. If both scope keys appear, exactly one must be nonnull and only
+> that scope is sent. Ambiguous scopes stop the write.
 
 ## Groups
 

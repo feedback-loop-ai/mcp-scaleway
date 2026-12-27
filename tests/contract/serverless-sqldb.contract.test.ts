@@ -4,11 +4,13 @@
  * Validates request/response shapes, pagination, auth requirements, and error codes
  * against the Scaleway Serverless SQL Database API v1alpha1.
  *
- * API Reference: https://www.scaleway.com/en/developers/api/serverless-sql-databases/
+ * API Reference: specs/scaleway-api/serverless-sqldb/api-reference.md
+ * https://www.scaleway.com/en/developers/api/serverless-databases/serverless-sql-databases
  * SDK Reference: @scaleway/sdk-client → /serverless-sqldb/v1alpha1/regions/{region}/databases
  */
 import { createAdvancedClient, withProfile } from "@scaleway/sdk-client";
 import { createScalewayClient } from "../../src/shared/client.js";
+import { validateUpstreamResponse } from "../../src/shared/response-validation.js";
 import * as httpHandlers from "../../src/tools/serverless-sqldb/handlers.js";
 
 import { describe, expect, it, vi } from "vitest";
@@ -32,7 +34,7 @@ import {
 } from "../../src/tools/serverless-sqldb/types.js";
 
 vi.mock("../../src/shared/auth.js", () => ({
-	loadAuthConfig: vi.fn(() => ({ defaultRegion: "fr-par" })),
+	loadAuthConfig: vi.fn(() => ({ defaultRegion: "fr-par", defaultProjectId: VALID_UUID })),
 }));
 vi.mock("../../src/shared/client.js", () => ({ createScalewayClient: vi.fn() }));
 
@@ -107,6 +109,32 @@ describe("DatabaseBackupStatus enum", () => {
 // ── Database response shape contract ────────────────────────────────────────
 // Endpoint: GET /serverless-sqldb/v1alpha1/regions/{region}/databases/{database_id}
 describe("Database response shape", () => {
+	it("accepts PostgreSQL version metadata without the deprecated engine_major_version", async () => {
+		const { engine_major_version, ...database } = validDatabasePayload;
+		const current = {
+			...database,
+			srn: `srn://serverless-db.scw.eu/regions/fr-par/databases/${VALID_UUID}`,
+			version: {
+				name: "16",
+				srn: "srn://serverless-db.scw.eu/regions/fr-par/versions/16",
+				region: VALID_REGION,
+				end_of_life_at: null,
+			},
+		};
+		expect(Database.parse(current)).toEqual(current);
+		const validate = (payload: unknown) =>
+			validateUpstreamResponse(
+				"scaleway_serverless_sqldb_get_database",
+				`https://api.scaleway.com/serverless-sqldb/v1alpha1/regions/fr-par/databases/${VALID_UUID}`,
+				"GET",
+				Response.json(payload),
+			);
+		await expect(validate(current)).resolves.toBeInstanceOf(Response);
+		await expect(validate({ ...current, version: { name: 16 } })).rejects.toMatchObject({
+			reason: "invalid_schema",
+		});
+	});
+
 	it("validates a complete database response", () => {
 		const result = Database.parse(validDatabasePayload);
 		expect(result.id).toBe(VALID_UUID);
@@ -256,8 +284,16 @@ describe("CreateDatabaseInput request shape", () => {
 			region: "fr-par",
 			project_id: VALID_UUID,
 			from_backup_id: VALID_UUID,
+			version: "16",
 		});
 		expect(result.from_backup_id).toBe(VALID_UUID);
+		expect(result.version).toBe("16");
+	});
+
+	it.each(["", 16])("rejects invalid PostgreSQL version %j", (version) => {
+		expect(() =>
+			CreateDatabaseInput.parse({ name: "db", cpu_min: 0, cpu_max: 4, version }),
+		).toThrow();
 	});
 
 	it("rejects empty name", () => {
@@ -491,7 +527,35 @@ describe("SDK HTTP request contracts", () => {
 		return { client, requests };
 	}
 
+	it.each([undefined, "22222222-2222-2222-2222-222222222222"])(
+		"GET /databases sends the configured project unless overridden by %s",
+		async (project_id) => {
+			const { requests } = recordingClient({ databases: [], total_count: 0 });
+			await httpHandlers.handleListDatabases(
+				ListDatabasesInput.parse({ project_id, region: "fr-par" }),
+			);
+			expect(requests).toHaveLength(1);
+			const url = new URL(requests[0].url);
+			expect(url.pathname).toBe("/serverless-sqldb/v1alpha1/regions/fr-par/databases");
+			expect(url.searchParams.getAll("project_id")).toEqual([project_id ?? VALID_UUID]);
+		},
+	);
+
 	const jsonCases = [
+		{
+			name: "CreateDatabase with PostgreSQL version and default project",
+			method: "POST",
+			path: "/serverless-sqldb/v1alpha1/regions/fr-par/databases",
+			call: () =>
+				httpHandlers.handleCreateDatabase({
+					region: "fr-par",
+					name: "test",
+					cpu_min: 0,
+					cpu_max: 1,
+					version: "16",
+				}),
+			body: { name: "test", cpu_min: 0, cpu_max: 1, project_id: VALID_UUID, version: "16" },
+		},
 		{
 			name: "CreateDatabase",
 			method: "POST",

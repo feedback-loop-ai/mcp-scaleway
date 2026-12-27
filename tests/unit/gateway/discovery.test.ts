@@ -171,6 +171,21 @@ describe("bounded deterministic discovery", () => {
 			expect(() => searchOperations(registry, input)).toThrow();
 	});
 
+	it("shows deprecation warnings and alternatives in short search results", () => {
+		const real = createOperationRegistry();
+		for (const [op, warning] of [
+			["autoscaling_list_instance_group_events", /deprecated upstream.*Cockpit/],
+			["functions_create_token", /deprecated upstream.*IAM/],
+			["iot_get_device_metrics", /deprecated upstream.*Scaleway console/],
+			["lb_get_lb_stats", /deprecated upstream.*Cockpit/],
+		] as const) {
+			const result = searchOperations(real, { query: op, limit: 1 });
+			expect(result).toMatchObject({
+				operations: [{ op, description: expect.stringMatching(warning) }],
+			});
+		}
+	});
+
 	it("ranks lookup suggestions by identifier overlap first, so typos surface the intended op", () => {
 		// Regression: description-token matches used to outrank the mistyped identifier.
 		const real = createOperationRegistry();

@@ -45,7 +45,7 @@ export function registerBlockStorageTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_block_storage_create_volume",
-		"Create a new block storage volume from scratch or from a snapshot",
+		"Create a block storage volume. Provide exactly one of fromEmpty or fromSnapshot.",
 		CreateVolumeParams.shape,
 		async (params) => createVolume(CreateVolumeParams.parse(params)),
 	);

@@ -435,6 +435,7 @@ describe("iam handlers", () => {
 			const result = await handlersModule.handleCreatePolicy(mockClient as never, {
 				name: "new-policy",
 				description: "desc",
+				application_id: "app-1",
 				rules: [{ permission_set_names: ["AllProductsRead"], project_ids: ["proj-1"] }],
 			});
 			expect(result.content[0].text).toContain("pol-new");
@@ -534,7 +535,6 @@ describe("iam handlers", () => {
 				permission_set_names: ["InstancesFullAccess"],
 				condition: "expr",
 				project_ids: ["proj-2"],
-				organization_id: "org-2",
 			});
 			expect(result.content[0].text).toContain("rule-new");
 			const listCall = mockClient.fetch.mock.calls[0][0];
@@ -551,21 +551,25 @@ describe("iam handlers", () => {
 				permission_set_names: ["InstancesFullAccess"],
 				condition: "expr",
 				project_ids: ["proj-2"],
-				organization_id: "org-2",
 			});
 		});
 
-		it("appends a minimal rule with defaults when no scope/condition given", async () => {
+		it("appends an organization rule with the default condition", async () => {
 			mockClient.fetch.mockResolvedValueOnce({ rules: [], total_count: 0 });
 			mockClient.fetch.mockResolvedValueOnce({ rules: [{ id: "rule-min" }] });
 			const result = await handlersModule.handleCreateRule(mockClient as never, {
 				policy_id: "pol-1",
 				permission_set_names: ["x"],
+				organization_id: "org-1",
 			});
 			expect(result.content[0].text).toContain("rule-min");
 			const body = JSON.parse(mockClient.fetch.mock.calls[1][0].body);
 			expect(body.rules).toHaveLength(1);
-			expect(body.rules[0]).toEqual({ permission_set_names: ["x"], condition: "" });
+			expect(body.rules[0]).toEqual({
+				permission_set_names: ["x"],
+				condition: "",
+				organization_id: "org-1",
+			});
 		});
 
 		it("returns error when listing fails", async () => {
@@ -573,6 +577,7 @@ describe("iam handlers", () => {
 			const result = await handlersModule.handleCreateRule(mockClient as never, {
 				policy_id: "pol-1",
 				permission_set_names: ["x"],
+				project_ids: ["proj-1"],
 			});
 			expect("isError" in result && result.isError).toBe(true);
 		});

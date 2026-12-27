@@ -20,18 +20,11 @@ function getSnsApi(): Mnqv1beta1.SnsAPI {
 	return new Mnqv1beta1.SnsAPI(client);
 }
 
-function formatDate(date: Date | undefined): string | undefined {
+function formatDate(date: Date | null | undefined): string | undefined {
 	return date?.toISOString();
 }
 
-function formatSnsInfo(info: {
-	projectId: string;
-	region: string;
-	createdAt?: Date;
-	updatedAt?: Date;
-	status: string;
-	snsEndpointUrl: string;
-}) {
+function formatSnsInfo(info: Mnqv1beta1.SnsInfo) {
 	return {
 		projectId: info.projectId,
 		region: info.region,
@@ -42,18 +35,7 @@ function formatSnsInfo(info: {
 	};
 }
 
-function formatSnsCredentials(creds: {
-	id: string;
-	name: string;
-	projectId: string;
-	region: string;
-	createdAt?: Date;
-	updatedAt?: Date;
-	accessKey: string;
-	secretKey: string;
-	secretChecksum: string;
-	permissions?: { canPublish?: boolean; canReceive?: boolean; canManage?: boolean };
-}) {
+function formatSnsCredentials(creds: Mnqv1beta1.SnsCredentials) {
 	return {
 		id: creds.id,
 		name: creds.name,
@@ -62,9 +44,14 @@ function formatSnsCredentials(creds: {
 		createdAt: formatDate(creds.createdAt),
 		updatedAt: formatDate(creds.updatedAt),
 		accessKey: creds.accessKey,
-		secretKey: creds.secretKey,
 		secretChecksum: creds.secretChecksum,
-		permissions: creds.permissions,
+		permissions: creds.permissions
+			? {
+					canPublish: creds.permissions.canPublish ?? undefined,
+					canReceive: creds.permissions.canReceive ?? undefined,
+					canManage: creds.permissions.canManage ?? undefined,
+				}
+			: undefined,
 	};
 }
 
@@ -154,7 +141,7 @@ export async function handleCreateSnsCredentials(input: CreateSnsCredentialsInpu
 			name: input.name,
 			permissions: input.permissions,
 		});
-		return jsonResponse(formatSnsCredentials(result));
+		return jsonResponse({ ...formatSnsCredentials(result), secretKey: result.secretKey });
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
 	}

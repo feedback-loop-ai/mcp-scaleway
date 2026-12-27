@@ -2,6 +2,20 @@
 
 ## 0.5.0 — Unreleased
 
+- Updated all six direct Scaleway SDK packages to a compatible set and pinned
+  their versions. The [service review](specs/scaleway-service-review.md) records
+  the peer dependency constraint and results for all 50 services.
+- IAM policy changes preserve rule conditions and explicit allow or deny settings.
+  IAM identity and scope choices and Block Storage volume sources now reject
+  missing or conflicting alternatives before dispatch. The SDK validates default
+  regions and zones, with narrower region lists for Key Manager, Secret Manager and SNS.
+- Kubernetes cluster creation and Serverless SQL database listing send the default
+  project when omitted. Added SQL version selection, Edge Services health check
+  modes, Milan Object Storage and updated service filters and response enums.
+  SNS only returns the secret key at creation. SQS permission updates now send
+  only the flags the caller supplies.
+- Extended schema freshness checks to supplemental APIs and local snapshots.
+  Documented upstream deprecations in Autoscaling, Functions, IoT and Load Balancer.
 - Breaking input corrections: Webhosting DNS now requires `domain`, backup restore
   requires `backup_id`, and cloud creation/update inputs now enforce required fields
   from the published API. Regenerate calls with `scaleway_describe` before upgrading.

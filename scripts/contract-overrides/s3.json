@@ -1,9 +1,9 @@
 {
 	"source": {
 		"id": "s3",
-		"url": "https://raw.githubusercontent.com/scaleway/docs-content/main/pages/object-storage/api-cli/using-api-call-list.mdx",
-		"sha256": "3f528928dc5f12782793af9c83ae3921c7802c72fb36543bb3a331efdef91090",
-		"fetchedAt": "2026-09-19T21:04:24.957527+00:00",
+		"url": "https://raw.githubusercontent.com/scaleway/docs-content/60f95bd66c851c18bfd55b1c461410c17be28c35/pages/object-storage/api-clients/s3-api-support.mdx",
+		"sha256": "8b226675dabe8e3610478c8395a8e3bf94bdba6126076086ef0efb296624cea3",
+		"fetchedAt": "2026-12-27T12:28:34Z",
 		"kind": "s3-protocol"
 	},
 	"document": {

@@ -1,6 +1,6 @@
 /**
  * Current Scaleway requests through the real SDK and injected HTTP (no live mutations).
- * References: specs/scaleway-api/{rdb,containers,k8s,key-manager,audit-trail}/api-reference.md
+ * References: specs/scaleway-api/{rdb,containers,k8s,key-manager,audit-trail,edge-services}/api-reference.md
  */
 import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
@@ -10,6 +10,7 @@ import operations from "../../../src/gateway/operations.json";
 import { assertScwPathAllowed, withRouteContext } from "../../../src/shared/route-guard.js";
 import { registerAuditTrailTools } from "../../../src/tools/audit-trail/index.js";
 import { registerContainersTools } from "../../../src/tools/containers/index.js";
+import { registerEdgeServicesTools } from "../../../src/tools/edge-services/index.js";
 import { registerK8sTools } from "../../../src/tools/k8s/index.js";
 import { registerKeyManagerTools } from "../../../src/tools/key-manager/index.js";
 import { registerRdbTools } from "../../../src/tools/rdb/index.js";
@@ -42,6 +43,7 @@ const server = {
 for (const register of [
 	registerRdbTools,
 	registerContainersTools,
+	registerEdgeServicesTools,
 	registerK8sTools,
 	registerKeyManagerTools,
 	registerAuditTrailTools,
@@ -157,6 +159,61 @@ describe("Kubernetes kubeconfig endpoint selection", () => {
 				endpoint: "internal",
 			}),
 		).rejects.toThrow();
+		expect(http).not.toHaveBeenCalled();
+	});
+});
+
+describe("Edge Services Load Balancer origins", () => {
+	it.each([undefined, "http", "tcp"])(
+		"serializes the optional health check mode %s on create and update",
+		async (healthCheckMode) => {
+			for (const action of ["create", "update"]) {
+				const result = await call(`edge_services_${action}_backend_stage`, {
+					pipelineId: ID,
+					...(action === "update" ? { backendStageId: ID } : {}),
+					scalewayLb: {
+						lbs: [{ id: ID, zone: "fr-par-1", frontendId: ID }],
+						healthCheckMode,
+					},
+				});
+				expect(result.isError).not.toBe(true);
+				expect(await request().json()).toStrictEqual({
+					...(action === "update" ? { pipeline_id: ID } : {}),
+					scaleway_lb: {
+						lbs: [{ id: ID, zone: "fr-par-1", frontend_id: ID }],
+						...(healthCheckMode ? { health_check_mode: healthCheckMode } : {}),
+					},
+				});
+			}
+		},
+	);
+
+	it("rejects unknown modes before transport", async () => {
+		await expect(
+			call("edge_services_create_backend_stage", {
+				pipelineId: ID,
+				scalewayLb: { lbs: [], healthCheckMode: "udp" },
+			}),
+		).rejects.toThrow();
+		expect(http).not.toHaveBeenCalled();
+	});
+});
+
+describe("Key Manager list filters", () => {
+	it("forwards the key encapsulation usage filter to the selected region", async () => {
+		http.mockResolvedValueOnce(json({ keys: [], total_count: 0 }));
+		const result = await call("key_manager_list_keys", {
+			region: "pl-waw",
+			usage: "key_encapsulation",
+		});
+		expect(result.isError).not.toBe(true);
+		const url = new URL(request().url);
+		expect(url.pathname).toBe("/key-manager/v1alpha1/regions/pl-waw/keys");
+		expect(url.searchParams.get("usage")).toBe("key_encapsulation");
+	});
+
+	it("rejects an unsupported Key Manager region before transport", async () => {
+		await expect(call("key_manager_list_keys", { region: "it-mil" })).rejects.toThrow();
 		expect(http).not.toHaveBeenCalled();
 	});
 });

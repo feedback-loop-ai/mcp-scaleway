@@ -40,6 +40,8 @@ export type IamApiKey = z.infer<typeof IamApiKey>;
 
 export const IamRule = z.object({
 	id: z.string(),
+	deny: z.boolean().optional(),
+	condition: z.string().optional(),
 	permission_set_names: z.array(z.string()),
 	project_ids: z.array(z.string()),
 	organization_id: z.string(),
@@ -207,6 +209,8 @@ export const GetPolicyInput = z.object({
 });
 export type GetPolicyInput = z.infer<typeof GetPolicyInput>;
 
+const RuleDeny = z.boolean().optional().describe("Deny the listed permissions when true");
+
 export const CreatePolicyInput = z.object({
 	name: z.string().describe("Policy name"),
 	organization_id: z.string().optional().describe("Organization ID"),
@@ -214,10 +218,13 @@ export const CreatePolicyInput = z.object({
 	user_id: IamIdentifier.optional().describe("User ID to attach the policy to"),
 	group_id: IamIdentifier.optional().describe("Group ID to attach the policy to"),
 	application_id: IamIdentifier.optional().describe("Application ID to attach the policy to"),
+	no_principal: z.literal(true).optional().describe("Create a policy without a principal"),
 	rules: z
 		.array(
 			z.object({
 				permission_set_names: z.array(z.string()).describe("Permission set names"),
+				deny: RuleDeny,
+				condition: z.string().optional().describe("Condition expression to evaluate"),
 				project_ids: z.array(z.string()).optional().describe("Project IDs"),
 				organization_id: z.string().optional().describe("Organization ID for this rule"),
 			}),
@@ -253,6 +260,7 @@ export type ListRulesInput = z.infer<typeof ListRulesInput>;
 export const CreateRuleInput = z.object({
 	policy_id: IamIdentifier.describe("Policy ID"),
 	permission_set_names: z.array(z.string()).describe("Permission set names"),
+	deny: RuleDeny,
 	condition: z.string().optional().describe("Condition expression to evaluate"),
 	project_ids: z.array(z.string()).optional().describe("Project IDs"),
 	organization_id: z.string().optional().describe("Organization ID for this rule"),
@@ -263,6 +271,7 @@ export const UpdateRuleInput = z.object({
 	policy_id: IamIdentifier.describe("Policy ID the rule belongs to"),
 	rule_id: IamIdentifier.describe("Rule ID"),
 	permission_set_names: z.array(z.string()).optional().describe("Permission set names"),
+	deny: RuleDeny.describe("Deny permissions when true. Omit to keep the current setting."),
 	condition: z.string().optional().describe("Condition expression to evaluate"),
 	project_ids: z.array(z.string()).optional().describe("Project IDs"),
 	organization_id: z.string().optional().describe("Organization ID"),
