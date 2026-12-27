@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Rfc3339Timestamp } from "../../shared/types.js";
 
 // ── Entity Schemas ──────────────────────────────────────────────────────
 
@@ -37,6 +38,15 @@ export const IamApiKey = z.object({
 	default_project_id: z.string().nullable().optional(),
 });
 export type IamApiKey = z.infer<typeof IamApiKey>;
+
+// Project only metadata, even if the upstream response includes credentials.
+export const IamScimToken = z.object({
+	id: z.string().regex(/\S/),
+	scim_id: z.string().regex(/\S/),
+	srn: z.string().regex(/^srn:\/\/iam\.[^/]+\/scim-tokens\/[^/]+$/),
+	created_at: Rfc3339Timestamp.nullable(),
+	expires_at: Rfc3339Timestamp.nullable(),
+});
 
 export const IamRule = z.object({
 	id: z.string(),
@@ -194,6 +204,14 @@ export const DeleteApiKeyInput = z.object({
 	access_key: IamIdentifier.describe("API key access key"),
 });
 export type DeleteApiKeyInput = z.infer<typeof DeleteApiKeyInput>;
+
+// SCIM Tokens
+export const GetScimTokenInput = z
+	.object({
+		scim_token_id: IamIdentifier.describe("SCIM token ID"),
+	})
+	.strict();
+export type GetScimTokenInput = z.infer<typeof GetScimTokenInput>;
 
 // Policies
 export const ListPoliciesInput = z.object({

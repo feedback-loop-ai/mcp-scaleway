@@ -10,6 +10,7 @@ import {
 	handleEnableKey,
 	handleEncrypt,
 	handleGenerateDataKey,
+	handleGenerateKeyMaterialImportParameters,
 	handleGetKey,
 	handleListKeyRotations,
 	handleListKeys,
@@ -27,6 +28,7 @@ import {
 	EnableKeyInput,
 	EncryptInput,
 	GenerateDataKeyInput,
+	GenerateKeyMaterialImportParametersInput,
 	GetKeyInput,
 	ListKeyRotationsInput,
 	ListKeysInput,
@@ -44,6 +46,15 @@ export function registerKeyManagerTools(server: McpServer): void {
 		"List a key's material rotations with status filtering and pagination",
 		ListKeyRotationsInput.shape,
 		async (params) => handleListKeyRotations(getClient(), ListKeyRotationsInput.parse(params)),
+	);
+	server.registerTool(
+		"scaleway_key_manager_generate_key_material_import_parameters",
+		{
+			description:
+				"Generate a public wrapping key and sensitive import token for a separate import into an existing external-origin key",
+			inputSchema: GenerateKeyMaterialImportParametersInput,
+		},
+		handleGenerateKeyMaterialImportParameters,
 	);
 	server.tool(
 		"scaleway_key_manager_delete_key_material",

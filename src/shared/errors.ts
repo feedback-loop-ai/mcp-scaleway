@@ -1,5 +1,11 @@
 import type { ApiError, ApiErrorType } from "./types.js";
 
+export class ClientInitializationError extends Error {
+	constructor() {
+		super("Cannot initialize the Scaleway client. Check the server's SDK configuration.");
+	}
+}
+
 const STATUS_TO_ERROR_TYPE: Record<number, ApiErrorType> = {
 	400: "invalid_input",
 	401: "permission_denied",

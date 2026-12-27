@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Client } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
+import { formatErrorResponse } from "../../shared/errors.js";
 import {
 	handleAddGroupMember,
 	handleCreateApiKey,
@@ -19,6 +21,7 @@ import {
 	handleGetApplication,
 	handleGetGroup,
 	handleGetPolicy,
+	handleGetScimToken,
 	handleGetUser,
 	handleListApiKeys,
 	handleListApplications,
@@ -53,6 +56,7 @@ import {
 	GetApplicationInput,
 	GetGroupInput,
 	GetPolicyInput,
+	GetScimTokenInput,
 	GetUserInput,
 	ListApiKeysInput,
 	ListApplicationsInput,
@@ -182,6 +186,28 @@ export function registerIamTools(server: McpServer): void {
 		"Delete an IAM API key",
 		DeleteApiKeyInput.shape,
 		async (params) => handleDeleteApiKey(getClient(), DeleteApiKeyInput.parse(params)),
+	);
+
+	// ── SCIM Tokens ──────────────────────────────────────────────────
+	server.registerTool(
+		"scaleway_iam_get_scim_token",
+		{
+			description: "Get an IAM SCIM token's integration ID, SRN and timestamps by token ID",
+			inputSchema: GetScimTokenInput,
+		},
+		async (params) => {
+			let client: Client;
+			try {
+				client = getClient();
+			} catch {
+				return formatErrorResponse({
+					type: "server_error",
+					statusCode: 500,
+					message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+				});
+			}
+			return handleGetScimToken(client, params);
+		},
 	);
 
 	// ── Policies ──────────────────────────────────────────────────────

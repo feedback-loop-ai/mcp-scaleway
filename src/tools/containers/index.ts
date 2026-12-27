@@ -10,6 +10,7 @@ import {
 	handleDeleteNamespace,
 	handleGetContainer,
 	handleGetNamespace,
+	handleGetPrivateEndpointCa,
 	handleListContainers,
 	handleListCrons,
 	handleListDomains,
@@ -29,6 +30,7 @@ import {
 	DeleteNamespaceParams,
 	GetContainerParams,
 	GetNamespaceParams,
+	GetPrivateEndpointCaParams,
 	ListContainersParams,
 	ListCronsParams,
 	ListDomainsParams,
@@ -39,6 +41,16 @@ import {
 } from "./types.js";
 
 export function registerContainersTools(server: McpServer): void {
+	server.registerTool(
+		"scaleway_containers_get_private_endpoint_ca",
+		{
+			description:
+				"Retrieve the regional CA certificate for private container HTTPS endpoints as a base64 file. Example: {region: 'fr-par'}",
+			inputSchema: GetPrivateEndpointCaParams,
+		},
+		async (params) => handleGetPrivateEndpointCa(GetPrivateEndpointCaParams.parse(params)),
+	);
+
 	// ─── Namespace Tools ──────────────────────────────────────────
 
 	server.tool(

@@ -14,3 +14,6 @@ Thumbs.db
 .claude/
 .mcp.json
 .forge/
+
+# Biome reads the repository-level ignore file. Keep generated Brokkr state out of lint.
+.brokkr/state/

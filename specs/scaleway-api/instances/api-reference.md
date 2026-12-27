@@ -3,14 +3,14 @@
 Base URL: `https://api.scaleway.com/instance/v1/zones/{zone}`
 
 - Official docs: https://www.scaleway.com/en/developers/api/instance/
-- API version: **v1**
+- API versions: **v1** and **v2alpha1** for dedicated pools
 - Scope: **zonal**. Zones validated by `ScalewayZone` (e.g. `fr-par-1`, `nl-ams-2`, `pl-waw-3`).
 
 ## Authentication
 
 - Header: `X-Auth-Token: <secret_key>` (injected by `@scaleway/sdk-client`).
 
-## Pagination
+## Pagination (v1)
 
 - Query params: `page` (int, 1-indexed), `page_size` (int, max 100). Tool defaults `page=1`, `page_size=50`.
 - List responses include `total_count`.
@@ -156,3 +156,84 @@ Paths use the underscore form `security_groups` (Instance API convention).
 - Security-group paths use `security_groups` (underscore), matching the Instance API; an auto-summary of the public docs rendered these with a hyphen (`security-groups`), which is incorrect for this product.
 - Attach-IP is implemented as `PATCH /ips/{ip_id}` with a `server` body field (the `UpdateIp` operation), which is the documented mechanism for attaching a reserved IP to a server.
 - `create_volume.size` is expressed in bytes, consistent with the Instance API.
+
+## Dedicated pools (v2alpha1)
+
+Instances supports 24 operations, including these four dedicated pool operations.
+
+These operations use `https://api.scaleway.com/instance/v2alpha1/zones/{zone}`, the same
+authentication and error mapping as above, and a required zone. Pool IDs and organization IDs
+are UUIDs in the MCP inputs. Both lists accept optional `page_size` (positive uint32) and
+`page_token` (nonempty opaque string). Use the previous `next_page_token` for the next request.
+A null or omitted token ends the list. An empty string yields `502 invalid_schema`.
+Responses preserve upstream snake_case fields.
+
+These routes require HTTP 200 for success. Other 2xx responses yield `502 unexpected_status`.
+
+### List dedicated pools
+
+`GET /instance/v2alpha1/zones/{zone}/dedicated-pools`
+
+- Tool `scaleway_instances_list_dedicated_pools`
+- Query requires `organization_id`. Optional `order_by` accepts `created_at_desc` (SDK default),
+  `created_at_asc`, `updated_at_desc` or `updated_at_asc`.
+- Response `{ dedicated_pools: DedicatedPoolSummary[], total_count: uint64, next_page_token: string | null }`
+
+### Get dedicated pool
+
+`GET /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}`
+
+- Tool `scaleway_instances_get_dedicated_pool`
+- Response is a bare `DedicatedPool`.
+
+### List dedicated pool server types
+
+`GET /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}/server-types`
+
+- Tool `scaleway_instances_list_dedicated_pool_server_types`
+- Query accepts only the two cursor parameters.
+- Response `{ server_types: DedicatedPoolServerType[], total_count: uint64, next_page_token: string | null }`
+
+Memory, GPU memory and the bandwidth and storage limits must fit in the safe integer range 0 through 9007199254740991. Larger values yield `502 invalid_schema`.
+
+### Update dedicated pool
+
+`PATCH /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}`
+
+- Tool `scaleway_instances_update_dedicated_pool` requires write access.
+- Both flat and gateway calls reject unknown update arguments, including `dry_run`, before sending a PATCH.
+- JSON body contains one or both of `name` (string) and `tags` (string array).
+  Omit a field to preserve it. Send `{"tags":[]}` to clear all tags.
+- Response is a bare `DedicatedPool`.
+
+### Response types
+
+The MCP response validator requires the collection for each list. Each pool summary
+and each GET or PATCH response must include a bare 36-character UUID in `id`.
+Clients can reuse it as `dedicated_pool_id`. Missing or malformed pool IDs yield
+`502 invalid_schema`. The Go SDK declares these fields without `omitempty`.
+The converted mirror leaves required fields unspecified. The validator accepts
+additional fields and permits omission of other response fields.
+
+- `DedicatedPoolSummary` has string fields `id`, `srn`, `organization_id`, `name`, `zone`,
+  a string array `tags`, and nullable RFC 3339 timestamps `created_at` and `updated_at`.
+- `DedicatedPool` adds `physical_hosts` with entries `{ id: string }`.
+- `DedicatedPoolServerType` has strings `name` and `sku`, uint32 `vcpu_count`, `gpu_count`
+  and `slots_available`, uint64 `memory`, boolean `end_of_service`, and the SDK enums
+  `architecture` and `availability`. Nullable `gpu_info` contains `manufacturer`, `name`
+  and `memory`. Nullable `limits` contains network, storage and device limits.
+  See the [executable projection](../../../scripts/contract-overrides/instances-sdk.json)
+  for enum values, limits and field types.
+
+### Provenance
+
+Reviewed offline on 2026-12-27 against the official Scaleway Go SDK at commit
+`38737a87b19ff8b28890d249267979fbbcd2b663`, SHA-256
+`e72bfe314a4e1437a46b023d6555c9c88068916aa2de1e11ead0d0518ba6b184`.
+The SDK defines the [pool types](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/instance/v2alpha1/instance_sdk.go#L1691),
+[request and response structs](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/instance/v2alpha1/instance_sdk.go#L2766)
+and [four methods](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/instance/v2alpha1/instance_sdk.go#L6726-L6874).
+The SDK can default the organization from client configuration. The MCP tool requires it
+explicitly, consistent with the [converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs)
+(SHA-256 `7772d78b5c4f0cc6705b2866caf26a92882ab2b32fe04a7239bb9f429771d0d7`).
+The mirror provides supporting evidence only. Live availability remains unverified.

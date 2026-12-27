@@ -78,6 +78,7 @@ export function routeDiagnostics(
 export function evaluationConfiguration(options?: RouterOptions, requestedModel?: string) {
 	return {
 		candidateLimit: 3,
+		aliasBaseline: "lexical-with-dedicated-pool-ties-v1",
 		filters: "per-case fixtures",
 		jev: options
 			? {
@@ -138,6 +139,8 @@ export function aliasCandidates(
 	context = "",
 ): string[] {
 	const query = [...new Set(words(`${intent} ${context}`))];
+	// Generic server queries should keep their original ordering when a pool operation ties.
+	const poolQuery = query.includes("pool") || query.includes("dedicated");
 	return registry.operations
 		.map((op) => {
 			const identity = new Set(words(`${op.op} ${op.area}`));
@@ -146,10 +149,15 @@ export function aliasCandidates(
 				(sum, token) => sum + (identity.has(token) ? 3 : description.has(token) ? 1 : 0),
 				0,
 			);
-			return { op: op.op, score };
+			const poolTie =
+				!poolQuery && op.op.startsWith("instances_") && op.op.includes("_dedicated_pool");
+			return { op: op.op, score, poolTie };
 		})
 		.filter((hit) => hit.score > 0)
-		.sort((a, b) => b.score - a.score || a.op.localeCompare(b.op))
+		.sort(
+			(a, b) =>
+				b.score - a.score || Number(a.poolTie) - Number(b.poolTie) || a.op.localeCompare(b.op),
+		)
 		.slice(0, 3)
 		.map((hit) => hit.op);
 }

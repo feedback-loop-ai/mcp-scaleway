@@ -1,0 +1,76 @@
+{
+	"source": {
+		"id": "containers-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/container/v1/container_sdk.go",
+		"sha256": "2bc967aaa0c448aafcb8fe63c2b60aac57e2446f31302f9292e295742cbd46bb",
+		"fetchedAt": "2026-12-27",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/containers/v1/regions/{region}/private-endpoint-ca": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "region",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par", "nl-ams", "pl-waw", "it-mil"]
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/scaleway.std.File"
+									}
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"scaleway": []
+						}
+					]
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"scaleway.std.File": {
+					"type": "object",
+					"required": ["name", "content_type", "content"],
+					"additionalProperties": false,
+					"properties": {
+						"name": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"content_type": {
+							"type": "string",
+							"pattern": "\\S"
+						},
+						"content": {
+							"type": "string",
+							"format": "byte",
+							"minLength": 4
+						}
+					}
+				}
+			},
+			"securitySchemes": {
+				"scaleway": {
+					"type": "apiKey",
+					"name": "X-Auth-Token",
+					"in": "header"
+				}
+			}
+		}
+	}
+}

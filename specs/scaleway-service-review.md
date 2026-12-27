@@ -5,6 +5,10 @@ the verified compatibility fixes. Keep the existing public OpenAPI baselines
 until the original YAML can be downloaded and checked. No operation IDs were
 added or removed. No live cloud resources were accessed.
 
+This review records the baseline at [PR #84](https://github.com/feedback-loop-ai/mcp-scaleway/pull/84).
+The [API additions](scaleway-api-refresh.md) cover the 32 new method and path
+pairs identified below and reconcile the combined catalog.
+
 ## What was checked
 
 - **50 services and 727 IDs.** The [catalog](../tests/parity-matrix.json) has
@@ -147,8 +151,8 @@ snapshot="$(mktemp -d)"
 revision=648a2877ecbb9b800a749603b1aba2f90f12ce4f
 curl -fsSL "https://codeload.github.com/distilled-mirror/spec-mirror-scaleway/tar.gz/$revision" \
   | tar -xz -C "$snapshot" --strip-components=1
-bun run fetch:schemas --snapshot-dir "$snapshot/specs" --output .forge/reports/snapshot
-bun run fetch:schemas --output .forge/reports/official
+bun run fetch:schemas --snapshot-dir "$snapshot/specs" --output .brokkr/state/reports/snapshot
+bun run fetch:schemas --output .brokkr/state/reports/official
 ```
 
 Review each official change against its [recorded baseline](../scripts/schema-baselines/README.md)

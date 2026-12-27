@@ -1,0 +1,22 @@
+{
+	"charter": "charters/reconciler.md",
+	"description": "Diffs observed behaviour against the written record and proposes drift findings for the operator to rule.",
+	"efforts": {
+		"opus": "xhigh",
+		"sol": "xhigh"
+	},
+	"limits": {
+		"max_attempts": 2,
+		"timeout_seconds": 7200
+	},
+	"models": ["opus", "sol"],
+	"tools": {
+		"allow": ["bun", "git", "ls", "rg", "mkdir", "curl"],
+		"mcp": []
+	},
+	"hands": {
+		"kind": "workspace",
+		"network": false,
+		"binds": []
+	}
+}

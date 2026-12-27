@@ -239,6 +239,42 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_audit_trail_get_custom_alert_rule": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "audit-trail-sdk",
+				"method": "GET",
+				"path": "/audit-trail/v1alpha1/regions/{region}/custom-alert-rules/{custom_alert_rule_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_audit_trail_get_trail": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "audit-trail-sdk",
+				"method": "GET",
+				"path": "/audit-trail/v1alpha1/regions/{region}/trails/{organization_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_audit_trail_list_custom_alert_rule_fields": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "audit-trail-sdk",
+				"method": "GET",
+				"path": "/audit-trail/v1alpha1/regions/{region}/custom-alert-rule-fields"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_audit_trail_list_events": {
 		"status": "supported",
 		"sources": [
@@ -282,6 +318,18 @@
 				"document": "audit-trail",
 				"method": "POST",
 				"path": "/audit-trail/v1alpha1/regions/{region}/test-custom-alert-rule"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_audit_trail_update_trail": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "audit-trail-sdk",
+				"method": "PATCH",
+				"path": "/audit-trail/v1alpha1/regions/{region}/trails/{organization_id}"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -431,6 +479,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_autoscaling_refresh_instance_group": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "autoscaling-refresh-go",
+				"method": "POST",
+				"path": "/autoscaling/v1alpha2/zones/{zone}/groups/{group_id}/refresh"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_autoscaling_set_instance_template_cloud_init": {
 		"status": "supported",
 		"sources": [
@@ -510,6 +570,30 @@
 				"document": "billing-sdk",
 				"method": "GET",
 				"path": "/billing/v2beta1/consumptions"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_billing_list_discount_lines": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "billing-lines-sdk",
+				"method": "GET",
+				"path": "/billing/v2beta1/invoices/{invoice_id}/discount-lines"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_billing_list_invoice_lines": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "billing-lines-sdk",
+				"method": "GET",
+				"path": "/billing/v2beta1/invoices/{invoice_id}/lines"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -1032,6 +1116,18 @@
 				"document": "containers",
 				"method": "GET",
 				"path": "/containers/v1/regions/{region}/namespaces/{namespace_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_containers_get_private_endpoint_ca": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "containers-sdk",
+				"method": "GET",
+				"path": "/containers/v1/regions/{region}/private-endpoint-ca"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -1877,6 +1973,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_domain_registrar_create_contact": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "domain-registrar-sdk",
+				"method": "POST",
+				"path": "/domain/v2beta1/contacts"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_domain_registrar_disable_auto_renew": {
 		"status": "supported",
 		"sources": [
@@ -1905,7 +2013,7 @@
 		"status": "supported",
 		"sources": [
 			{
-				"document": "domain-registrar",
+				"document": "domain-registrar-sdk",
 				"method": "GET",
 				"path": "/domain/v2beta1/contacts/{contact_id}"
 			}
@@ -1941,7 +2049,7 @@
 		"status": "supported",
 		"sources": [
 			{
-				"document": "domain-registrar",
+				"document": "domain-registrar-sdk",
 				"method": "GET",
 				"path": "/domain/v2beta1/contacts"
 			}
@@ -2585,6 +2693,30 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_elastic_metal_update_server_commitment": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "elastic-metal-commitments-go-sdk",
+				"method": "POST",
+				"path": "/baremetal/v1/zones/{zone}/servers/{server_id}/update-commitment"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_elastic_metal_upgrade_server_commitment": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "elastic-metal-commitments-go-sdk",
+				"method": "POST",
+				"path": "/baremetal/v1/zones/{zone}/servers/{server_id}/upgrade-commitment"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_environmental_footprint_download_impact_report": {
 		"status": "supported",
 		"sources": [
@@ -2633,6 +2765,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_file_storage_create_snapshot": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "file-storage-sdk",
+				"method": "POST",
+				"path": "/file/v1alpha1/regions/{region}/snapshots"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_file_storage_delete_filesystem": {
 		"status": "supported",
 		"sources": [
@@ -2645,6 +2789,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_file_storage_delete_snapshot": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "file-storage-sdk",
+				"method": "DELETE",
+				"path": "/file/v1alpha1/regions/{region}/snapshots/{snapshot_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_file_storage_get_filesystem": {
 		"status": "supported",
 		"sources": [
@@ -2652,6 +2808,18 @@
 				"document": "file-storage",
 				"method": "GET",
 				"path": "/file/v1alpha1/regions/{region}/filesystems/{filesystem_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_file_storage_get_snapshot": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "file-storage-sdk",
+				"method": "GET",
+				"path": "/file/v1alpha1/regions/{region}/snapshots/{snapshot_id}"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -2681,6 +2849,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_file_storage_list_snapshots": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "file-storage-sdk",
+				"method": "GET",
+				"path": "/file/v1alpha1/regions/{region}/snapshots"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_file_storage_update_filesystem": {
 		"status": "supported",
 		"sources": [
@@ -2688,6 +2868,18 @@
 				"document": "file-storage",
 				"method": "PATCH",
 				"path": "/file/v1alpha1/regions/{region}/filesystems/{filesystem_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_file_storage_update_snapshot": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "file-storage-sdk",
+				"method": "PATCH",
+				"path": "/file/v1alpha1/regions/{region}/snapshots/{snapshot_id}"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -3195,6 +3387,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_iam_get_scim_token": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "iam-scim-go-sdk",
+				"method": "GET",
+				"path": "/iam/v1alpha1/scim-tokens/{scim_token_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_iam_get_user": {
 		"status": "supported",
 		"sources": [
@@ -3674,6 +3878,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_instances_get_dedicated_pool": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "instances-sdk",
+				"method": "GET",
+				"path": "/instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_instances_get_security_group": {
 		"status": "supported",
 		"sources": [
@@ -3705,6 +3921,30 @@
 				"document": "instances",
 				"method": "GET",
 				"path": "/instance/v1/zones/{zone}/volumes/{volume_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_instances_list_dedicated_pool_server_types": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "instances-sdk",
+				"method": "GET",
+				"path": "/instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}/server-types"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_instances_list_dedicated_pools": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "instances-sdk",
+				"method": "GET",
+				"path": "/instance/v2alpha1/zones/{zone}/dedicated-pools"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -3777,6 +4017,18 @@
 				"document": "instances",
 				"method": "POST",
 				"path": "/instance/v1/zones/{zone}/servers/{server_id}/action"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_instances_update_dedicated_pool": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "instances-sdk",
+				"method": "PATCH",
+				"path": "/instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -4982,6 +5234,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_key_manager_generate_key_material_import_parameters": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "key-manager-import-parameters-sdk",
+				"method": "POST",
+				"path": "/key-manager/v1alpha1/regions/{region}/keys/{key_id}/import-parameters"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_key_manager_get_key": {
 		"status": "supported",
 		"sources": [
@@ -5073,6 +5337,18 @@
 				"document": "lb",
 				"method": "POST",
 				"path": "/lb/v1/zones/{zone}/backends/{backend_id}/servers"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_lb_attach_ipam_ip": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "lb-sdk",
+				"method": "POST",
+				"path": "/lb/v1/zones/{zone}/lbs/{lb_id}/attach-ipam-ip"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -5294,6 +5570,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_lb_list_failover_groups": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "lb-sdk",
+				"method": "GET",
+				"path": "/lb/v1/zones/{zone}/failover-groups"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_lb_list_frontends": {
 		"status": "supported",
 		"sources": [
@@ -5349,6 +5637,18 @@
 				"document": "lb",
 				"method": "POST",
 				"path": "/lb/v1/zones/{zone}/lbs/{lb_id}/migrate"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_lb_move_regional_ipam_ip": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "lb-sdk",
+				"method": "POST",
+				"path": "/lb/v1/zones/{zone}/lbs/{lb_id}/move-regional-ipam-ip"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -5462,6 +5762,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_mailbox_create_forwarding": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "POST",
+				"path": "/mailbox/v1alpha1/forwardings"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_mailbox_create_mailboxes": {
 		"status": "supported",
 		"sources": [
@@ -5493,6 +5805,18 @@
 				"document": "mailbox",
 				"method": "DELETE",
 				"path": "/mailbox/v1alpha1/domains/{domain_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_mailbox_delete_forwarding": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "DELETE",
+				"path": "/mailbox/v1alpha1/forwardings/{forwarding_id}"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -5546,6 +5870,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_mailbox_get_forwarding": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "GET",
+				"path": "/mailbox/v1alpha1/forwardings/{forwarding_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_mailbox_get_mailbox": {
 		"status": "supported",
 		"sources": [
@@ -5553,6 +5889,18 @@
 				"document": "mailbox",
 				"method": "GET",
 				"path": "/mailbox/v1alpha1/mailboxes/{mailbox_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_mailbox_get_mailbox_forwarding": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "GET",
+				"path": "/mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
@@ -5582,6 +5930,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_mailbox_list_forwardings": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "GET",
+				"path": "/mailbox/v1alpha1/forwardings"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_mailbox_list_mailboxes": {
 		"status": "supported",
 		"sources": [
@@ -5606,6 +5966,18 @@
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],
 		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
 	},
+	"scaleway_mailbox_update_forwarding": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "PATCH",
+				"path": "/mailbox/v1alpha1/forwardings/{forwarding_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
 	"scaleway_mailbox_update_mailbox": {
 		"status": "supported",
 		"sources": [
@@ -5613,6 +5985,18 @@
 				"document": "mailbox",
 				"method": "PATCH",
 				"path": "/mailbox/v1alpha1/mailboxes/{mailbox_id}"
+			}
+		],
+		"dimensions": ["request", "response", "pagination", "auth", "errors"],
+		"test": "tests/contract/transport/catalog-evidence.contract.test.ts"
+	},
+	"scaleway_mailbox_update_mailbox_forwarding": {
+		"status": "supported",
+		"sources": [
+			{
+				"document": "mailbox-sdk",
+				"method": "PATCH",
+				"path": "/mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding"
 			}
 		],
 		"dimensions": ["request", "response", "pagination", "auth", "errors"],

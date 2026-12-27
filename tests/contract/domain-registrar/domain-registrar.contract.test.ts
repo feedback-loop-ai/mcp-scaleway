@@ -295,11 +295,14 @@ describe("Contract: GET /contacts (list_contacts)", () => {
 	});
 
 	it("response shape includes paginated items", async () => {
-		mockFetch.mockResolvedValue({ contacts: [{ id: "c-1" }], total_count: 1 });
+		mockFetch.mockResolvedValue({
+			contacts: [{ contact: { id: "c-1" }, roles: {} }],
+			total_count: 1,
+		});
 		const result = await handleListContacts({ page: 1, page_size: 50 });
 		const data = parseContent(result);
-		expect(data).toHaveProperty("items");
-		expect(data).toHaveProperty("totalCount");
+		expect(data.items).toEqual([{ contact: { id: "c-1" }, roles: {} }]);
+		expect(data.totalCount).toBe(1);
 	});
 });
 
@@ -317,8 +320,6 @@ describe("Contract: GET /contacts/{contact_id} (get_contact)", () => {
 });
 
 // ── Contract: Update Contact (PATCH /contacts/{contact_id}) ────────────────
-// Note: the Registrar API has no standalone create-contact endpoint; contacts
-// are created inline via buy/transfer requests (owner_contact). No POST /contacts.
 
 describe("Contract: PATCH /contacts/{contact_id} (update_contact)", () => {
 	it("sends PATCH to /contacts/{contact_id}", async () => {

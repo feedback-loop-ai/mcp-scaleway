@@ -61,6 +61,52 @@ export const HealthCheckConfig = z.object({
 
 // ─── LB schemas ─────────────────────────────────────────────────────────────
 
+// ZonedAPI.Zones in the pinned LB SDK.
+export const IpamZone = z.enum([
+	"fr-par-1",
+	"fr-par-2",
+	"nl-ams-1",
+	"nl-ams-2",
+	"nl-ams-3",
+	"pl-waw-1",
+	"pl-waw-2",
+	"pl-waw-3",
+]);
+
+export const ListFailoverGroupsParams = PaginationParams.extend({
+	page: z
+		.number()
+		.int()
+		.positive()
+		.max(2 ** 32 - 1)
+		.default(1)
+		.describe("Page number (1-indexed)"),
+	zone: IpamZone.optional().describe("Zone to inspect (defaults to the configured zone)"),
+	project_id: z
+		.string()
+		.uuid()
+		.optional()
+		.describe("Project ID (defaults to the configured project)"),
+	lb_id: z.string().uuid().optional().describe("Filter by load balancer ID"),
+	ipam_id: z.string().uuid().optional().describe("Filter by regional IPAM address ID"),
+	order_by: z.enum(["created_at_asc", "created_at_desc"]).optional().describe("Creation order"),
+}).strict();
+
+const IpamTarget = z
+	.object({
+		zone: IpamZone.describe("Target load balancer zone"),
+		lb_id: z.string().uuid().describe("Target load balancer ID"),
+	})
+	.strict();
+
+export const AttachIpamIpParams = IpamTarget.extend({
+	ipam_ip_ids: z.array(z.string().uuid()).min(1).describe("Public IPAM address IDs to attach"),
+}).strict();
+
+export const MoveRegionalIpamIpParams = IpamTarget.extend({
+	ipam_id: z.string().uuid().describe("Regional IPAM address ID to move"),
+}).strict();
+
 export const ListLbsParams = PaginationParams.extend({
 	zone: ScalewayZone.optional().describe("Zone to list LBs in (e.g. fr-par-1)"),
 	name: z.string().optional().describe("Filter by name (partial match)"),

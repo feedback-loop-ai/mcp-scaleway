@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PaginationParams } from "../../shared/types.js";
+import { PaginationParams, Rfc3339Timestamp } from "../../shared/types.js";
 
 // ---------------------------------------------------------------------------
 // Scaleway Mailbox API (v1alpha1, global scope) — request & response schemas.
@@ -314,3 +314,112 @@ export const DeleteAliasParams = z.object({
 	aliasId: z.string().uuid().describe("ID of the alias to delete"),
 });
 export type DeleteAliasParams = z.infer<typeof DeleteAliasParams>;
+
+// --- Forwarding destinations and mailbox settings ---
+
+export const ForwardingStatus = z.enum([
+	"unknown_status",
+	"provisioning",
+	"ready",
+	"updating",
+	"deleting",
+]);
+export type ForwardingStatus = z.infer<typeof ForwardingStatus>;
+
+export const ListForwardingsOrderBy = ListMailboxesOrderBy;
+export type ListForwardingsOrderBy = z.infer<typeof ListForwardingsOrderBy>;
+
+const forwardingFields = {
+	mailbox_id: z.string().uuid(),
+	created_at: Rfc3339Timestamp.nullable(),
+	updated_at: Rfc3339Timestamp.nullable(),
+};
+
+export const Forwarding = z.object({
+	...forwardingFields,
+	id: z.string().uuid(),
+	email: z.string().email(),
+	status: ForwardingStatus,
+});
+export type Forwarding = z.infer<typeof Forwarding>;
+
+export const MailboxForwarding = z.object({
+	...forwardingFields,
+	enabled: z.boolean(),
+	keep_copy: z.boolean(),
+});
+export type MailboxForwarding = z.infer<typeof MailboxForwarding>;
+
+export const ListForwardingsResponse = z.object({
+	forwardings: z.array(Forwarding),
+	total_count: z.number().int().nonnegative().safe(),
+});
+export type ListForwardingsResponse = z.infer<typeof ListForwardingsResponse>;
+
+const destinationEmail = z
+	.string()
+	.email()
+	.describe("Destination email, distinct from the mailbox address");
+
+export const CreateForwardingParams = z
+	.object({
+		mailboxId: z.string().uuid().describe("ID of the mailbox to forward from"),
+		email: destinationEmail,
+	})
+	.strict();
+export type CreateForwardingParams = z.infer<typeof CreateForwardingParams>;
+
+export const ListForwardingsParams = PaginationParams.extend({
+	page: z
+		.number()
+		.int()
+		.positive()
+		.max(2147483647)
+		.optional()
+		.default(1)
+		.describe("Page number (1-indexed)"),
+	projectId: z
+		.string()
+		.uuid()
+		.optional()
+		.describe("Project ID, defaults to the configured project unless organizationId is set"),
+	organizationId: z
+		.string()
+		.uuid()
+		.optional()
+		.describe("Organization ID, mutually exclusive with projectId"),
+	mailboxId: z.string().uuid().optional().describe("Filter by mailbox ID"),
+	status: ForwardingStatus.optional().describe("Filter by forwarding status"),
+	orderBy: ListForwardingsOrderBy.optional().describe(
+		"Order by creation time, update time or destination email",
+	),
+}).strict();
+export type ListForwardingsParams = z.infer<typeof ListForwardingsParams>;
+
+export const GetForwardingParams = z
+	.object({
+		forwardingId: z.string().uuid().describe("ID of the forwarding rule"),
+	})
+	.strict();
+export type GetForwardingParams = z.infer<typeof GetForwardingParams>;
+
+export const UpdateForwardingParams = GetForwardingParams.extend({
+	email: destinationEmail,
+}).strict();
+export type UpdateForwardingParams = z.infer<typeof UpdateForwardingParams>;
+
+export const DeleteForwardingParams = GetForwardingParams.strict();
+export type DeleteForwardingParams = z.infer<typeof DeleteForwardingParams>;
+
+export const GetMailboxForwardingParams = z
+	.object({
+		mailboxId: z.string().uuid().describe("ID of the mailbox whose forwarding settings apply"),
+	})
+	.strict();
+export type GetMailboxForwardingParams = z.infer<typeof GetMailboxForwardingParams>;
+
+export const UpdateMailboxForwardingParams = GetMailboxForwardingParams.extend({
+	enabled: z.boolean().optional().describe("Enable or disable forwarding to all destinations"),
+	keepCopy: z.boolean().optional().describe("Keep a local copy of forwarded messages"),
+}).strict();
+export type UpdateMailboxForwardingParams = z.infer<typeof UpdateMailboxForwardingParams>;

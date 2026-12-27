@@ -1,23 +1,38 @@
 import { urlParams } from "@scaleway/sdk-client";
+import type { ZodType } from "zod";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
-import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import {
+	ClientInitializationError,
+	formatErrorResponse,
+	mapScalewayError,
+} from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { loadSdkConfig } from "../../shared/request-defaults.js";
+import { UpstreamResponseError } from "../../shared/response-validation.js";
+import { Forwarding, ListForwardingsResponse, MailboxForwarding } from "./types.js";
 import type {
 	CreateAliasParams,
 	CreateDomainParams,
+	CreateForwardingParams,
 	CreateMailboxesParams,
 	DeleteAliasParams,
 	DeleteDomainParams,
+	DeleteForwardingParams,
 	DeleteMailboxParams,
 	GetAliasParams,
 	GetDomainParams,
 	GetDomainRecordsParams,
+	GetForwardingParams,
+	GetMailboxForwardingParams,
 	GetMailboxParams,
 	ListAliasesParams,
 	ListDomainsParams,
+	ListForwardingsParams,
 	ListMailboxesParams,
 	RestoreMailboxParams,
+	UpdateForwardingParams,
+	UpdateMailboxForwardingParams,
 	UpdateMailboxParams,
 	ValidateDomainRecordsParams,
 } from "./types.js";
@@ -330,5 +345,150 @@ export async function handleDeleteAlias(params: DeleteAliasParams) {
 		return jsonResponse(response);
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+// --- Forwarding Handlers ---
+
+// Check Mailbox-specific UUIDs and email formats while preserving extra wire fields.
+function validateForwarding<T>(schema: ZodType<T>, response: T) {
+	if (!schema.safeParse(response).success) throw new UpstreamResponseError("invalid_schema");
+	return response;
+}
+
+function forwardingError(error: unknown) {
+	if (error instanceof ClientInitializationError || error instanceof UpstreamResponseError) {
+		return formatErrorResponse(mapScalewayError(error));
+	}
+	const { type, statusCode } = mapScalewayError(error);
+	return formatErrorResponse({
+		type,
+		statusCode,
+		message: `Mailbox forwarding request failed (HTTP ${statusCode}). Check the inputs, permissions and service availability.`,
+	});
+}
+
+export async function handleCreateForwarding(params: CreateForwardingParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
+			method: "POST",
+			path: `${MAILBOX_API_PREFIX}/forwardings`,
+			body: JSON.stringify({ mailbox_id: params.mailboxId, email: params.email }),
+			headers: JSON_HEADERS,
+		});
+		return jsonResponse(validateForwarding(Forwarding, response));
+	} catch (error) {
+		return forwardingError(error);
+	}
+}
+
+export async function handleListForwardings(params: ListForwardingsParams) {
+	if (params.projectId && params.organizationId) {
+		return formatErrorResponse({
+			type: "invalid_input",
+			statusCode: 400,
+			message: "Choose either projectId or organizationId.",
+		});
+	}
+	try {
+		const config = loadSdkConfig();
+		const response = await createScalewayClient(config).fetch<ListForwardingsResponse>({
+			method: "GET",
+			path: `${MAILBOX_API_PREFIX}/forwardings`,
+			urlParams: urlParams(
+				["page", params.page],
+				["page_size", params.pageSize],
+				[
+					"project_id",
+					params.organizationId ? undefined : (params.projectId ?? config.defaultProjectId),
+				],
+				["organization_id", params.organizationId],
+				["mailbox_id", params.mailboxId],
+				["status", params.status],
+				["order_by", params.orderBy],
+			),
+		});
+		validateForwarding(ListForwardingsResponse, response);
+		return jsonResponse(
+			buildPaginatedResponse(
+				response.forwardings,
+				response.total_count,
+				params.page,
+				params.pageSize,
+			),
+		);
+	} catch (error) {
+		return forwardingError(error);
+	}
+}
+
+export async function handleGetForwarding(params: GetForwardingParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
+			method: "GET",
+			path: `${MAILBOX_API_PREFIX}/forwardings/${params.forwardingId}`,
+		});
+		return jsonResponse(validateForwarding(Forwarding, response));
+	} catch (error) {
+		return forwardingError(error);
+	}
+}
+
+export async function handleUpdateForwarding(params: UpdateForwardingParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
+			method: "PATCH",
+			path: `${MAILBOX_API_PREFIX}/forwardings/${params.forwardingId}`,
+			body: JSON.stringify({ email: params.email }),
+			headers: JSON_HEADERS,
+		});
+		return jsonResponse(validateForwarding(Forwarding, response));
+	} catch (error) {
+		return forwardingError(error);
+	}
+}
+
+export async function handleDeleteForwarding(params: DeleteForwardingParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
+			method: "DELETE",
+			path: `${MAILBOX_API_PREFIX}/forwardings/${params.forwardingId}`,
+		});
+		return jsonResponse(validateForwarding(Forwarding, response));
+	} catch (error) {
+		return forwardingError(error);
+	}
+}
+
+export async function handleGetMailboxForwarding(params: GetMailboxForwardingParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<MailboxForwarding>({
+			method: "GET",
+			path: `${MAILBOX_API_PREFIX}/mailboxes/${params.mailboxId}/forwarding`,
+		});
+		return jsonResponse(validateForwarding(MailboxForwarding, response));
+	} catch (error) {
+		return forwardingError(error);
+	}
+}
+
+export async function handleUpdateMailboxForwarding(params: UpdateMailboxForwardingParams) {
+	if (params.enabled === undefined && params.keepCopy === undefined) {
+		return formatErrorResponse({
+			type: "invalid_input",
+			statusCode: 400,
+			message: "Supply enabled, keepCopy or both.",
+		});
+	}
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<MailboxForwarding>({
+			method: "PATCH",
+			path: `${MAILBOX_API_PREFIX}/mailboxes/${params.mailboxId}/forwarding`,
+			body: JSON.stringify({ enabled: params.enabled, keep_copy: params.keepCopy }),
+			headers: JSON_HEADERS,
+		});
+		return jsonResponse(validateForwarding(MailboxForwarding, response));
+	} catch (error) {
+		return forwardingError(error);
 	}
 }

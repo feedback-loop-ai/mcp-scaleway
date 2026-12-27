@@ -1,0 +1,680 @@
+{
+	"source": {
+		"id": "domain-registrar-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go",
+		"sha256": "a6d9aa5fbf269cadbca5b653d98012542a1ccab765072c2a00dc380cdff01165",
+		"fetchedAt": "2026-12-27T15:43:09Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/domain/v2beta1/contacts": {
+				"get": {
+					"operationId": "ListContacts",
+					"parameters": [
+						{
+							"in": "query",
+							"name": "page",
+							"schema": {
+								"type": "integer",
+								"format": "int32"
+							}
+						},
+						{
+							"in": "query",
+							"name": "page_size",
+							"schema": {
+								"type": "integer",
+								"format": "uint32"
+							}
+						},
+						{
+							"in": "query",
+							"name": "domain",
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "project_id",
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "organization_id",
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/scaleway.domain.v2beta1.ListContactsResponse"
+									}
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"scaleway": []
+						}
+					],
+					"tags": ["Contacts"]
+				},
+				"post": {
+					"operationId": "CreateContact",
+					"requestBody": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"properties": {
+										"address_line_1": {
+											"type": "string"
+										},
+										"address_line_2": {
+											"type": ["string", "null"]
+										},
+										"city": {
+											"type": "string"
+										},
+										"company_identification_code": {
+											"type": ["string", "null"]
+										},
+										"company_name": {
+											"type": ["string", "null"]
+										},
+										"country": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										},
+										"email_alt": {
+											"type": ["string", "null"]
+										},
+										"extension_eu": {
+											"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionEU"
+										},
+										"extension_fr": {
+											"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR"
+										},
+										"extension_it": {
+											"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionIT"
+										},
+										"extension_nl": {
+											"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionNL"
+										},
+										"fax_number": {
+											"type": ["string", "null"]
+										},
+										"firstname": {
+											"type": "string"
+										},
+										"lang": {
+											"$ref": "#/components/schemas/scaleway.std.LanguageCode"
+										},
+										"lastname": {
+											"type": "string"
+										},
+										"legal_form": {
+											"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.LegalForm"
+										},
+										"phone_number": {
+											"type": "string"
+										},
+										"project_id": {
+											"type": "string"
+										},
+										"resale": {
+											"type": "boolean"
+										},
+										"state": {
+											"type": ["string", "null"]
+										},
+										"vat_identification_code": {
+											"type": ["string", "null"]
+										},
+										"whois_opt_in": {
+											"type": "boolean"
+										},
+										"zip": {
+											"type": "string"
+										}
+									},
+									"type": "object",
+									"required": [
+										"project_id",
+										"legal_form",
+										"firstname",
+										"lastname",
+										"email",
+										"phone_number",
+										"address_line_1",
+										"zip",
+										"city",
+										"country",
+										"lang",
+										"resale",
+										"whois_opt_in"
+									],
+									"additionalProperties": false
+								}
+							}
+						},
+						"required": true
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact"
+									}
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"scaleway": []
+						}
+					],
+					"tags": ["Contacts"]
+				}
+			},
+			"/domain/v2beta1/contacts/{contact_id}": {
+				"get": {
+					"operationId": "GetContact",
+					"parameters": [
+						{
+							"in": "path",
+							"name": "contact_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact"
+									}
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"scaleway": []
+						}
+					],
+					"tags": ["Contacts"]
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"scaleway.domain.v2beta1.ContactCheckState": {
+					"enum": [
+						"unknown_contact_check_state",
+						"compatible",
+						"missing_parameters",
+						"incompatible"
+					],
+					"type": "string"
+				},
+				"scaleway.domain.v2beta1.ContactRoles": {
+					"properties": {
+						"compatibility_states": {
+							"type": "object",
+							"additionalProperties": {
+								"$ref": "#/components/schemas/scaleway.domain.v2beta1.ContactCheckState"
+							}
+						},
+						"contact": {
+							"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact"
+						},
+						"domains_count": {
+							"type": "integer",
+							"format": "uint64",
+							"maximum": 9007199254740991
+						},
+						"roles": {
+							"type": "object",
+							"additionalProperties": {
+								"$ref": "#/components/schemas/scaleway.domain.v2beta1.ContactRoles.Roles"
+							}
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.ContactRoles.Roles": {
+					"properties": {
+						"is_administrative": {
+							"type": "boolean"
+						},
+						"is_owner": {
+							"type": "boolean"
+						},
+						"is_technical": {
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.ListContactsResponse": {
+					"properties": {
+						"contacts": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/scaleway.domain.v2beta1.ContactRoles"
+							}
+						},
+						"total_count": {
+							"type": "integer",
+							"format": "uint32"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact": {
+					"properties": {
+						"address_line_1": {
+							"type": "string"
+						},
+						"address_line_2": {
+							"type": "string"
+						},
+						"city": {
+							"type": "string"
+						},
+						"company_identification_code": {
+							"type": "string"
+						},
+						"company_name": {
+							"type": "string"
+						},
+						"country": {
+							"type": "string"
+						},
+						"email": {
+							"type": "string"
+						},
+						"email_alt": {
+							"type": "string"
+						},
+						"email_status": {
+							"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.EmailStatus"
+						},
+						"extension_eu": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionEU"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"extension_fr": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"extension_it": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionIT"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"extension_nl": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionNL"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"fax_number": {
+							"type": "string"
+						},
+						"firstname": {
+							"type": "string"
+						},
+						"id": {
+							"type": "string",
+							"minLength": 1,
+							"pattern": "^(?!\\.{1,2}$)[^\\s/\\\\?#%\\u0000-\\u001f\\u007f]+$"
+						},
+						"lang": {
+							"$ref": "#/components/schemas/scaleway.std.LanguageCode"
+						},
+						"lastname": {
+							"type": "string"
+						},
+						"legal_form": {
+							"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.LegalForm"
+						},
+						"organization_id": {
+							"type": "string"
+						},
+						"phone_number": {
+							"type": "string"
+						},
+						"project_id": {
+							"type": "string"
+						},
+						"questions": {
+							"deprecated": true,
+							"items": {
+								"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.Question"
+							},
+							"type": "array"
+						},
+						"resale": {
+							"type": "boolean"
+						},
+						"srn": {
+							"type": "string"
+						},
+						"state": {
+							"type": "string"
+						},
+						"status": {
+							"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.Status"
+						},
+						"vat_identification_code": {
+							"type": "string"
+						},
+						"whois_opt_in": {
+							"type": "boolean"
+						},
+						"zip": {
+							"type": "string"
+						}
+					},
+					"type": "object",
+					"required": ["id"]
+				},
+				"scaleway.domain.v2beta1.Contact.EmailStatus": {
+					"default": "email_status_unknown",
+					"enum": ["email_status_unknown", "validated", "not_validated", "invalid_email"],
+					"type": "string"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionEU": {
+					"properties": {
+						"european_citizenship": {
+							"type": "string"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR": {
+					"properties": {
+						"association_info": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR.AssociationInfo"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"code_auth_afnic_info": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR.CodeAuthAfnicInfo"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"duns_info": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR.DunsInfo"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"individual_info": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR.IndividualInfo"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"mode": {
+							"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR.Mode"
+						},
+						"trademark_info": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR.TrademarkInfo"
+								},
+								{
+									"type": "null"
+								}
+							]
+						}
+					},
+					"type": "object",
+					"oneOf": [
+						{
+							"required": ["association_info"],
+							"properties": {
+								"association_info": {
+									"type": "object"
+								}
+							}
+						},
+						{
+							"required": ["code_auth_afnic_info"],
+							"properties": {
+								"code_auth_afnic_info": {
+									"type": "object"
+								}
+							}
+						},
+						{
+							"required": ["duns_info"],
+							"properties": {
+								"duns_info": {
+									"type": "object"
+								}
+							}
+						},
+						{
+							"required": ["individual_info"],
+							"properties": {
+								"individual_info": {
+									"type": "object"
+								}
+							}
+						},
+						{
+							"required": ["trademark_info"],
+							"properties": {
+								"trademark_info": {
+									"type": "object"
+								}
+							}
+						}
+					]
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR.AssociationInfo": {
+					"properties": {
+						"publication_jo": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"publication_jo_page": {
+							"format": "uint32",
+							"type": "integer"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR.CodeAuthAfnicInfo": {
+					"properties": {
+						"code_auth_afnic": {
+							"type": "string"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR.DunsInfo": {
+					"properties": {
+						"duns_id": {
+							"type": "string"
+						},
+						"local_id": {
+							"type": "string"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR.IndividualInfo": {
+					"properties": {
+						"whois_opt_in": {
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR.Mode": {
+					"default": "mode_unknown",
+					"enum": [
+						"mode_unknown",
+						"individual",
+						"company_identification_code",
+						"duns",
+						"local",
+						"association",
+						"trademark",
+						"code_auth_afnic"
+					],
+					"type": "string"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionFR.TrademarkInfo": {
+					"properties": {
+						"trademark_inpi": {
+							"type": "string"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionIT": {
+					"properties": {
+						"european_citizenship": {
+							"deprecated": true,
+							"type": "string"
+						},
+						"pin": {
+							"type": "string"
+						},
+						"tax_code": {
+							"deprecated": true,
+							"type": "string"
+						}
+					},
+					"required": ["pin"],
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionNL": {
+					"properties": {
+						"legal_form": {
+							"$ref": "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionNL.LegalForm"
+						},
+						"legal_form_registration_number": {
+							"type": "string"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.ExtensionNL.LegalForm": {
+					"default": "legal_form_unknown",
+					"enum": [
+						"legal_form_unknown",
+						"other",
+						"non_dutch_eu_company",
+						"non_dutch_legal_form_enterprise_subsidiary",
+						"limited_company",
+						"limited_company_in_formation",
+						"cooperative",
+						"limited_partnership",
+						"sole_company",
+						"european_economic_interest_group",
+						"religious_entity",
+						"partnership",
+						"public_company",
+						"mutual_benefit_company",
+						"residential",
+						"shipping_company",
+						"foundation",
+						"association",
+						"trading_partnership",
+						"natural_person"
+					],
+					"type": "string"
+				},
+				"scaleway.domain.v2beta1.Contact.LegalForm": {
+					"default": "legal_form_unknown",
+					"enum": ["legal_form_unknown", "individual", "corporate", "association", "other"],
+					"type": "string"
+				},
+				"scaleway.domain.v2beta1.Contact.Question": {
+					"properties": {
+						"answer": {
+							"type": "string"
+						},
+						"question": {
+							"type": "string"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.domain.v2beta1.Contact.Status": {
+					"default": "status_unknown",
+					"enum": ["status_unknown", "active", "pending"],
+					"type": "string"
+				},
+				"scaleway.std.LanguageCode": {
+					"default": "unknown_language_code",
+					"enum": ["unknown_language_code", "en_US", "fr_FR", "de_DE"],
+					"type": "string"
+				}
+			}
+		}
+	}
+}

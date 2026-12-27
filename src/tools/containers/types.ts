@@ -1,3 +1,4 @@
+import { X509Certificate } from "node:crypto";
 import { z } from "zod";
 import { PaginationParams } from "../../shared/types.js";
 
@@ -9,6 +10,52 @@ export const ContainerRegionParam = z.object({
 		.optional()
 		.describe("Scaleway region (e.g. fr-par). Defaults to account default region"),
 });
+
+export const GetPrivateEndpointCaParams = ContainerRegionParam.strict();
+export type GetPrivateEndpointCaParams = z.infer<typeof GetPrivateEndpointCaParams>;
+
+// HTTP media types use tokens and optional token or quoted-string parameters.
+const token = "[!#$%&'*+.^_`|~0-9A-Za-z-]+";
+const quotedString = String.raw`"(?:[\t !#-\[\]-~\x80-\xff]|\\[\t -~\x80-\xff])*"`;
+const mediaType = new RegExp(
+	String.raw`^${token}/${token}(?:[ \t]*;[ \t]*${token}=(?:${token}|${quotedString}))*$`,
+);
+
+const pemCertificate =
+	/^[ \t\r\n]*-----BEGIN CERTIFICATE-----\r?\n([a-zA-Z0-9+/= \t\r\n]+)\r?\n-----END CERTIFICATE-----[ \t\r\n]*$/;
+
+function isPrivateEndpointCa(content: string): boolean {
+	// Buffer accepts truncated input, whitespace and URL-safe characters.
+	const bytes = Buffer.from(content, "base64");
+	if (bytes.toString("base64") !== content) return false;
+
+	// Parse the original file so invalid PEM formatting stays visible. X509Certificate
+	// accepts a valid prefix, so compare its raw DER with the entire payload.
+	const pem = pemCertificate.exec(bytes.toString("latin1"));
+	let der = bytes;
+	if (pem) {
+		const encoded = pem[1].replace(/[ \t\r\n]/g, "");
+		der = Buffer.from(encoded, "base64");
+		if (der.toString("base64") !== encoded) return false;
+	}
+	try {
+		const certificate = new X509Certificate(bytes);
+		return certificate.raw.equals(der) && certificate.ca;
+	} catch {
+		return false;
+	}
+}
+
+export const PrivateEndpointCaFile = z
+	.object({
+		name: z
+			.string()
+			.regex(/\S/)
+			.regex(/^[^\p{Cc}]+$/u),
+		content_type: z.string().regex(mediaType),
+		content: z.string().min(1).refine(isPrivateEndpointCa),
+	})
+	.strict();
 
 // ─── Namespace ───────────────────────────────────────────────────────
 

@@ -10,7 +10,9 @@
  * Base URL: https://api.scaleway.com/billing/v2beta1
  * Auth: X-Auth-Token header
  */
-import { describe, expect, it } from "vitest";
+import { afterAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { createServer } from "../../../src/server.js";
+import { resetClient } from "../../../src/shared/client.js";
 import {
 	Charge,
 	ChargeOrderBy,
@@ -34,6 +36,14 @@ import {
 	ListInvoicesResponse,
 	Money,
 } from "../../../src/tools/billing/types.js";
+import { connect, textJson } from "../../unit/gateway/fixtures.js";
+
+// The SDK captures fetch at import time.
+const http = vi.hoisted(() => {
+	const fetch = vi.fn<(request: Request) => Promise<Response>>();
+	vi.stubGlobal("fetch", fetch);
+	return fetch;
+});
 
 // --- Shared fixtures ---
 
@@ -415,5 +425,345 @@ describe("contract: InvoiceState enum", () => {
 			"paid",
 			"errored",
 		]);
+	});
+});
+
+// specs/scaleway-api/billing/api-reference.md#list-invoice-lines and #list-discount-lines
+// GET /billing/v2beta1/invoices/{invoice_id}/lines
+// GET /billing/v2beta1/invoices/{invoice_id}/discount-lines
+describe("invoice reconciliation over the SDK HTTP transport", () => {
+	const secret = "00000000-0000-4000-8000-000000000002";
+	const privateBody = "private billing details";
+	const invoice_id = validInvoice.id;
+	const money = { currency_code: "EUR", units: 9007199254740991, nanos: 987654321 };
+	const cases = [
+		{
+			op: "billing_list_invoice_lines",
+			route: "lines",
+			message: "Unable to list invoice lines.",
+			collection: "invoice_lines",
+			otherCollection: "discount_lines",
+			amount: "unit_price",
+			line: {
+				id: PROJECT_UUID,
+				invoice_id,
+				unit: "hour",
+				unit_quantity: "0.00000000000000000001",
+				billed_quantity: "123456789012345678.123456789",
+				unit_price: money,
+				untaxed_value: validMoney,
+				resource_count: 7,
+			},
+		},
+		{
+			op: "billing_list_discount_lines",
+			route: "discount-lines",
+			message: "Unable to list discount lines.",
+			collection: "discount_lines",
+			otherCollection: "invoice_lines",
+			amount: "value",
+			line: {
+				id: validDiscount.id,
+				invoice_line_id: PROJECT_UUID,
+				origin: "discount",
+				value: money,
+			},
+		},
+	];
+
+	beforeEach(() => {
+		http.mockReset();
+		vi.stubEnv("SCW_ACCESS_KEY", "SCWXXXXXXXXXXXXXXXXX");
+		vi.stubEnv("SCW_SECRET_KEY", secret);
+		vi.stubEnv("SCW_DEFAULT_PROJECT_ID", PROJECT_UUID);
+		resetClient();
+	});
+	afterAll(() => {
+		resetClient();
+		vi.unstubAllEnvs();
+		vi.unstubAllGlobals();
+	});
+
+	it("discovers both reads in the billing scope and enforces exclusions on both surfaces", async () => {
+		const ops = [cases[0].op, cases[1].op] as const;
+		const client = await connect(
+			createServer({
+				mode: "both",
+				filters: { toolsets: ["billing"], readOnly: true },
+			}),
+		);
+		try {
+			const listing = await client.listTools();
+			const found = textJson(
+				await client.callTool({
+					name: "scaleway_search",
+					arguments: { area: "billing", query: "invoice lines" },
+				}),
+			);
+			const described = textJson(
+				await client.callTool({
+					name: "scaleway_describe",
+					arguments: { ops },
+				}),
+			);
+			for (const op of ops) {
+				expect(found.operations).toContainEqual(expect.objectContaining({ op, readOnly: true }));
+				expect(described.operations).toContainEqual(
+					expect.objectContaining({
+						op,
+						readOnly: true,
+						inputSchema: expect.objectContaining({ required: ["invoice_id"] }),
+					}),
+				);
+				expect(listing.tools).toContainEqual(
+					expect.objectContaining({
+						name: `scaleway_${op}`,
+						annotations: expect.objectContaining({ readOnlyHint: true }),
+					}),
+				);
+			}
+		} finally {
+			await client.close();
+		}
+		const restricted = await connect(
+			createServer({
+				mode: "both",
+				filters: { toolsets: ["billing"], excludeTools: [...ops] },
+			}),
+		);
+		try {
+			const names = (await restricted.listTools()).tools.map(({ name }) => name);
+			for (const op of ops) {
+				expect(names).not.toContain(`scaleway_${op}`);
+				const result = await restricted.callTool({
+					name: "scaleway_read",
+					arguments: { op, params: { invoice_id } },
+				});
+				expect(result.isError).toBe(true);
+			}
+			expect(http).not.toHaveBeenCalled();
+		} finally {
+			await restricted.close();
+		}
+	});
+
+	describe.each(cases)("$op", (testCase) => {
+		const { op, route, collection, otherCollection, amount, line } = testCase;
+		it.each(["gateway", "flat"] as const)(
+			"returns a sanitized setup error before HTTP for missing or invalid credentials (%s)",
+			async (mode) => {
+				const client = await connect(createServer({ mode, filters: { tools: [op] } }));
+				const params = { invoice_id };
+				const calls =
+					mode === "flat"
+						? [{ name: `scaleway_${op}`, arguments: params }]
+						: ["scaleway_read", "scaleway_call"].map((name) => ({
+								name,
+								arguments: { op, params },
+							}));
+				const expected = {
+					error: {
+						type: "server_error",
+						statusCode: 500,
+						message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+					},
+				};
+				const malformed = "synthetic-malformed-secret";
+				try {
+					for (const value of ["", malformed]) {
+						vi.stubEnv("SCW_SECRET_KEY", value);
+						for (const call of calls) {
+							const result = await client.callTool(call);
+							expect(result.isError).toBe(true);
+							expect(textJson(result)).toEqual(expected);
+							expect(result.structuredContent).toEqual({ format: "json", data: expected });
+							expect(JSON.stringify(result)).not.toContain(malformed);
+						}
+					}
+					expect(http).not.toHaveBeenCalled();
+				} finally {
+					await client.close();
+				}
+			},
+		);
+
+		it("uses global authenticated GETs and preserves both the empty and later page", async () => {
+			const client = await connect(
+				createServer({ mode: "both", filters: { tools: [op], readOnly: true } }),
+			);
+			try {
+				const empty = { [collection]: [], total_count: 0 };
+				const later = { [collection]: [line], total_count: 1001 };
+				http
+					.mockResolvedValueOnce(Response.json(empty))
+					.mockResolvedValueOnce(Response.json(later));
+				const first = await client.callTool({
+					name: `scaleway_${op}`,
+					arguments: { invoice_id },
+				});
+				expect(textJson(first)).toEqual(empty);
+				const second = await client.callTool({
+					name: "scaleway_read",
+					arguments: { op, params: { invoice_id, page: 2, pageSize: 1000 } },
+				});
+				expect(textJson(second)).toEqual(later);
+				expect(second.structuredContent).toEqual({ format: "json", data: later });
+				expect(http).toHaveBeenCalledTimes(2);
+				const base = `https://api.scaleway.com/billing/v2beta1/invoices/${invoice_id}/${route}`;
+				expect(http.mock.calls[0][0].url).toBe(`${base}?page=1&page_size=50`);
+				expect(http.mock.calls[1][0].url).toBe(`${base}?page=2&page_size=1000`);
+				for (const [request] of http.mock.calls) {
+					expect(request.method).toBe("GET");
+					expect(request.body).toBeNull();
+					expect(request.headers.get("x-auth-token")).toBe(secret);
+				}
+			} finally {
+				await client.close();
+			}
+		});
+
+		it("validates complete, signed Money on both MCP interfaces", async () => {
+			const client = await connect(createServer({ mode: "both", filters: { tools: [op] } }));
+			const fields = "untaxed_value" in line ? [amount, "untaxed_value"] : [amount];
+			const limit = 999_999_999;
+			try {
+				for (const call of [
+					{ name: "scaleway_read", arguments: { op, params: { invoice_id } } },
+					{ name: `scaleway_${op}`, arguments: { invoice_id } },
+				]) {
+					const read = async (field: string, value: Partial<typeof money>) => {
+						const body = { [collection]: [{ ...line, [field]: value }], total_count: 1 };
+						http.mockResolvedValueOnce(Response.json(body));
+						return { body, result: await client.callTool(call) };
+					};
+					for (const field of fields) {
+						for (const invalid of [
+							{ units: 1, nanos: 0 },
+							{ currency_code: "EUR", nanos: 0 },
+							{ currency_code: "EUR", units: 1 },
+							{ ...money, currency_code: "EURO" },
+							{ ...money, currency_code: "E2R" },
+							{ ...money, units: 0, nanos: limit + 1 },
+							{ ...money, units: 0, nanos: -limit - 1 },
+							{ ...money, units: 1, nanos: -1 },
+							{ ...money, units: -1, nanos: 1 },
+						]) {
+							const { result } = await read(field, invalid);
+							expect(result.isError).toBe(true);
+							expect(textJson(result).error).toEqual({
+								type: "server_error",
+								statusCode: 502,
+								message: "Invalid upstream response (invalid_schema)",
+							});
+						}
+						for (const [units, nanos] of [
+							[1, limit],
+							[-1, -limit],
+							[0, limit],
+							[0, -limit],
+							[1, 0],
+							[-1, 0],
+						]) {
+							const { body, result } = await read(field, { ...money, units, nanos });
+							expect(textJson(result)).toEqual(body);
+							expect(result.structuredContent).toEqual({ format: "json", data: body });
+						}
+					}
+				}
+			} finally {
+				await client.close();
+			}
+		});
+
+		it("rejects malformed IDs and pagination before sending a request", async () => {
+			const client = await connect(createServer({ filters: { tools: [op] } }));
+			try {
+				for (const params of [
+					{},
+					{ invoice_id: "" },
+					{ invoice_id: " " },
+					{ invoice_id: "../other" },
+					{ invoice_id: "not-a-uuid" },
+					{ invoice_id, page: 0 },
+					{ invoice_id, pageSize: 1001 },
+				]) {
+					const result = await client.callTool({
+						name: "scaleway_read",
+						arguments: { op, params },
+					});
+					expect(result.isError).toBe(true);
+					expect(textJson(result).error.type).toBe("invalid_input");
+				}
+				expect(http).not.toHaveBeenCalled();
+			} finally {
+				await client.close();
+			}
+		});
+
+		it("fails closed on missing or invalid fields and sanitizes inaccessible invoices", async () => {
+			const client = await connect(createServer({ filters: { tools: [op] } }));
+			try {
+				const read = async (response: Response) => {
+					http.mockResolvedValueOnce(response);
+					const result = await client.callTool({
+						name: "scaleway_read",
+						arguments: { op, params: { invoice_id } },
+					});
+					expect(result.isError).toBe(true);
+					expect(JSON.stringify(result)).not.toContain(privateBody);
+					expect(JSON.stringify(result)).not.toContain(secret);
+					return textJson(result).error;
+				};
+				for (const body of [
+					{ total_count: 0 },
+					{ [otherCollection]: [], total_count: 0 },
+					{ [collection]: [] },
+					{ [collection]: null, total_count: 0 },
+					{ [collection]: [], total_count: -1 },
+					{ [collection]: [], total_count: 0.5 },
+					{ [collection]: [], total_count: Number.MAX_SAFE_INTEGER + 1 },
+					{
+						[collection]: [
+							{
+								...line,
+								[amount]: {
+									...money,
+									units: Number.MAX_SAFE_INTEGER + 1,
+								},
+							},
+						],
+						total_count: 1,
+					},
+					{ [collection]: [null], total_count: 1 },
+				]) {
+					expect(await read(Response.json({ ...body, detail: privateBody }))).toEqual({
+						type: "server_error",
+						statusCode: 502,
+						message: "Invalid upstream response (invalid_schema)",
+					});
+				}
+				const malformed = new Response(privateBody, {
+					headers: { "content-type": "application/json" },
+				});
+				expect(await read(malformed)).toEqual({
+					type: "server_error",
+					statusCode: 502,
+					message: "Invalid upstream response (invalid_json)",
+				});
+				for (const [status, type] of [
+					[403, "permission_denied"],
+					[404, "not_found"],
+					[502, "server_error"],
+				] as const) {
+					expect(await read(Response.json({ message: privateBody }, { status }))).toMatchObject({
+						statusCode: status,
+						message: testCase.message,
+						type,
+					});
+				}
+			} finally {
+				await client.close();
+			}
+		});
 	});
 });

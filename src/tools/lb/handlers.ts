@@ -1,9 +1,17 @@
 import type { Client } from "@scaleway/sdk-client";
+import type { z } from "zod";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { normalizeLbTimeouts } from "../../shared/milliseconds.js";
-import { paginationToQuery } from "../../shared/pagination.js";
+import { buildPaginatedResponse, paginationToQuery } from "../../shared/pagination.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
+import {
+	type AttachIpamIpParams,
+	IpamZone,
+	type ListFailoverGroupsParams,
+	type MoveRegionalIpamIpParams,
+} from "./types.js";
 
 function getClient(): Client {
 	return createScalewayClient(loadAuthConfig());
@@ -36,6 +44,100 @@ function buildUrlParams(params: Record<string, unknown>): URLSearchParams {
 }
 
 // ─── LB handlers ────────────────────────────────────────────────────────────
+
+function ipamError(error: unknown, action: "read" | "write") {
+	const { type, statusCode } = mapScalewayError(error);
+	const guidance =
+		action === "write"
+			? "Address change unconfirmed. Check the load balancer before retrying."
+			: "Cannot list failover groups. Check the zone, project and permissions.";
+	return formatErrorResponse({
+		type,
+		statusCode,
+		message: upstreamFailureMessage(error, guidance),
+	});
+}
+
+async function withIpamClient(
+	action: "read" | "write",
+	zone: string | undefined,
+	send: (
+		client: Client,
+		zone: string,
+		defaultProjectId: string,
+	) => Promise<ReturnType<typeof jsonResponse>>,
+) {
+	let client: Client;
+	let config: ReturnType<typeof loadAuthConfig>;
+	let resolvedZone: string;
+	try {
+		config = loadAuthConfig();
+		resolvedZone = zone ?? config.defaultZone;
+		if (!IpamZone.safeParse(resolvedZone).success) {
+			return formatErrorResponse({
+				type: "invalid_input",
+				statusCode: 400,
+				message: "Choose a supported Load Balancer zone or update SCW_DEFAULT_ZONE.",
+			});
+		}
+		client = createScalewayClient(config);
+	} catch {
+		return formatErrorResponse({
+			type: "server_error",
+			statusCode: 500,
+			message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+		});
+	}
+	try {
+		return await send(client, resolvedZone, config.defaultProjectId);
+	} catch (error) {
+		return ipamError(error, action);
+	}
+}
+
+export async function handleListFailoverGroups(args: z.input<typeof ListFailoverGroupsParams>) {
+	return withIpamClient("read", args.zone, async (client, resolvedZone, defaultProjectId) => {
+		const { page = 1, pageSize = 50, project_id, lb_id, ipam_id, order_by } = args;
+		const result = (await client.fetch({
+			method: "GET",
+			path: `/lb/v1/zones/${resolvedZone}/failover-groups`,
+			urlParams: buildUrlParams({
+				...paginationToQuery(page, pageSize),
+				project_id: project_id ?? defaultProjectId,
+				lb_id,
+				ipam_id,
+				order_by,
+			}),
+		})) as { failover_groups: unknown[]; total_count: number };
+		return jsonResponse(
+			buildPaginatedResponse(result.failover_groups, result.total_count, page, pageSize),
+		);
+	});
+}
+
+export async function handleAttachIpamIp(args: z.infer<typeof AttachIpamIpParams>) {
+	return withIpamClient("write", args.zone, async (client) => {
+		const result = await client.fetch({
+			method: "POST",
+			path: `/lb/v1/zones/${args.zone}/lbs/${args.lb_id}/attach-ipam-ip`,
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ ipam_ip_ids: args.ipam_ip_ids }),
+		});
+		return jsonResponse(result);
+	});
+}
+
+export async function handleMoveRegionalIpamIp(args: z.infer<typeof MoveRegionalIpamIpParams>) {
+	return withIpamClient("write", args.zone, async (client) => {
+		await client.fetch({
+			method: "POST",
+			path: `/lb/v1/zones/${args.zone}/lbs/${args.lb_id}/move-regional-ipam-ip`,
+			headers: { "Content-Type": "application/json" },
+			body: JSON.stringify({ ipam_id: args.ipam_id }),
+		});
+		return jsonResponse({ success: true });
+	});
+}
 
 export async function handleListLbs(args: {
 	zone?: string;

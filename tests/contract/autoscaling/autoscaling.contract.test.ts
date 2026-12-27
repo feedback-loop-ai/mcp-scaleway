@@ -8,6 +8,7 @@
  * API: autoscaling v1alpha2 (zoned; v1alpha1 is dead and returns 404)
  *   GET/POST          /autoscaling/v1alpha2/zones/{zone}/groups
  *   GET/PATCH/DELETE  /autoscaling/v1alpha2/zones/{zone}/groups/{group_id}
+ *   POST              /autoscaling/v1alpha2/zones/{zone}/groups/{group_id}/refresh
  *   GET               /autoscaling/v1alpha2/zones/{zone}/logs?group_id=
  *   GET               /autoscaling/v1alpha2/zones/{zone}/servers?group_id=
  *   GET               /autoscaling/v1alpha2/zones/{zone}/alerts
@@ -44,6 +45,7 @@ import {
 	LoadBalancerConfigurationSpec,
 	Log,
 	LogLevel,
+	RefreshInstanceGroupParams,
 	ScalingPolicySpec,
 	SetInstanceTemplateCloudInitParams,
 	Template,
@@ -152,6 +154,36 @@ const validTemplate = {
 };
 
 // --- Autoscaling Group contracts ---
+
+/**
+ * POST /autoscaling/v1alpha2/zones/{zone}/groups/{group_id}/refresh
+ * Spec: specs/scaleway-api/autoscaling/api-reference.md#refresh-group
+ * SDK: https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go#L1083
+ */
+describe("contract: RefreshGroup", () => {
+	it("requires a group UUID and accepts only the optional zone alongside it", () => {
+		const input = { instanceGroupId: VALID_UUID };
+		expect(RefreshInstanceGroupParams.parse(input)).toEqual(input);
+		expect(RefreshInstanceGroupParams.parse({ ...input, zone: ZONE })).toEqual({
+			...input,
+			zone: ZONE,
+		});
+		for (const params of [
+			{ zone: ZONE },
+			{ instanceGroupId: "" },
+			{ ...input, zone: "bad" },
+			{ ...input, templateId: OTHER_UUID },
+		]) {
+			expect(RefreshInstanceGroupParams.safeParse(params).success).toBe(false);
+		}
+	});
+
+	it("returns the Group directly in refreshing state", () => {
+		const group = { ...validGroup, status: "refreshing" };
+		expect(Group.parse(group)).toEqual(group);
+		expect(Group.safeParse({ group }).success).toBe(false);
+	});
+});
 
 /**
  * API: GET /autoscaling/v1alpha2/zones/{zone}/groups

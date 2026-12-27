@@ -1,0 +1,171 @@
+{
+	"schema": "forge.phase-machine/v2",
+	"description": "Start at implementation. Run the full suite and review after each change. Allow two returns for fixes. Any security finding stops delivery.",
+	"phases": ["implement", "verify", "review", "ship", "done", "stop"],
+	"initial": "implement",
+	"terminal": ["done", "stop"],
+	"shippable_from": ["review"],
+	"rules": [
+		{
+			"id": "IMPL-BROKEN-TWICE",
+			"from": "implement",
+			"result": "broken",
+			"when": {
+				"consecutive_failures_gte": 2
+			},
+			"next": "stop",
+			"severity": "hard",
+			"reason": "Two consecutive broken implement runs; stop rather than thrash."
+		},
+		{
+			"id": "IMPL-BROKEN-RETRY",
+			"from": "implement",
+			"result": "broken",
+			"next": "implement",
+			"reason": "First broken run; one re-run permitted."
+		},
+		{
+			"id": "IMPL-BLOCKED",
+			"from": "implement",
+			"result": "blocked",
+			"next": "stop",
+			"severity": "hard",
+			"reason": "Implementer blocked; report, never silently continue."
+		},
+		{
+			"id": "IMPL-OK",
+			"from": "implement",
+			"result": "complete",
+			"next": "verify",
+			"reason": "Implementation complete and committed."
+		},
+		{
+			"id": "VERIFY-FAIL-EXHAUSTED",
+			"from": "verify",
+			"result": "fail",
+			"when": {
+				"visits_implement_gte": 3
+			},
+			"next": "stop",
+			"severity": "hard",
+			"reason": "Verification failed after three implementation visits."
+		},
+		{
+			"id": "VERIFY-FAIL",
+			"from": "verify",
+			"result": "fail",
+			"next": "implement",
+			"severity": "flagged",
+			"reason": "Return the failed check to implementation for repair."
+		},
+		{
+			"id": "VERIFY-PASS",
+			"from": "verify",
+			"result": "pass",
+			"next": "review",
+			"reason": "Suite green; reviewers read verified code."
+		},
+		{
+			"id": "REVIEW-SECURITY-HOLD",
+			"from": "review",
+			"result": "security-hold",
+			"next": "stop",
+			"severity": "hard",
+			"reason": "Unresolved security findings. NEVER ship; risk acceptance is the operator's."
+		},
+		{
+			"id": "REVIEW-REFORGE-EXHAUSTED",
+			"from": "review",
+			"result": "residual",
+			"when": {
+				"visits_implement_gte": 3
+			},
+			"next": "stop",
+			"severity": "hard",
+			"reason": "Findings remain after three implementation visits."
+		},
+		{
+			"id": "REVIEW-REFORGE",
+			"from": "review",
+			"result": "residual",
+			"next": "implement",
+			"severity": "flagged",
+			"reason": "Fix the outstanding findings and rerun verification and review."
+		},
+		{
+			"id": "REVIEW-CLEAN",
+			"from": "review",
+			"result": "clean",
+			"when": {
+				"fixes_applied": false
+			},
+			"next": "ship",
+			"reason": "Clean with no code changed; verification evidence stands."
+		},
+		{
+			"id": "REVIEW-CHANGED",
+			"from": "review",
+			"result": "clean",
+			"park": true,
+			"reason": "Read-only review reported changes or failed to confirm the tree was unchanged."
+		},
+		{
+			"id": "SHIP-DRIFT",
+			"from": "ship",
+			"result": "ready",
+			"when": {
+				"drift_detected": true
+			},
+			"next": "review",
+			"severity": "flagged",
+			"reason": "HEAD moved after review; re-arm a scoped review."
+		},
+		{
+			"id": "SHIP-DIRTY",
+			"from": "ship",
+			"result": "ready",
+			"when": {
+				"dirty_worktrees": true
+			},
+			"next": "stop",
+			"severity": "hard",
+			"reason": "Dirty tree at ship time is a defect."
+		},
+		{
+			"id": "SHIP-READY",
+			"from": "ship",
+			"result": "ready",
+			"next": "ship",
+			"reason": "Gates passed and ledger written; confirm close-out and report shipped."
+		},
+		{
+			"id": "SHIPPED-DRIFT",
+			"from": "ship",
+			"result": "shipped",
+			"when": {
+				"drift_detected": true
+			},
+			"next": "review",
+			"severity": "flagged",
+			"reason": "HEAD moved between ready and close-out; re-arm a scoped review."
+		},
+		{
+			"id": "SHIPPED-DIRTY",
+			"from": "ship",
+			"result": "shipped",
+			"when": {
+				"dirty_worktrees": true
+			},
+			"next": "stop",
+			"severity": "hard",
+			"reason": "A dirty worktree at close-out is a defect."
+		},
+		{
+			"id": "SHIP-COMPLETE",
+			"from": "ship",
+			"result": "shipped",
+			"next": "done",
+			"reason": "Close-out confirmed. The operator pushes and merges."
+		}
+	]
+}

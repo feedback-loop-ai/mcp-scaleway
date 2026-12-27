@@ -1,15 +1,25 @@
 import { urlParams } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
-import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import {
+	ClientInitializationError,
+	formatErrorResponse,
+	mapScalewayError,
+} from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { loadSdkConfig } from "../../shared/request-defaults.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import type {
 	CreateAuditTrailExportJobParams,
 	DeleteAuditTrailExportJobParams,
+	GetAuditTrailCustomAlertRuleParams,
+	GetAuditTrailParams,
+	ListAuditTrailCustomAlertRuleFieldsParams,
 	ListAuditTrailEventsParams,
 	ListAuditTrailExportJobsParams,
 	ListAuditTrailProductsParams,
 	TestAuditTrailCustomAlertRuleParams,
+	UpdateAuditTrailParams,
 } from "./types.js";
 
 const AUDIT_TRAIL_API_PREFIX = "/audit-trail/v1alpha1/regions";
@@ -176,5 +186,80 @@ export async function handleDeleteAuditTrailExportJob(params: DeleteAuditTrailEx
 		return jsonResponse({ deleted: true, id: params.exportJobId });
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+function auditTrailRequestError(error: unknown) {
+	if (error instanceof ClientInitializationError) {
+		return formatErrorResponse(mapScalewayError(error));
+	}
+	const { type, statusCode } = mapScalewayError(error);
+	return formatErrorResponse({
+		type,
+		statusCode,
+		message: upstreamFailureMessage(
+			error,
+			"Audit Trail request failed. Check the region, organization permissions and service availability.",
+		),
+	});
+}
+
+export async function handleListAuditTrailCustomAlertRuleFields(
+	params: ListAuditTrailCustomAlertRuleFieldsParams,
+) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
+			method: "GET",
+			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/custom-alert-rule-fields`,
+			urlParams: urlParams(["organization_id", params.organizationId]),
+		});
+		return jsonResponse(response);
+	} catch (error) {
+		return auditTrailRequestError(error);
+	}
+}
+
+export async function handleGetAuditTrailCustomAlertRule(
+	params: GetAuditTrailCustomAlertRuleParams,
+) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
+			method: "GET",
+			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/custom-alert-rules/${params.customAlertRuleId}`,
+		});
+		return jsonResponse(response);
+	} catch (error) {
+		return auditTrailRequestError(error);
+	}
+}
+
+export async function handleGetAuditTrail(params: GetAuditTrailParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
+			method: "GET",
+			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/trails/${params.organizationId}`,
+		});
+		return jsonResponse(response);
+	} catch (error) {
+		return auditTrailRequestError(error);
+	}
+}
+
+export async function handleUpdateAuditTrail(params: UpdateAuditTrailParams) {
+	try {
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
+			method: "PATCH",
+			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/trails/${params.organizationId}`,
+			body: JSON.stringify({
+				cockpit:
+					params.forwarding.action === "set"
+						? { target_project_id: params.forwarding.targetProjectId }
+						: null,
+			}),
+			headers: { "Content-Type": "application/json" },
+		});
+		return jsonResponse(response);
+	} catch (error) {
+		return auditTrailRequestError(error);
 	}
 }

@@ -2,8 +2,10 @@ import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { buildPaginatedResponse, paginationToQuery } from "../../shared/pagination.js";
+import { UpstreamResponseError } from "../../shared/response-validation.js";
 import type {
 	CheckDomainAvailabilityInput,
+	CreateContactInput,
 	DisableAutoRenewInput,
 	EnableAutoRenewInput,
 	GetContactInput,
@@ -40,15 +42,24 @@ function buildUrlParams(
 	return params;
 }
 
+type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
+
 async function apiRequest(
-	method: "GET" | "POST" | "PUT" | "DELETE" | "PATCH",
+	method: HttpMethod,
 	path: string,
 	body?: unknown,
 	query?: Record<string, string | number | boolean | undefined>,
 ): Promise<unknown> {
-	const config = loadAuthConfig();
-	const client = createScalewayClient(config);
+	return sendRequest(createScalewayClient(loadAuthConfig()), method, path, body, query);
+}
 
+function sendRequest(
+	client: ReturnType<typeof createScalewayClient>,
+	method: HttpMethod,
+	path: string,
+	body?: unknown,
+	query?: Record<string, string | number | boolean | undefined>,
+) {
 	return client.fetch({
 		method,
 		path: `${API_PREFIX}${path}`,
@@ -197,6 +208,49 @@ export async function handleListContacts(input: ListContactsInput) {
 		);
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+export async function handleCreateContact(input: CreateContactInput) {
+	if (input.legal_form === "corporate" && !input.company_name?.trim()) {
+		return formatErrorResponse({
+			type: "invalid_input",
+			statusCode: 400,
+			message: "Provide company_name for a corporate contact.",
+		});
+	}
+	let client: ReturnType<typeof createScalewayClient>;
+	let projectId: string;
+	try {
+		const config = loadAuthConfig();
+		client = createScalewayClient(config);
+		projectId = input.project_id || config.defaultProjectId;
+	} catch {
+		return formatErrorResponse({
+			type: "server_error",
+			statusCode: 500,
+			message:
+				"Check the server's Scaleway configuration, including credentials, SCW_DEFAULT_PROJECT_ID, region and zone.",
+		});
+	}
+	try {
+		const result = await sendRequest(client, "POST", "/contacts", {
+			...input,
+			project_id: projectId,
+		});
+		return successResponse(result);
+	} catch (error) {
+		// Provider errors can echo the entire contact, including registry identifiers.
+		const failure = mapScalewayError(error);
+		if (error instanceof UpstreamResponseError) {
+			failure.message = `${error.message}. The contact may have been created. Check project contacts before retrying.`;
+		} else if (failure.type === "server_error") {
+			failure.message =
+				"Contact creation could not be confirmed. Check project contacts before retrying.";
+		} else {
+			failure.message = `Scaleway rejected the contact request (HTTP ${failure.statusCode}).`;
+		}
+		return formatErrorResponse(failure);
 	}
 }
 

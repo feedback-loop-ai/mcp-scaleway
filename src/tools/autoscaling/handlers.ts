@@ -2,6 +2,7 @@ import { urlParams } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import type {
 	CreateInstanceGroupParams,
 	CreateInstanceTemplateParams,
@@ -15,6 +16,7 @@ import type {
 	ListInstanceGroupServersParams,
 	ListInstanceGroupsParams,
 	ListInstanceTemplatesParams,
+	RefreshInstanceGroupParams,
 	SetInstanceTemplateCloudInitParams,
 	UpdateInstanceGroupParams,
 	UpdateInstanceTemplateParams,
@@ -126,6 +128,34 @@ export async function handleUpdateInstanceGroup(params: UpdateInstanceGroupParam
 		return jsonResponse(response);
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+export async function handleRefreshInstanceGroup(params: RefreshInstanceGroupParams) {
+	let configured = false;
+	try {
+		const { client, config } = getClient();
+		configured = true;
+		const zone = params.zone ?? config.defaultZone;
+		const response = await client.fetch<unknown>({
+			method: "POST",
+			path: autoscalingPath(zone, `groups/${params.instanceGroupId}/refresh`),
+			body: "{}",
+			headers: JSON_HEADERS,
+		});
+		return jsonResponse(response);
+	} catch (error) {
+		const { type, statusCode } = mapScalewayError(error);
+		return formatErrorResponse({
+			type,
+			statusCode,
+			message: upstreamFailureMessage(
+				error,
+				configured
+					? "Refresh was not confirmed. Check the instance group and its events before retrying."
+					: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+			),
+		});
 	}
 }
 

@@ -2,36 +2,50 @@ import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
 	handleCreateAlias,
 	handleCreateDomain,
+	handleCreateForwarding,
 	handleCreateMailboxes,
 	handleDeleteAlias,
 	handleDeleteDomain,
+	handleDeleteForwarding,
 	handleDeleteMailbox,
 	handleGetAlias,
 	handleGetDomain,
 	handleGetDomainRecords,
+	handleGetForwarding,
 	handleGetMailbox,
+	handleGetMailboxForwarding,
 	handleListAliases,
 	handleListDomains,
+	handleListForwardings,
 	handleListMailboxes,
 	handleRestoreMailbox,
+	handleUpdateForwarding,
 	handleUpdateMailbox,
+	handleUpdateMailboxForwarding,
 	handleValidateDomainRecords,
 } from "./handlers.js";
 import {
 	CreateAliasParams,
 	CreateDomainParams,
+	CreateForwardingParams,
 	CreateMailboxesParams,
 	DeleteAliasParams,
 	DeleteDomainParams,
+	DeleteForwardingParams,
 	DeleteMailboxParams,
 	GetAliasParams,
 	GetDomainParams,
 	GetDomainRecordsParams,
+	GetForwardingParams,
+	GetMailboxForwardingParams,
 	GetMailboxParams,
 	ListAliasesParams,
 	ListDomainsParams,
+	ListForwardingsParams,
 	ListMailboxesParams,
 	RestoreMailboxParams,
+	UpdateForwardingParams,
+	UpdateMailboxForwardingParams,
 	UpdateMailboxParams,
 	ValidateDomainRecordsParams,
 } from "./types.js";
@@ -150,5 +164,72 @@ export function registerMailboxTools(server: McpServer): void {
 		"Delete an email alias by ID",
 		DeleteAliasParams.shape,
 		async (params) => handleDeleteAlias(DeleteAliasParams.parse(params)),
+	);
+
+	// --- Forwarding ---
+
+	server.registerTool(
+		"scaleway_mailbox_create_forwarding",
+		{
+			description: "Create a forwarding destination for a mailbox",
+			inputSchema: CreateForwardingParams,
+		},
+		handleCreateForwarding,
+	);
+
+	server.registerTool(
+		"scaleway_mailbox_list_forwardings",
+		{
+			description:
+				"List forwarding destinations by project or organization, optionally filtered by mailbox and status",
+			inputSchema: ListForwardingsParams,
+		},
+		async (params) => handleListForwardings(ListForwardingsParams.parse(params)),
+	);
+
+	server.registerTool(
+		"scaleway_mailbox_get_forwarding",
+		{
+			description: "Get a forwarding destination by forwarding ID",
+			inputSchema: GetForwardingParams,
+		},
+		handleGetForwarding,
+	);
+
+	server.registerTool(
+		"scaleway_mailbox_update_forwarding",
+		{
+			description: "Update the destination email by forwarding ID",
+			inputSchema: UpdateForwardingParams,
+		},
+		handleUpdateForwarding,
+	);
+
+	server.registerTool(
+		"scaleway_mailbox_delete_forwarding",
+		{
+			description: "Remove a forwarding destination by forwarding ID",
+			inputSchema: DeleteForwardingParams,
+		},
+		handleDeleteForwarding,
+	);
+
+	server.registerTool(
+		"scaleway_mailbox_get_mailbox_forwarding",
+		{
+			description: "Get forwarding and local copy settings for a mailbox",
+			inputSchema: GetMailboxForwardingParams,
+		},
+		handleGetMailboxForwarding,
+	);
+
+	server.registerTool(
+		"scaleway_mailbox_update_mailbox_forwarding",
+		{
+			description:
+				"Update forwarding and local copy settings for a mailbox. Supply enabled, keepCopy or both.",
+			inputSchema: UpdateMailboxForwardingParams,
+		},
+		handleUpdateMailboxForwarding,
 	);
 }

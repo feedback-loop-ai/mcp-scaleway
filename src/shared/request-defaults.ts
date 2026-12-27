@@ -1,4 +1,14 @@
 import { loadAuthConfig } from "./auth.js";
+import { ClientInitializationError } from "./errors.js";
+
+/** Missing credentials fail before the SDK can validate its configuration. */
+export function loadSdkConfig() {
+	try {
+		return loadAuthConfig();
+	} catch {
+		throw new ClientInitializationError();
+	}
+}
 
 /** Cross-field requirements are lost when MCP registers a Zod object's raw shape. */
 export function requireExactlyOne<T>(input: T, ...fields: (keyof T & string)[]): void {

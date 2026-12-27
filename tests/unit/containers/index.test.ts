@@ -19,6 +19,7 @@ vi.mock("../../../src/shared/client.js", () => ({
 }));
 
 const EXPECTED_TOOLS = [
+	"scaleway_containers_get_private_endpoint_ca",
 	"scaleway_containers_list_namespaces",
 	"scaleway_containers_get_namespace",
 	"scaleway_containers_create_namespace",
@@ -38,16 +39,34 @@ const EXPECTED_TOOLS = [
 	"scaleway_containers_delete_domain",
 ];
 
+function registrations() {
+	const server = new McpServer({ name: "test", version: "0.0.1" });
+	const tool = vi.spyOn(server, "tool");
+	const register = vi.spyOn(server, "registerTool");
+	registerContainersTools(server);
+	const configured: [string, { description?: string; inputSchema?: unknown }, unknown][] =
+		register.mock.calls;
+	return [
+		...configured.map(([name, config, handler], i) => ({
+			name,
+			description: config.description,
+			schema: config.inputSchema,
+			handler,
+			order: register.mock.invocationCallOrder[i],
+		})),
+		...tool.mock.calls.map(([name, description, schema, handler], i) => ({
+			name,
+			description,
+			schema,
+			handler,
+			order: tool.mock.invocationCallOrder[i],
+		})),
+	].sort((a, b) => a.order - b.order);
+}
+
 describe("containers/index", () => {
-	it("registers exactly the 17 supported container tools", () => {
-		const server = new McpServer({ name: "test", version: "0.0.1" });
-		const toolSpy = vi.spyOn(server, "tool");
-
-		registerContainersTools(server);
-
-		expect(toolSpy).toHaveBeenCalledTimes(17);
-
-		const registeredNames = toolSpy.mock.calls.map((call) => call[0]);
+	it("registers exactly the 18 supported container tools", () => {
+		const registeredNames = registrations().map(({ name }) => name);
 		expect(registeredNames).toEqual(EXPECTED_TOOLS);
 		for (const op of ["deploy_container", "create_token", "delete_token", "redeploy_container"]) {
 			expect(registeredNames).not.toContain(`scaleway_containers_${op}`);
@@ -55,26 +74,13 @@ describe("containers/index", () => {
 	});
 
 	it("registers tools with descriptions", () => {
-		const server = new McpServer({ name: "test", version: "0.0.1" });
-		const toolSpy = vi.spyOn(server, "tool");
-
-		registerContainersTools(server);
-
-		for (const call of toolSpy.mock.calls) {
-			const description = call[1] as string;
-			expect(description.length).toBeGreaterThan(10);
+		for (const { description } of registrations()) {
+			expect(description?.length).toBeGreaterThan(10);
 		}
 	});
 
 	it("registers tools with schemas and handlers", () => {
-		const server = new McpServer({ name: "test", version: "0.0.1" });
-		const toolSpy = vi.spyOn(server, "tool");
-
-		registerContainersTools(server);
-
-		for (const call of toolSpy.mock.calls) {
-			const schema = call[2];
-			const handler = call[3];
+		for (const { schema, handler } of registrations()) {
 			expect(schema).toBeDefined();
 			expect(typeof handler).toBe("function");
 		}

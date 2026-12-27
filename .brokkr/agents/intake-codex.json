@@ -1,0 +1,18 @@
+{
+	"charter": "charters/intake.md",
+	"description": "Frames a raw request into a recorded, actionable task before any code is written.",
+	"efforts": {
+		"terra": "medium",
+		"luna": "medium"
+	},
+	"limits": {
+		"max_attempts": 2,
+		"timeout_seconds": 1800
+	},
+	"models": ["terra", "luna"],
+	"hands": {
+		"kind": "workspace",
+		"network": false,
+		"binds": []
+	}
+}

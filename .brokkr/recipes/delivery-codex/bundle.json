@@ -1,0 +1,74 @@
+{
+	"name": "delivery-codex",
+	"description": "Run intake, implementation and review with Codex using the project delivery policy and verification and shipping scripts.",
+	"seats": {
+		"implement": {
+			"agent": "implementer-codex",
+			"class": "work",
+			"results": ["complete", "broken", "blocked"]
+		},
+		"intake": {
+			"agent": "intake-codex",
+			"class": "work",
+			"results": ["resolved"]
+		},
+		"review": {
+			"agent": "reviewer-codex",
+			"class": "gate",
+			"results": ["clean", "residual", "security-hold"]
+		},
+		"ship": {
+			"from": "folder",
+			"class": "gate",
+			"driver": {
+				"command": [
+					"{brokkr}",
+					"driver",
+					"exec",
+					"--",
+					"bash",
+					"./scripts/ship-seat.sh",
+					"{prompt_file}",
+					"{brokkr}"
+				]
+			},
+			"hands": {
+				"binds": [],
+				"kind": "workspace",
+				"network": false
+			},
+			"limits": {
+				"max_attempts": 2,
+				"timeout_seconds": 1800
+			},
+			"results": ["ready", "shipped"]
+		},
+		"verify": {
+			"from": "folder",
+			"class": "gate",
+			"driver": {
+				"command": [
+					"{brokkr}",
+					"driver",
+					"exec",
+					"--",
+					"bash",
+					"./scripts/verify-seat.sh",
+					"{prompt_file}"
+				]
+			},
+			"hands": {
+				"binds": [],
+				"kind": "workspace",
+				"network": false
+			},
+			"limits": {
+				"max_attempts": 2,
+				"timeout_seconds": 3600
+			},
+			"results": ["pass", "fail"]
+		}
+	},
+	"protected_phase": "review",
+	"policy": "policy.json"
+}

@@ -1,0 +1,369 @@
+{
+	"source": {
+		"id": "mailbox-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go",
+		"sha256": "8fb7efdc93c68be52aabc83f73777f0839ec8a4231188f6dd4aa09d1010635e1",
+		"fetchedAt": "2026-12-27T15:43:00Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/mailbox/v1alpha1/forwardings": {
+				"post": {
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": ["mailbox_id", "email"],
+									"properties": {
+										"mailbox_id": {
+											"type": "string"
+										},
+										"email": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Forwarding"
+									}
+								}
+							}
+						}
+					}
+				},
+				"get": {
+					"parameters": [
+						{
+							"in": "query",
+							"name": "order_by",
+							"required": false,
+							"schema": {
+								"$ref": "#/components/schemas/ListForwardingsOrderBy"
+							}
+						},
+						{
+							"in": "query",
+							"name": "page",
+							"required": false,
+							"schema": {
+								"type": "integer",
+								"format": "int32",
+								"minimum": 1,
+								"maximum": 2147483647
+							}
+						},
+						{
+							"in": "query",
+							"name": "page_size",
+							"required": false,
+							"schema": {
+								"type": "integer",
+								"format": "uint32",
+								"minimum": 1,
+								"maximum": 100
+							}
+						},
+						{
+							"in": "query",
+							"name": "mailbox_id",
+							"required": false,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "status",
+							"required": false,
+							"schema": {
+								"$ref": "#/components/schemas/ForwardingStatus"
+							}
+						},
+						{
+							"in": "query",
+							"name": "project_id",
+							"required": false,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "organization_id",
+							"required": false,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"description": "Exactly one of project_id and organization_id is required.",
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/ListForwardingsResponse"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/mailbox/v1alpha1/forwardings/{forwarding_id}": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "forwarding_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Forwarding"
+									}
+								}
+							}
+						}
+					}
+				},
+				"patch": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "forwarding_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"email": {
+											"type": "string"
+										}
+									},
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Forwarding"
+									}
+								}
+							}
+						}
+					}
+				},
+				"delete": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "forwarding_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Forwarding"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "mailbox_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/MailboxForwarding"
+									}
+								}
+							}
+						}
+					}
+				},
+				"patch": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "mailbox_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"enabled": {
+											"type": "boolean"
+										},
+										"keep_copy": {
+											"type": "boolean"
+										}
+									},
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/MailboxForwarding"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"ForwardingStatus": {
+					"type": "string",
+					"enum": ["unknown_status", "provisioning", "ready", "updating", "deleting"],
+					"default": "unknown_status"
+				},
+				"ListForwardingsOrderBy": {
+					"type": "string",
+					"enum": [
+						"created_at_desc",
+						"created_at_asc",
+						"updated_at_desc",
+						"updated_at_asc",
+						"email_desc",
+						"email_asc"
+					],
+					"default": "created_at_desc"
+				},
+				"Forwarding": {
+					"type": "object",
+					"required": ["id", "mailbox_id", "created_at", "updated_at", "email", "status"],
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"mailbox_id": {
+							"type": "string"
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time"
+						},
+						"email": {
+							"type": "string"
+						},
+						"status": {
+							"$ref": "#/components/schemas/ForwardingStatus"
+						}
+					}
+				},
+				"MailboxForwarding": {
+					"type": "object",
+					"required": ["mailbox_id", "created_at", "updated_at", "keep_copy", "enabled"],
+					"properties": {
+						"mailbox_id": {
+							"type": "string"
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time"
+						},
+						"keep_copy": {
+							"type": "boolean"
+						},
+						"enabled": {
+							"type": "boolean"
+						}
+					}
+				},
+				"ListForwardingsResponse": {
+					"type": "object",
+					"required": ["total_count", "forwardings"],
+					"properties": {
+						"total_count": {
+							"type": "integer",
+							"format": "uint64",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						},
+						"forwardings": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/Forwarding"
+							}
+						}
+					}
+				}
+			}
+		}
+	}
+}

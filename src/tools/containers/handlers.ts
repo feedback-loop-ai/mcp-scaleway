@@ -1,8 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
-import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import {
+	ClientInitializationError,
+	formatErrorResponse,
+	mapScalewayError,
+} from "../../shared/errors.js";
 import { buildPaginatedResponse, paginationToQuery } from "../../shared/pagination.js";
+import { loadSdkConfig } from "../../shared/request-defaults.js";
+import { UpstreamResponseError, upstreamFailureMessage } from "../../shared/response-validation.js";
+import type { ApiErrorType } from "../../shared/types.js";
+import { PrivateEndpointCaFile } from "./types.js";
 import type {
 	CreateContainerParams,
 	CreateCronParams,
@@ -14,6 +22,7 @@ import type {
 	DeleteNamespaceParams,
 	GetContainerParams,
 	GetNamespaceParams,
+	GetPrivateEndpointCaParams,
 	ListContainersParams,
 	ListCronsParams,
 	ListDomainsParams,
@@ -54,8 +63,8 @@ async function apiRequest(
 	method: HttpMethod,
 	path: string,
 	options: ApiRequestOptions = {},
+	config = loadAuthConfig(),
 ): Promise<unknown> {
-	const config = loadAuthConfig();
 	const client = createScalewayClient(config);
 
 	const data = await client.fetch<unknown>({
@@ -144,6 +153,38 @@ function formatResponse(data: unknown) {
 			},
 		],
 	};
+}
+
+const caErrorMessages: Partial<Record<ApiErrorType, string>> = {
+	permission_denied: "Check Scaleway credentials and IAM permissions for the private endpoint CA.",
+	rate_limited: "Private endpoint CA rate limit exceeded. Back off before retrying.",
+};
+
+export async function handleGetPrivateEndpointCa(params: GetPrivateEndpointCaParams) {
+	try {
+		const config = loadSdkConfig();
+		const region = params.region ?? config.defaultRegion;
+		const data = await apiRequest("GET", `${basePath(region)}/private-endpoint-ca`, {}, config);
+		const file = PrivateEndpointCaFile.safeParse(data);
+		if (!file.success) throw new UpstreamResponseError("invalid_body");
+		return formatResponse(file.data);
+	} catch (error) {
+		if (error instanceof ClientInitializationError) {
+			return formatErrorResponse(mapScalewayError(error));
+		}
+		const mapped = mapScalewayError(error);
+		if (error instanceof UpstreamResponseError) {
+			return formatErrorResponse({
+				...mapped,
+				message: upstreamFailureMessage(
+					error,
+					"Scaleway returned an invalid private endpoint CA file.",
+				),
+			});
+		}
+		const message = caErrorMessages[mapped.type] ?? "Could not retrieve the private endpoint CA.";
+		return formatErrorResponse({ ...mapped, message });
+	}
 }
 
 // ─── Namespace Handlers ──────────────────────────────────────────────

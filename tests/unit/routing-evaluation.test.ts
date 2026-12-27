@@ -24,6 +24,14 @@ describe("routing evaluation", () => {
 		const registry = createOperationRegistry({ toolsets: ["instances"], readOnly: true });
 		const candidates = aliasCandidates(registry, "Show my virtual machines");
 		expect(candidates[0]).toBe("instances_list_servers");
+		expect(aliasCandidates(registry, "list")).toEqual([
+			"instances_list_ips",
+			"instances_list_security_groups",
+			"instances_list_servers",
+		]);
+		expect(aliasCandidates(registry, "Show dedicated pool server types")[0]).toBe(
+			"instances_list_dedicated_pool_server_types",
+		);
 		for (const op of candidates) expect(registry.get(op)?.readOnly).toBe(true);
 	});
 	it("separates candidate accuracy from acceptance and abstention", () => {
@@ -119,6 +127,7 @@ describe("routing evaluation", () => {
 		const configuration = evaluationConfiguration(options, "jev-1.13.0");
 		expect(configuration).toEqual({
 			candidateLimit: 3,
+			aliasBaseline: "lexical-with-dedicated-pool-ties-v1",
 			filters: "per-case fixtures",
 			jev: {
 				endpoint: "https://api.typesafe.ai/v1/systemone",

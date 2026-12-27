@@ -33,13 +33,13 @@ describe("audit-trail module", () => {
 		expect(() => registerAuditTrailTools(server)).not.toThrow();
 	});
 
-	it("registers all 6 audit trail tools", () => {
+	it("registers all 10 audit trail tools", () => {
 		const server = new McpServer({ name: "test", version: "0.0.1" });
 		const toolSpy = vi.spyOn(server, "tool");
+		const registerSpy = vi.spyOn(server, "registerTool");
 		registerAuditTrailTools(server);
-		expect(toolSpy).toHaveBeenCalledTimes(6);
-
-		const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+		const toolNames = [...toolSpy.mock.calls, ...registerSpy.mock.calls].map((call) => call[0]);
+		expect(toolNames).toHaveLength(10);
 		expect(toolNames).toContain("scaleway_audit_trail_list_events");
 		expect(toolNames).toContain("scaleway_audit_trail_list_products");
 		expect(toolNames).toContain("scaleway_audit_trail_list_export_jobs");

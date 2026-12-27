@@ -104,14 +104,14 @@ export function registerGatewayTools(server: McpServer, registry: OperationRegis
 	function register(
 		name: string,
 		description: string,
-		shape: z.ZodRawShape,
+		schema: z.ZodObject<z.ZodRawShape>,
 		readOnly: boolean,
 		callback: OperationCallback,
 	) {
 		const annotations = operationAnnotations(readOnly);
 		server.registerTool(
 			name,
-			{ description, inputSchema: shape, outputSchema: StructuredOutput.shape, annotations },
+			{ description, inputSchema: schema, outputSchema: StructuredOutput.shape, annotations },
 			(params, extra) => {
 				const candidate =
 					"op" in params && typeof params.op === "string" ? registry.get(params.op) : undefined;
@@ -121,7 +121,7 @@ export function registerGatewayTools(server: McpServer, registry: OperationRegis
 		tools.push({
 			name,
 			description,
-			inputSchema: inputSchemaFor(shape),
+			inputSchema: inputSchemaFor(schema),
 			outputSchema,
 			annotations,
 		});
@@ -129,7 +129,7 @@ export function registerGatewayTools(server: McpServer, registry: OperationRegis
 	register(
 		"scaleway_search",
 		"Find allowed Scaleway operations, e.g. query='list servers' or area='instances'. Omit both for area totals. Follow nextOffset to page; describe IDs before calling.",
-		SearchInput.shape,
+		SearchInput,
 		true,
 		(params) => {
 			const result = searchOperations(registry, params);
@@ -139,7 +139,7 @@ export function registerGatewayTools(server: McpServer, registry: OperationRegis
 	register(
 		"scaleway_describe",
 		"Get exact input schemas, synthetic examples, MCP output envelopes and endpoints for 1–10 allowed operation IDs, e.g. ops=['instances_list_servers']. Use scaleway_search to discover IDs.",
-		DescribeInput.shape,
+		DescribeInput,
 		true,
 		(params) => {
 			const result = describeOperations(registry, DescribeInput.parse(params));
@@ -149,14 +149,14 @@ export function registerGatewayTools(server: McpServer, registry: OperationRegis
 	register(
 		"scaleway_read",
 		"Run a permitted read, e.g. op='instances_list_servers', params={zone:'fr-par-1'}. Describe first. May return sensitive data; IAM applies and approval is not automatic.",
-		ExecuteInput.shape,
+		ExecuteInput,
 		true,
 		(params, extra) => executeOperation(registry, ExecuteInput.parse(params), extra, true),
 	);
 	register(
 		"scaleway_call",
 		"Run any allowed operation, including destructive writes, e.g. op='instances_create_server' with described params. IAM and configured filters apply; obtain authorization for changes.",
-		ExecuteInput.shape,
+		ExecuteInput,
 		false,
 		(params, extra) => executeOperation(registry, ExecuteInput.parse(params), extra, false),
 	);

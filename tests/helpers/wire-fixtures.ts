@@ -1,4 +1,5 @@
 /** Synthetic wire values derived exclusively from recorded public contracts, never handlers. */
+import { readFileSync } from "node:fs";
 import catalogJson from "../../src/shared/response-contracts.json";
 import { responseSchema } from "../../src/shared/response-validation.js";
 
@@ -44,8 +45,26 @@ export function wireValue(document: string, raw: Schema, depth = 0): unknown {
 	const schema = resolveSchema(document, raw);
 	if (schema === true) return {};
 	if (schema === false) throw new Error("Cannot synthesize false schema");
+	// The French registry accepts one populated information object, even when
+	// the service serializes the remaining pointers as null.
+	if (
+		document === "domain-registrar-sdk" &&
+		typeof raw !== "boolean" &&
+		raw.$ref === "#/components/schemas/scaleway.domain.v2beta1.Contact.ExtensionFR"
+	) {
+		return { mode: "individual", individual_info: { whois_opt_in: false } };
+	}
+	// The Money allOf clauses constrain signs but supply no field values.
+	if (
+		document === "billing-lines-sdk" &&
+		typeof raw !== "boolean" &&
+		raw.$ref === "#/components/schemas/google.type.Money"
+	) {
+		return { currency_code: "EUR", units: 1, nanos: 0 };
+	}
 	if ("const" in schema) return schema.const;
 	if (Array.isArray(schema.enum)) return schema.enum[0];
+	if (Array.isArray(schema.examples) && schema.examples.length) return schema.examples[0];
 	for (const union of ["oneOf", "anyOf"]) {
 		if (Array.isArray(schema[union])) {
 			const choices = schema[union] as Schema[];
@@ -87,7 +106,9 @@ export function wireValue(document: string, raw: Schema, depth = 0): unknown {
 				typeof schema.exclusiveMinimum === "number" ? schema.exclusiveMinimum + 1 : 0,
 			);
 		case "string": {
+			if (schema.format === "uuid") return "00000000-0000-4000-8000-000000000001";
 			if (schema.format === "date-time") return "2026-01-01T00:00:00Z";
+			if (schema.format === "byte") return Buffer.from("example").toString("base64");
 			if (schema.format === "binary") return "example";
 			return "example"
 				.padEnd(typeof schema.minLength === "number" ? schema.minLength : 0, "x")
@@ -98,13 +119,42 @@ export function wireValue(document: string, raw: Schema, depth = 0): unknown {
 				wireValue(document, schema.items as Schema, depth + 1),
 			);
 		case "object": {
+			if (
+				document === "containers-sdk" &&
+				typeof raw === "object" &&
+				raw.$ref === "#/components/schemas/scaleway.std.File"
+			) {
+				return {
+					name: "private-ca.pem",
+					content_type: "application/x-pem-file",
+					content: readFileSync(
+						new URL("../contract/containers/synthetic-ca.pem", import.meta.url),
+					).toString("base64"),
+				};
+			}
 			const out: Record<string, unknown> = {};
 			const required = Array.isArray(schema.required) ? schema.required : [];
 			for (const [key, value] of Object.entries(
 				(schema.properties ?? {}) as Record<string, Schema>,
 			)) {
 				if (depth > 6 && !required.includes(key)) continue;
-				out[key] = wireValue(document, value, depth + 1);
+				// The refresh policy fixture selects fixed_size exclusively.
+				if (
+					document === "autoscaling-refresh-go" &&
+					(key === "cpu_target" || key === "memory_target")
+				)
+					continue;
+				// The Go SDK declares these as strings. Mailbox also validates their formats.
+				if (document === "mailbox-sdk" && key === "email") {
+					out[key] = "archive@example.org";
+				} else if (document === "mailbox-sdk" && (key === "id" || key === "mailbox_id")) {
+					out[key] =
+						key === "id"
+							? "00000000-0000-4000-8000-000000000002"
+							: "00000000-0000-4000-8000-000000000001";
+				} else {
+					out[key] = wireValue(document, value, depth + 1);
+				}
 			}
 			return out;
 		}

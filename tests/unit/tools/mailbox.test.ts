@@ -42,13 +42,13 @@ describe("mailbox module", () => {
 		expect(() => registerMailboxTools(server)).not.toThrow();
 	});
 
-	it("registers all 16 mailbox tools", () => {
+	it("registers all 23 mailbox tools", () => {
 		const server = new McpServer({ name: "test", version: "0.0.1" });
 		const toolSpy = vi.spyOn(server, "tool");
+		const registerSpy = vi.spyOn(server, "registerTool");
 		registerMailboxTools(server);
-		expect(toolSpy).toHaveBeenCalledTimes(16);
 
-		const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+		const toolNames = [...toolSpy.mock.calls, ...registerSpy.mock.calls].map((call) => call[0]);
 		expect(toolNames).toEqual([
 			"scaleway_mailbox_list_domains",
 			"scaleway_mailbox_get_domain",
@@ -66,6 +66,13 @@ describe("mailbox module", () => {
 			"scaleway_mailbox_list_aliases",
 			"scaleway_mailbox_get_alias",
 			"scaleway_mailbox_delete_alias",
+			"scaleway_mailbox_create_forwarding",
+			"scaleway_mailbox_list_forwardings",
+			"scaleway_mailbox_get_forwarding",
+			"scaleway_mailbox_update_forwarding",
+			"scaleway_mailbox_delete_forwarding",
+			"scaleway_mailbox_get_mailbox_forwarding",
+			"scaleway_mailbox_update_mailbox_forwarding",
 		]);
 	});
 

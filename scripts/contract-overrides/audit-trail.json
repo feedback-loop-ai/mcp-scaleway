@@ -1,0 +1,352 @@
+{
+	"source": {
+		"id": "audit-trail-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/audit_trail/v1alpha1/audit_trail_sdk.go",
+		"sha256": "bf8bd92bbab5dca5646f4402035d650fb2d3e374276dc01353f08bfcafb70b0b",
+		"fetchedAt": "2026-12-27T15:53:51Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/audit-trail/v1alpha1/regions/{region}/custom-alert-rule-fields": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "region",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par", "nl-ams"]
+							}
+						},
+						{
+							"in": "query",
+							"name": "organization_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/RetrieveAvailableFieldsForCustomAlertRulesResponse"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/audit-trail/v1alpha1/regions/{region}/custom-alert-rules/{custom_alert_rule_id}": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "region",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par", "nl-ams"]
+							}
+						},
+						{
+							"in": "path",
+							"name": "custom_alert_rule_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/CustomAlertRule"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/audit-trail/v1alpha1/regions/{region}/trails/{organization_id}": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "region",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par", "nl-ams"]
+							}
+						},
+						{
+							"in": "path",
+							"name": "organization_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Trail"
+									}
+								}
+							}
+						}
+					}
+				},
+				"patch": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "region",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par", "nl-ams"]
+							}
+						},
+						{
+							"in": "path",
+							"name": "organization_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Trail"
+									}
+								}
+							}
+						}
+					},
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/UpdateTrailRequest"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"TrailCockpit": {
+					"type": "object",
+					"properties": {
+						"target_project_id": {
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
+						}
+					},
+					"required": ["target_project_id"]
+				},
+				"Trail": {
+					"type": "object",
+					"properties": {
+						"organization_id": {
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
+						},
+						"cockpit": {
+							"anyOf": [
+								{
+									"$ref": "#/components/schemas/TrailCockpit"
+								},
+								{
+									"type": "null"
+								}
+							]
+						}
+					},
+					"required": ["organization_id"]
+				},
+				"UpdateTrailRequest": {
+					"type": "object",
+					"properties": {
+						"cockpit": {
+							"anyOf": [
+								{
+									"$ref": "#/components/schemas/TrailCockpit"
+								},
+								{
+									"type": "null"
+								}
+							]
+						}
+					},
+					"additionalProperties": false
+				},
+				"CustomAlertRule": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
+						},
+						"srn": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"description": {
+							"type": ["string", "null"]
+						},
+						"status": {
+							"type": "string",
+							"enum": ["unknown_status", "enabled", "disabled", "enabling", "disabling"]
+						},
+						"query": {
+							"type": "string"
+						},
+						"evaluation_window": {
+							"type": ["string", "null"]
+						},
+						"occurrences": {
+							"type": "integer",
+							"format": "uint32",
+							"minimum": 0,
+							"maximum": 4294967295
+						},
+						"severity": {
+							"type": "string",
+							"enum": ["unknown_severity", "info", "error", "warning", "critical"]
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"region": {
+							"type": "string"
+						}
+					},
+					"required": ["id", "srn", "name", "status", "query", "occurrences", "severity", "region"]
+				},
+				"CustomAlertRuleField": {
+					"type": "object",
+					"properties": {
+						"name": {
+							"type": "string"
+						},
+						"type": {
+							"type": "string",
+							"enum": ["unknown_field_type", "field_type_string", "field_type_int"]
+						},
+						"string_operators": {
+							"anyOf": [{ "$ref": "#/components/schemas/StringOperators" }, { "type": "null" }]
+						},
+						"int_operators": {
+							"anyOf": [{ "$ref": "#/components/schemas/IntOperators" }, { "type": "null" }]
+						}
+					},
+					"required": ["name", "type"],
+					"oneOf": [
+						{
+							"required": ["string_operators"],
+							"properties": { "string_operators": { "type": "object" } }
+						},
+						{
+							"required": ["int_operators"],
+							"properties": { "int_operators": { "type": "object" } }
+						}
+					]
+				},
+				"StringOperators": {
+					"type": "object",
+					"properties": {
+						"operators": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"unknown_string_operator",
+									"string_contains",
+									"string_matches",
+									"string_starts_with",
+									"string_ends_with",
+									"string_equal",
+									"string_not_equal"
+								]
+							}
+						}
+					},
+					"required": ["operators"]
+				},
+				"IntOperators": {
+					"type": "object",
+					"properties": {
+						"operators": {
+							"type": "array",
+							"items": {
+								"type": "string",
+								"enum": [
+									"unknown_int_operator",
+									"int_equal",
+									"int_not_equal",
+									"int_less_than_or_equal",
+									"int_less_than",
+									"int_greater_than_or_equal",
+									"int_greater_than"
+								]
+							}
+						}
+					},
+					"required": ["operators"]
+				},
+				"RetrieveAvailableFieldsForCustomAlertRulesResponse": {
+					"type": "object",
+					"properties": {
+						"fields": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/CustomAlertRuleField"
+							}
+						},
+						"total_count": {
+							"type": "integer",
+							"format": "uint64",
+							"minimum": 0,
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["fields", "total_count"]
+				}
+			}
+		}
+	}
+}

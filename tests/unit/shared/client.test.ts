@@ -39,6 +39,17 @@ describe("createScalewayClient", () => {
 		expect(client).toBeDefined();
 	});
 
+	it("keeps SDK configuration errors private and permits a corrected retry", () => {
+		vi.mocked(createClient).mockImplementationOnce(() => {
+			throw new Error("Invalid configuration: private-test-value");
+		});
+		expect(() => createScalewayClient(mockConfig)).toThrow(
+			/^Cannot initialize the Scaleway client\. Check the server's SDK configuration\.$/,
+		);
+		expect(createScalewayClient(mockConfig)).toBeDefined();
+		expect(createClient).toHaveBeenCalledTimes(2);
+	});
+
 	it("accepts Milan defaults supported by the SDK", () => {
 		createScalewayClient({ ...mockConfig, defaultRegion: "it-mil", defaultZone: "it-mil-3" });
 		expect(createClient).toHaveBeenCalledWith(

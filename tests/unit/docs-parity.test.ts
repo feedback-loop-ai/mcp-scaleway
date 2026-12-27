@@ -7,6 +7,7 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import metadata from "../../src/gateway/operations.json";
+import unavailable from "../../src/shared/unavailable-operations.json";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const matrix = JSON.parse(readFileSync(resolve(root, "tests/parity-matrix.json"), "utf8"));
@@ -41,8 +42,63 @@ describe("documentation parity", () => {
 		expect(metadata.map((m) => m.tool).sort()).toEqual([...matrixTools].sort());
 	});
 	it("user-facing operation counts match the matrix", () => {
-		const n = String(matrixTools.size);
-		expect(readme).toContain(`${n} operations`);
-		expect(claude).toContain(`${n} supported operations`);
+		const callable = [...matrixTools].filter((tool) => !Object.hasOwn(unavailable, tool));
+		const unreleased = readFileSync(resolve(root, "CHANGELOG.md"), "utf8").split(/^## /m)[1];
+		const excluded = Object.keys(unavailable);
+		expect(excluded).toHaveLength(6);
+		for (const tool of excluded) expect(matrixTools.has(tool)).toBe(true);
+		for (const source of [readme, claude, unreleased]) {
+			const doc = source.replace(/\s+/g, " ");
+			expect(doc).toContain(`${matrixTools.size} operations`);
+			expect(doc).toContain(`${callable.length} callable operations`);
+			expect(doc).toContain("six unavailable legacy IDs");
+
+			// A second, stale total can coexist with the expected counts.
+			for (const [, total] of doc.matchAll(
+				/\bcatalog (?:now )?(?:has|contains|includes) (\d+) (?:operations|entries)\b/gi,
+			)) {
+				expect(Number(total)).toBe(matrixTools.size);
+			}
+			for (const [, count] of doc.matchAll(
+				/\b(\d+) (?:callable|supported|available) operations\b/g,
+			)) {
+				expect(Number(count)).toBe(callable.length);
+			}
+		}
+	});
+	it("keeps service reference totals in sync", () => {
+		for (const area of ["mailbox", "instances"]) {
+			const count = metadata.filter(
+				(op) => op.area === area && !Object.hasOwn(unavailable, op.tool),
+			).length;
+			const reference = readFileSync(
+				resolve(root, "specs/scaleway-api", area, "api-reference.md"),
+				"utf8",
+			);
+			expect(reference).toContain(
+				area === "mailbox"
+					? `Mailbox has ${count} callable operations`
+					: `Instances supports ${count} operations`,
+			);
+		}
+	});
+	it("matches each documented service count to its own catalog entries", () => {
+		const areas = new Set(metadata.map((op) => op.area));
+		const tables = [...readme.matchAll(/<details>([\s\S]*?)<\/details>/g)];
+		expect(tables).toHaveLength(areas.size);
+		for (const [, section] of tables) {
+			const tools = [...section.matchAll(/^\| `(scaleway_[a-z0-9_]+)` \|/gm)].map((m) => m[1]);
+			const area = metadata.find((op) => op.tool === tools[0])?.area;
+			expect(area).toBeDefined();
+			if (area) expect(areas.delete(area)).toBe(true);
+			const expected = metadata.filter((op) => op.area === area).map((op) => op.tool);
+			expect(tools.sort()).toEqual(expected.sort());
+			const callable = tools.filter((tool) => !Object.hasOwn(unavailable, tool));
+			const count =
+				callable.length === tools.length
+					? `${tools.length} tools`
+					: `${tools.length} catalog entries, ${callable.length} callable`;
+			expect(section).toContain(`</strong> (${count})`);
+		}
 	});
 });

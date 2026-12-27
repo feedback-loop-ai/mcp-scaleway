@@ -1,0 +1,398 @@
+{
+	"source": {
+		"id": "autoscaling-refresh-go",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go",
+		"sha256": "2fd53479352918ebd084fa8932edeee8a42298348c33be1e01d8a23fcf7a6f14",
+		"fetchedAt": "2026-12-27T15:43:09Z",
+		"kind": "official-go-sdk-projection",
+		"baseSource": "autoscaling",
+		"baseSha256": "c8c07616aed5bd043fe5370a9791806ab2e0fe2dbcfc238bb056a31e5bc0a76e"
+	},
+	"document": {
+		"paths": {
+			"/autoscaling/v1alpha2/zones/{zone}/groups/{group_id}/refresh": {
+				"post": {
+					"operationId": "RefreshGroup",
+					"parameters": [
+						{
+							"in": "path",
+							"name": "zone",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"minLength": 1
+							}
+						},
+						{
+							"in": "path",
+							"name": "group_id",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"minLength": 1
+							}
+						}
+					],
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group"
+									}
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"scaleway": []
+						}
+					]
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"scaleway.autoscaling.v1alpha2.Alert": {
+					"properties": {
+						"closed_at": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"failing_quotas": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						},
+						"group_id": {
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36,
+							"type": "string"
+						},
+						"opened_at": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"type": {
+							"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Alert.AlertType"
+						}
+					},
+					"type": "object",
+					"required": ["type", "group_id", "failing_quotas"]
+				},
+				"scaleway.autoscaling.v1alpha2.Alert.AlertType": {
+					"default": "unknown_alert_type",
+					"enum": [
+						"unknown_alert_type",
+						"quotas_exceeded",
+						"out_of_stock",
+						"invalid_template",
+						"template_not_found",
+						"invalid_instance",
+						"template_permissions_denied",
+						"load_balancer_not_found",
+						"load_balancer_permissions_denied",
+						"backend_not_found",
+						"backend_permissions_denied"
+					],
+					"type": "string"
+				},
+				"scaleway.autoscaling.v1alpha2.Group": {
+					"properties": {
+						"created_at": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"current_size": {
+							"format": "uint32",
+							"type": "integer"
+						},
+						"id": {
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36,
+							"type": "string"
+						},
+						"last_scale_in_at": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"last_scale_out_at": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"load_balancer_configuration": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"name": {
+							"type": "string"
+						},
+						"open_alerts": {
+							"items": {
+								"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Alert"
+							},
+							"type": "array"
+						},
+						"project_id": {
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36,
+							"type": "string"
+						},
+						"scaling_policy": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.ScalingPolicy"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"status": {
+							"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.GroupStatus"
+						},
+						"tags": {
+							"items": {
+								"type": "string"
+							},
+							"type": "array"
+						},
+						"target_size": {
+							"format": "uint32",
+							"type": "integer"
+						},
+						"template_id": {
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36,
+							"type": "string"
+						},
+						"updated_at": {
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
+							"type": ["string", "null"]
+						},
+						"srn": {
+							"type": "string"
+						},
+						"zone": {
+							"type": "string"
+						}
+					},
+					"type": "object",
+					"required": [
+						"id",
+						"project_id",
+						"name",
+						"tags",
+						"status",
+						"open_alerts",
+						"current_size",
+						"target_size",
+						"template_id"
+					]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.GroupStatus": {
+					"default": "unknown_group_status",
+					"enum": [
+						"unknown_group_status",
+						"active",
+						"scaling_out",
+						"scaling_in",
+						"refreshing",
+						"healing",
+						"scaling_failure",
+						"deleting"
+					],
+					"type": "string"
+				},
+				"scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration": {
+					"properties": {
+						"auto_healing": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration.AutoHealing"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"backends": {
+							"items": {
+								"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration.Backend"
+							},
+							"type": "array"
+						},
+						"load_balancer_id": {
+							"type": "string"
+						}
+					},
+					"type": "object",
+					"required": ["load_balancer_id", "backends"]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration.AutoHealing": {
+					"properties": {
+						"enabled": {
+							"type": "boolean"
+						},
+						"grace_period": {
+							"type": ["string", "null"]
+						}
+					},
+					"type": "object",
+					"required": ["enabled"]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration.Backend": {
+					"properties": {
+						"address_family": {
+							"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration.Backend.AddressFamily"
+						},
+						"backend_id": {
+							"type": "string"
+						},
+						"private_network_id": {
+							"type": ["string", "null"]
+						}
+					},
+					"type": "object",
+					"required": ["backend_id", "address_family"]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.LoadBalancerConfiguration.Backend.AddressFamily": {
+					"default": "unknown_address_family",
+					"enum": ["unknown_address_family", "ipv4", "ipv6"],
+					"type": "string"
+				},
+				"scaleway.autoscaling.v1alpha2.Group.ScalingPolicy": {
+					"properties": {
+						"cpu_target": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.ScalingPolicy.ScalingPolicyCpuTarget"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"fixed_size": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.ScalingPolicy.ScalingPolicyFixedSize"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"maximum_size": {
+							"format": "uint32",
+							"type": "integer"
+						},
+						"memory_target": {
+							"oneOf": [
+								{
+									"$ref": "#/components/schemas/scaleway.autoscaling.v1alpha2.Group.ScalingPolicy.ScalingPolicyMemoryTarget"
+								},
+								{
+									"type": "null"
+								}
+							]
+						},
+						"minimum_size": {
+							"format": "uint32",
+							"type": "integer"
+						},
+						"scale_in_cooldown": {
+							"type": ["string", "null"]
+						},
+						"scale_in_step": {
+							"format": "uint32",
+							"type": "integer"
+						},
+						"scale_out_cooldown": {
+							"type": ["string", "null"]
+						},
+						"scale_out_step": {
+							"format": "uint32",
+							"type": "integer"
+						}
+					},
+					"type": "object",
+					"required": ["minimum_size", "maximum_size", "scale_in_step", "scale_out_step"],
+					"oneOf": [
+						{
+							"required": ["fixed_size"],
+							"properties": { "fixed_size": { "type": "object" } }
+						},
+						{
+							"required": ["cpu_target"],
+							"properties": { "cpu_target": { "type": "object" } }
+						},
+						{
+							"required": ["memory_target"],
+							"properties": { "memory_target": { "type": "object" } }
+						}
+					]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.ScalingPolicy.ScalingPolicyCpuTarget": {
+					"properties": {
+						"target_avg_percent": {
+							"format": "uint32",
+							"type": "integer"
+						}
+					},
+					"type": "object",
+					"required": ["target_avg_percent"]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.ScalingPolicy.ScalingPolicyFixedSize": {
+					"properties": {
+						"size": {
+							"format": "uint32",
+							"type": "integer"
+						}
+					},
+					"type": "object",
+					"required": ["size"]
+				},
+				"scaleway.autoscaling.v1alpha2.Group.ScalingPolicy.ScalingPolicyMemoryTarget": {
+					"properties": {
+						"target_avg_percent": {
+							"format": "uint32",
+							"type": "integer"
+						}
+					},
+					"type": "object",
+					"required": ["target_avg_percent"]
+				}
+			}
+		}
+	}
+}

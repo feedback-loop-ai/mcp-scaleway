@@ -3,6 +3,7 @@ import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import {
 	AddServerPrivateNetworkInput,
 	CreateIpInput,
@@ -22,6 +23,8 @@ import {
 	SetServerPrivateNetworksInput,
 	StartServerInput,
 	StopServerInput,
+	UpdateServerCommitmentInput,
+	UpgradeServerCommitmentInput,
 } from "./types.js";
 
 type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
@@ -135,6 +138,51 @@ export async function handleGetServer(params: Record<string, unknown>) {
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
 	}
+}
+
+async function changeCommitment(
+	zone: string,
+	serverId: string,
+	action: "update-commitment" | "upgrade-commitment",
+	body: { auto_renewal: boolean } | { period: UpgradeServerCommitmentInput["period"] },
+) {
+	let client: Client;
+	try {
+		client = getClient();
+	} catch {
+		return formatErrorResponse({
+			type: "server_error",
+			statusCode: 500,
+			message: "Could not initialize the Scaleway client. Check the server's SDK configuration.",
+		});
+	}
+
+	try {
+		const path = `${basePath(zone)}/servers/${serverId}/${action}`;
+		return jsonResponse(await apiRequest(client, "POST", path, { body }));
+	} catch (error) {
+		const { type, statusCode } = mapScalewayError(error);
+		return formatErrorResponse({
+			type,
+			statusCode,
+			message: upstreamFailureMessage(
+				error,
+				statusCode >= 400 && statusCode < 500
+					? "Scaleway rejected the commitment change. Check eligibility and permissions."
+					: "The commitment change may have succeeded. Check the server's current commitment before retrying.",
+			),
+		});
+	}
+}
+
+export async function handleUpdateServerCommitment(params: Record<string, unknown>) {
+	const { zone, server_id, auto_renewal } = UpdateServerCommitmentInput.parse(params);
+	return changeCommitment(zone, server_id, "update-commitment", { auto_renewal });
+}
+
+export async function handleUpgradeServerCommitment(params: Record<string, unknown>) {
+	const { zone, server_id, period } = UpgradeServerCommitmentInput.parse(params);
+	return changeCommitment(zone, server_id, "upgrade-commitment", { period });
 }
 
 export async function handleCreateServer(params: Record<string, unknown>) {

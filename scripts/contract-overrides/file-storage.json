@@ -1,0 +1,413 @@
+{
+	"source": {
+		"id": "file-storage-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/file/v1alpha1/file_sdk.go",
+		"sha256": "1232a84d866a0b5305f7182599542396bc53b28accf0e4d54ec68aa9f5384a89",
+		"fetchedAt": "2026-12-27T15:43:09Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.1.0",
+		"info": {
+			"title": "File Storage regional snapshots",
+			"version": "v1alpha1",
+			"description": "Projection of the pinned Go SDK. List requires exactly one of project_id or organization_id. The parent filesystem can be null after deletion."
+		},
+		"paths": {
+			"/file/v1alpha1/regions/{region}/snapshots": {
+				"get": {
+					"operationId": "ListSnapshots",
+					"parameters": [
+						{
+							"name": "region",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par"]
+							}
+						},
+						{
+							"name": "order_by",
+							"in": "query",
+							"schema": {
+								"type": "string",
+								"enum": ["created_at_asc", "created_at_desc", "name_asc", "name_desc"]
+							}
+						},
+						{
+							"name": "page",
+							"in": "query",
+							"schema": {
+								"type": "integer",
+								"format": "int32",
+								"minimum": 1,
+								"maximum": 2147483647
+							}
+						},
+						{
+							"name": "page_size",
+							"in": "query",
+							"schema": {
+								"type": "integer",
+								"format": "uint32",
+								"minimum": 1,
+								"maximum": 100
+							}
+						},
+						{
+							"name": "name",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"name": "tags",
+							"in": "query",
+							"schema": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						{
+							"name": "filesystem_id",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"name": "snapshot_ids",
+							"in": "query",
+							"schema": {
+								"type": "array",
+								"items": {
+									"type": "string"
+								}
+							}
+						},
+						{
+							"name": "project_id",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"name": "organization_id",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/ListSnapshotsResponse"
+									}
+								}
+							}
+						}
+					}
+				},
+				"post": {
+					"operationId": "CreateSnapshot",
+					"parameters": [
+						{
+							"name": "region",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par"]
+							}
+						}
+					],
+					"requestBody": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"filesystem_id": {
+											"type": "string"
+										},
+										"name": {
+											"type": "string"
+										},
+										"project_id": {
+											"type": "string"
+										},
+										"tags": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									},
+									"required": ["filesystem_id", "name", "project_id"]
+								}
+							}
+						},
+						"required": true
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Snapshot"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/file/v1alpha1/regions/{region}/snapshots/{snapshot_id}": {
+				"get": {
+					"operationId": "GetSnapshot",
+					"parameters": [
+						{
+							"name": "region",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par"]
+							}
+						},
+						{
+							"name": "snapshot_id",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Snapshot"
+									}
+								}
+							}
+						}
+					}
+				},
+				"patch": {
+					"operationId": "UpdateSnapshot",
+					"parameters": [
+						{
+							"name": "region",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par"]
+							}
+						},
+						{
+							"name": "snapshot_id",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"requestBody": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"name": {
+											"type": "string"
+										},
+										"tags": {
+											"type": "array",
+											"items": {
+												"type": "string"
+											}
+										}
+									}
+								}
+							}
+						},
+						"required": true
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Snapshot"
+									}
+								}
+							}
+						}
+					}
+				},
+				"delete": {
+					"operationId": "DeleteSnapshot",
+					"parameters": [
+						{
+							"name": "region",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par"]
+							}
+						},
+						{
+							"name": "snapshot_id",
+							"in": "path",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/Snapshot"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"Snapshot": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36
+						},
+						"name": {
+							"type": "string"
+						},
+						"parent_filesystem": {
+							"type": ["object", "null"],
+							"properties": {
+								"id": {
+									"type": "string",
+									"format": "uuid",
+									"minLength": 36,
+									"maxLength": 36
+								},
+								"name": {
+									"type": "string"
+								}
+							},
+							"required": ["id", "name"]
+						},
+						"size": {
+							"type": ["integer", "null"],
+							"format": "uint64",
+							"maximum": 9007199254740991
+						},
+						"status": {
+							"type": "string",
+							"enum": [
+								"unknown_status",
+								"available",
+								"error",
+								"creating",
+								"deleting",
+								"deleted",
+								"locked",
+								"cloning"
+							]
+						},
+						"project_id": {
+							"type": "string",
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36
+						},
+						"organization_id": {
+							"type": "string",
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36
+						},
+						"tags": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"region": {
+							"type": "string"
+						},
+						"srn": {
+							"type": "string"
+						}
+					},
+					"required": [
+						"id",
+						"name",
+						"parent_filesystem",
+						"size",
+						"status",
+						"project_id",
+						"organization_id",
+						"tags",
+						"created_at",
+						"updated_at",
+						"region",
+						"srn"
+					]
+				},
+				"ListSnapshotsResponse": {
+					"type": "object",
+					"properties": {
+						"snapshots": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/Snapshot"
+							}
+						},
+						"total_count": {
+							"type": "integer",
+							"format": "uint64",
+							"maximum": 9007199254740991
+						}
+					},
+					"required": ["snapshots", "total_count"]
+				}
+			}
+		}
+	}
+}

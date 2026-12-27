@@ -17,7 +17,7 @@ export interface Operation extends Readonly<OperationMetadata> {
 	readonly op: string;
 	readonly description: string;
 	readonly shape: z.ZodRawShape;
-	readonly schema: z.ZodObject<z.ZodRawShape>;
+	readonly schema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam>;
 	readonly inputSchema: Tool["inputSchema"];
 	readonly callback: OperationCallback;
 }
@@ -46,13 +46,26 @@ export function createOperationRegistry(
 		byName.set(record.tool, record);
 	}
 	const recorded = new Map<string, Operation>();
-	// Existing registrars use exactly the public four-argument overload. This is a recording
-	// adapter, not an SDK instance; deliberately expose no other server facilities.
+	// Legacy raw shapes use Zod defaults. Full objects retain their object-level validation.
 	const recorder = {
 		tool(
 			name: string,
 			description: string,
 			shape: z.ZodRawShape,
+			callback: OperationCallback,
+		): void {
+			this.registerTool(
+				name,
+				{ description, inputSchema: shape && z.object(Object.freeze({ ...shape })) },
+				callback,
+			);
+		},
+		registerTool(
+			name: string,
+			{
+				description,
+				inputSchema,
+			}: { description: string; inputSchema: z.ZodObject<z.ZodRawShape, z.UnknownKeysParam> },
 			callback: OperationCallback,
 		): void {
 			if (recorded.has(name)) throw new Error(`Duplicate tool registration: ${name}`);
@@ -61,12 +74,12 @@ export function createOperationRegistry(
 				throw new Error(
 					`Missing operation metadata for registered tool ${name}. Run scripts/gen-operations.ts.`,
 				);
-			if (typeof description !== "string" || !shape || typeof callback !== "function") {
+			if (typeof description !== "string" || !inputSchema || typeof callback !== "function") {
 				throw new Error(
-					`Unsupported registration for ${name}: expected tool(name, description, rawShape, callback).`,
+					`Unsupported registration for ${name}: expected a description, input schema and callback.`,
 				);
 			}
-			const snapshot = Object.freeze({ ...shape });
+			const snapshot = Object.freeze({ ...inputSchema.shape });
 			recorded.set(
 				name,
 				Object.freeze({
@@ -74,8 +87,8 @@ export function createOperationRegistry(
 					op: operationId(name),
 					description,
 					shape: snapshot,
-					schema: z.object(snapshot),
-					inputSchema: inputSchemaFor(snapshot),
+					schema: inputSchema,
+					inputSchema: inputSchemaFor(inputSchema),
 					callback,
 				}),
 			);
@@ -114,7 +127,7 @@ export function registerFlatTools(server: McpServer, registry: OperationRegistry
 		const description = descriptionWithExample(op.tool, op.description);
 		server.registerTool(
 			op.tool,
-			{ description, inputSchema: op.shape, outputSchema: StructuredOutput.shape, annotations },
+			{ description, inputSchema: op.schema, outputSchema: StructuredOutput.shape, annotations },
 			(args, extra) =>
 				dispatch(op.op, () => withRouteContext(op.tool, op.api, () => op.callback(args, extra))),
 		);

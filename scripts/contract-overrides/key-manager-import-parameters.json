@@ -1,0 +1,96 @@
+{
+	"source": {
+		"id": "key-manager-import-parameters-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/key_manager/v1alpha1/key_manager_sdk.go",
+		"sha256": "c23a61370101fcba9bae1645e468a91293d7e249d3feabbadc4839c5128057ef",
+		"fetchedAt": "2026-12-27T15:43:00Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/key-manager/v1alpha1/regions/{region}/keys/{key_id}/import-parameters": {
+				"post": {
+					"operationId": "GenerateKeyMaterialImportParameters",
+					"parameters": [
+						{
+							"in": "path",
+							"name": "region",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"enum": ["fr-par", "nl-ams", "pl-waw"]
+							}
+						},
+						{
+							"in": "path",
+							"name": "key_id",
+							"required": true,
+							"schema": {
+								"type": "string",
+								"format": "uuid"
+							}
+						}
+					],
+					"requestBody": {
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"required": ["wrapping_algorithm"],
+									"properties": {
+										"wrapping_algorithm": {
+											"type": "string",
+											"enum": [
+												"rsa_oaep_2048_sha256",
+												"rsa_oaep_3072_sha256",
+												"rsa_oaep_4096_sha256"
+											]
+										}
+									},
+									"additionalProperties": false
+								}
+							}
+						},
+						"required": true
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"type": "object",
+										"required": ["key_id", "public_key", "import_token"],
+										"properties": {
+											"key_id": {
+												"type": "string",
+												"format": "uuid"
+											},
+											"public_key": {
+												"type": "string",
+												"minLength": 1,
+												"format": "byte",
+												"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+											},
+											"import_token": {
+												"type": "string",
+												"minLength": 1,
+												"format": "byte",
+												"pattern": "^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$"
+											}
+										}
+									}
+								}
+							}
+						}
+					},
+					"security": [
+						{
+							"scaleway": []
+						}
+					]
+				}
+			}
+		}
+	}
+}

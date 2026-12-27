@@ -12,6 +12,7 @@ import {
 	handleListInstanceGroupServers,
 	handleListInstanceGroups,
 	handleListInstanceTemplates,
+	handleRefreshInstanceGroup,
 	handleSetInstanceTemplateCloudInit,
 	handleUpdateInstanceGroup,
 	handleUpdateInstanceTemplate,
@@ -29,6 +30,7 @@ import {
 	ListInstanceGroupServersParams,
 	ListInstanceGroupsParams,
 	ListInstanceTemplatesParams,
+	RefreshInstanceGroupParams,
 	SetInstanceTemplateCloudInitParams,
 	UpdateInstanceGroupParams,
 	UpdateInstanceTemplateParams,
@@ -62,6 +64,16 @@ export function registerAutoscalingTools(server: McpServer): void {
 		"Update an Instance autoscaling group (name, tags, template, scaling policy, Load Balancer configuration). Example: {zone: 'fr-par-1', instanceGroupId: '11111111-1111-4111-8111-111111111111', name: 'web-v2'}",
 		UpdateInstanceGroupParams.shape,
 		async (params) => handleUpdateInstanceGroup(UpdateInstanceGroupParams.parse(params)),
+	);
+
+	server.registerTool(
+		"scaleway_autoscaling_refresh_instance_group",
+		{
+			description:
+				"Disruptive write: replace all instances in an autoscaling group using its current template and return the group state. Example: {zone: 'fr-par-1', instanceGroupId: '11111111-1111-4111-8111-111111111111'}",
+			inputSchema: RefreshInstanceGroupParams,
+		},
+		async (params) => handleRefreshInstanceGroup(RefreshInstanceGroupParams.parse(params)),
 	);
 
 	server.tool(

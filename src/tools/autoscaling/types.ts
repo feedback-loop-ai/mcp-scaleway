@@ -352,6 +352,13 @@ export const UpdateInstanceGroupParams = z.object({
 });
 export type UpdateInstanceGroupParams = z.infer<typeof UpdateInstanceGroupParams>;
 
+export const RefreshInstanceGroupParams = GetInstanceGroupParams.extend({
+	zone: ScalewayZone.optional().describe(
+		"Zone of the autoscaling group (defaults to SCW_DEFAULT_ZONE)",
+	),
+}).strict();
+export type RefreshInstanceGroupParams = z.infer<typeof RefreshInstanceGroupParams>;
+
 export const DeleteInstanceGroupParams = z.object({
 	zone: ScalewayZone.describe("Zone of the autoscaling group"),
 	instanceGroupId: z.string().uuid().describe("ID of the autoscaling group to delete"),

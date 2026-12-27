@@ -57,19 +57,24 @@ describe("file-storage module", () => {
 		expect(() => registerFileStorageTools(server)).not.toThrow();
 	});
 
-	it("registers all 6 file-storage tools", () => {
+	it("registers all 11 file-storage tools", () => {
 		const server = new McpServer({ name: "test", version: "0.0.1" });
 		const toolSpy = vi.spyOn(server, "tool");
+		const registerSpy = vi.spyOn(server, "registerTool");
 		registerFileStorageTools(server);
-		expect(toolSpy).toHaveBeenCalledTimes(6);
-
-		const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+		const toolNames = [...toolSpy.mock.calls, ...registerSpy.mock.calls].map((call) => call[0]);
+		expect(toolNames).toHaveLength(11);
 		expect(toolNames).toContain("scaleway_file_storage_list_filesystems");
 		expect(toolNames).toContain("scaleway_file_storage_get_filesystem");
 		expect(toolNames).toContain("scaleway_file_storage_create_filesystem");
 		expect(toolNames).toContain("scaleway_file_storage_update_filesystem");
 		expect(toolNames).toContain("scaleway_file_storage_delete_filesystem");
 		expect(toolNames).toContain("scaleway_file_storage_list_attachments");
+		expect(toolNames).toContain("scaleway_file_storage_create_snapshot");
+		expect(toolNames).toContain("scaleway_file_storage_delete_snapshot");
+		expect(toolNames).toContain("scaleway_file_storage_get_snapshot");
+		expect(toolNames).toContain("scaleway_file_storage_list_snapshots");
+		expect(toolNames).toContain("scaleway_file_storage_update_snapshot");
 	});
 });
 

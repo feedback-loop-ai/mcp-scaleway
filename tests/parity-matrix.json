@@ -104,6 +104,21 @@
 			"contract_test": "tests/contract/audit-trail/audit-trail.contract.test.ts",
 			"tool": "scaleway_audit_trail_delete_export_job"
 		},
+		"get_custom_alert_rule": {
+			"api": "GET /audit-trail/v1alpha1/regions/{region}/custom-alert-rules/{custom_alert_rule_id}",
+			"contract_test": "tests/contract/transport/current-capabilities.transport.test.ts",
+			"tool": "scaleway_audit_trail_get_custom_alert_rule"
+		},
+		"get_trail": {
+			"api": "GET /audit-trail/v1alpha1/regions/{region}/trails/{organization_id}",
+			"contract_test": "tests/contract/transport/current-capabilities.transport.test.ts",
+			"tool": "scaleway_audit_trail_get_trail"
+		},
+		"list_custom_alert_rule_fields": {
+			"api": "GET /audit-trail/v1alpha1/regions/{region}/custom-alert-rule-fields",
+			"contract_test": "tests/contract/transport/current-capabilities.transport.test.ts",
+			"tool": "scaleway_audit_trail_list_custom_alert_rule_fields"
+		},
 		"list_events": {
 			"api": "GET /audit-trail/v1alpha1/regions/{region}/events",
 			"contract_test": "tests/contract/audit-trail/audit-trail.contract.test.ts",
@@ -123,6 +138,11 @@
 			"api": "POST /audit-trail/v1alpha1/regions/{region}/test-custom-alert-rule",
 			"contract_test": "tests/contract/transport/current-capabilities.transport.test.ts",
 			"tool": "scaleway_audit_trail_test_custom_alert_rule"
+		},
+		"update_trail": {
+			"api": "PATCH /audit-trail/v1alpha1/regions/{region}/trails/{organization_id}",
+			"contract_test": "tests/contract/transport/current-capabilities.transport.test.ts",
+			"tool": "scaleway_audit_trail_update_trail"
 		}
 	},
 	"autoscaling": {
@@ -186,6 +206,11 @@
 			"contract_test": "tests/contract/autoscaling/autoscaling.contract.test.ts",
 			"tool": "scaleway_autoscaling_list_instance_templates"
 		},
+		"refresh_instance_group": {
+			"api": "POST /autoscaling/v1alpha2/zones/{zone}/groups/{group_id}/refresh",
+			"contract_test": "tests/contract/autoscaling/autoscaling.contract.test.ts",
+			"tool": "scaleway_autoscaling_refresh_instance_group"
+		},
 		"set_instance_template_cloud_init": {
 			"api": "PUT /instance/v2alpha1/zones/{zone}/templates/{template_id}/user-data/cloud-init",
 			"contract_test": "tests/contract/autoscaling/autoscaling.contract.test.ts",
@@ -222,6 +247,16 @@
 			"api": "GET /billing/v2beta1/consumptions",
 			"contract_test": "tests/contract/billing/billing.contract.test.ts",
 			"tool": "scaleway_billing_list_consumptions"
+		},
+		"ListDiscountLines": {
+			"api": "GET /billing/v2beta1/invoices/{invoice_id}/discount-lines",
+			"contract_test": "tests/contract/billing/billing.contract.test.ts",
+			"tool": "scaleway_billing_list_discount_lines"
+		},
+		"ListInvoiceLines": {
+			"api": "GET /billing/v2beta1/invoices/{invoice_id}/lines",
+			"contract_test": "tests/contract/billing/billing.contract.test.ts",
+			"tool": "scaleway_billing_list_invoice_lines"
 		},
 		"ListDiscounts": {
 			"api": "GET /billing/v2beta1/discounts",
@@ -459,6 +494,11 @@
 			"api": "GET /containers/v1/regions/{region}/namespaces/{namespace_id}",
 			"contract_test": "tests/contract/containers/containers.contract.test.ts",
 			"tool": "scaleway_containers_get_namespace"
+		},
+		"get_private_endpoint_ca": {
+			"api": "GET /containers/v1/regions/{region}/private-endpoint-ca",
+			"contract_test": "tests/contract/containers/containers.contract.test.ts",
+			"tool": "scaleway_containers_get_private_endpoint_ca"
 		},
 		"list_containers": {
 			"api": "GET /containers/v1/regions/{region}/containers",
@@ -820,6 +860,11 @@
 			"contract_test": "tests/contract/domain-registrar/domain-registrar.contract.test.ts",
 			"tool": "scaleway_domain_registrar_check_domain_availability"
 		},
+		"create_contact": {
+			"api": "POST /domain/v2beta1/contacts",
+			"contract_test": "tests/contract/domain-registrar/create-contact.contract.test.ts",
+			"tool": "scaleway_domain_registrar_create_contact"
+		},
 		"disable_auto_renew": {
 			"api": "POST /domain/v2beta1/domains/{domain}/disable-auto-renew",
 			"contract_test": "tests/contract/domain-registrar/domain-registrar.contract.test.ts",
@@ -1118,6 +1163,16 @@
 			"api": "POST /baremetal/v1/zones/{zone}/servers/{server_id}/stop",
 			"contract_test": "tests/contract/tools/elastic-metal/contract.test.ts",
 			"tool": "scaleway_elastic_metal_stop_server"
+		},
+		"update_server_commitment": {
+			"api": "POST /baremetal/v1/zones/{zone}/servers/{server_id}/update-commitment",
+			"contract_test": "tests/contract/tools/elastic-metal/commitment.transport.test.ts",
+			"tool": "scaleway_elastic_metal_update_server_commitment"
+		},
+		"upgrade_server_commitment": {
+			"api": "POST /baremetal/v1/zones/{zone}/servers/{server_id}/upgrade-commitment",
+			"contract_test": "tests/contract/tools/elastic-metal/commitment.transport.test.ts",
+			"tool": "scaleway_elastic_metal_upgrade_server_commitment"
 		}
 	},
 	"environmental-footprint": {
@@ -1143,15 +1198,30 @@
 			"contract_test": "tests/contract/file-storage/file-storage.contract.test.ts",
 			"tool": "scaleway_file_storage_create_filesystem"
 		},
+		"create_snapshot": {
+			"api": "POST /file/v1alpha1/regions/{region}/snapshots",
+			"contract_test": "tests/contract/file-storage/snapshots.contract.test.ts",
+			"tool": "scaleway_file_storage_create_snapshot"
+		},
 		"delete_filesystem": {
 			"api": "DELETE /file/v1alpha1/regions/{region}/filesystems/{filesystem_id}",
 			"contract_test": "tests/contract/file-storage/file-storage.contract.test.ts",
 			"tool": "scaleway_file_storage_delete_filesystem"
 		},
+		"delete_snapshot": {
+			"api": "DELETE /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}",
+			"contract_test": "tests/contract/file-storage/snapshots.contract.test.ts",
+			"tool": "scaleway_file_storage_delete_snapshot"
+		},
 		"get_filesystem": {
 			"api": "GET /file/v1alpha1/regions/{region}/filesystems/{filesystem_id}",
 			"contract_test": "tests/contract/file-storage/file-storage.contract.test.ts",
 			"tool": "scaleway_file_storage_get_filesystem"
+		},
+		"get_snapshot": {
+			"api": "GET /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}",
+			"contract_test": "tests/contract/file-storage/snapshots.contract.test.ts",
+			"tool": "scaleway_file_storage_get_snapshot"
 		},
 		"list_attachments": {
 			"api": "GET /file/v1alpha1/regions/{region}/attachments",
@@ -1163,10 +1233,20 @@
 			"contract_test": "tests/contract/file-storage/file-storage.contract.test.ts",
 			"tool": "scaleway_file_storage_list_filesystems"
 		},
+		"list_snapshots": {
+			"api": "GET /file/v1alpha1/regions/{region}/snapshots",
+			"contract_test": "tests/contract/file-storage/snapshots.contract.test.ts",
+			"tool": "scaleway_file_storage_list_snapshots"
+		},
 		"update_filesystem": {
 			"api": "PATCH /file/v1alpha1/regions/{region}/filesystems/{filesystem_id}",
 			"contract_test": "tests/contract/file-storage/file-storage.contract.test.ts",
 			"tool": "scaleway_file_storage_update_filesystem"
+		},
+		"update_snapshot": {
+			"api": "PATCH /file/v1alpha1/regions/{region}/snapshots/{snapshot_id}",
+			"contract_test": "tests/contract/file-storage/snapshots.contract.test.ts",
+			"tool": "scaleway_file_storage_update_snapshot"
 		}
 	},
 	"functions": {
@@ -1379,6 +1459,11 @@
 			"contract_test": "tests/contract/iam/iam.contract.test.ts",
 			"tool": "scaleway_iam_get_policy"
 		},
+		"GetScimToken": {
+			"api": "GET /iam/v1alpha1/scim-tokens/{scim_token_id}",
+			"contract_test": "tests/contract/iam-path-confinement.test.ts",
+			"tool": "scaleway_iam_get_scim_token"
+		},
 		"GetUser": {
 			"api": "GET /iam/v1alpha1/users/{user_id}",
 			"contract_test": "tests/contract/iam/iam.contract.test.ts",
@@ -1588,6 +1673,11 @@
 			"contract_test": "tests/contract/tools/instances/contract.test.ts",
 			"tool": "scaleway_instances_delete_volume"
 		},
+		"get_dedicated_pool": {
+			"api": "GET /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}",
+			"contract_test": "tests/contract/tools/instances/dedicated-pools.contract.test.ts",
+			"tool": "scaleway_instances_get_dedicated_pool"
+		},
 		"get_security_group": {
 			"api": "GET /instance/v1/zones/{zone}/security_groups/{security_group_id}",
 			"contract_test": "tests/contract/tools/instances/contract.test.ts",
@@ -1602,6 +1692,16 @@
 			"api": "GET /instance/v1/zones/{zone}/volumes/{volume_id}",
 			"contract_test": "tests/contract/tools/instances/contract.test.ts",
 			"tool": "scaleway_instances_get_volume"
+		},
+		"list_dedicated_pool_server_types": {
+			"api": "GET /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}/server-types",
+			"contract_test": "tests/contract/tools/instances/dedicated-pools.contract.test.ts",
+			"tool": "scaleway_instances_list_dedicated_pool_server_types"
+		},
+		"list_dedicated_pools": {
+			"api": "GET /instance/v2alpha1/zones/{zone}/dedicated-pools",
+			"contract_test": "tests/contract/tools/instances/dedicated-pools.contract.test.ts",
+			"tool": "scaleway_instances_list_dedicated_pools"
 		},
 		"list_ips": {
 			"api": "GET /instance/v1/zones/{zone}/ips",
@@ -1632,6 +1732,11 @@
 			"api": "POST /instance/v1/zones/{zone}/servers/{server_id}/action",
 			"contract_test": "tests/contract/tools/instances/contract.test.ts",
 			"tool": "scaleway_instances_server_action"
+		},
+		"update_dedicated_pool": {
+			"api": "PATCH /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}",
+			"contract_test": "tests/contract/tools/instances/dedicated-pools.contract.test.ts",
+			"tool": "scaleway_instances_update_dedicated_pool"
 		}
 	},
 	"interlink": {
@@ -2147,6 +2252,11 @@
 			"contract_test": "tests/contract/key-manager.test.ts",
 			"tool": "scaleway_key_manager_generate_data_key"
 		},
+		"GenerateKeyMaterialImportParameters": {
+			"api": "POST /key-manager/v1alpha1/regions/{region}/keys/{key_id}/import-parameters",
+			"contract_test": "tests/contract/transport/key-manager-import-parameters.test.ts",
+			"tool": "scaleway_key_manager_generate_key_material_import_parameters"
+		},
 		"GetKey": {
 			"api": "GET /key-manager/v1alpha1/regions/{region}/keys/{key_id}",
 			"contract_test": "tests/contract/key-manager.test.ts",
@@ -2188,6 +2298,11 @@
 			"api": "POST /lb/v1/zones/{zone}/backends/{backend_id}/servers",
 			"contract_test": "tests/contract/lb.test.ts",
 			"tool": "scaleway_lb_add_backend_servers"
+		},
+		"attach_ipam_ip": {
+			"api": "POST /lb/v1/zones/{zone}/lbs/{lb_id}/attach-ipam-ip",
+			"contract_test": "tests/contract/lb.test.ts",
+			"tool": "scaleway_lb_attach_ipam_ip"
 		},
 		"create_backend": {
 			"api": "POST /lb/v1/zones/{zone}/lbs/{lb_id}/backends",
@@ -2279,6 +2394,11 @@
 			"contract_test": "tests/contract/lb.test.ts",
 			"tool": "scaleway_lb_list_certificates"
 		},
+		"list_failover_groups": {
+			"api": "GET /lb/v1/zones/{zone}/failover-groups",
+			"contract_test": "tests/contract/lb.test.ts",
+			"tool": "scaleway_lb_list_failover_groups"
+		},
 		"list_frontends": {
 			"api": "GET /lb/v1/zones/{zone}/lbs/{lb_id}/frontends",
 			"contract_test": "tests/contract/lb.test.ts",
@@ -2303,6 +2423,11 @@
 			"api": "POST /lb/v1/zones/{zone}/lbs/{lb_id}/migrate",
 			"contract_test": "tests/contract/lb.test.ts",
 			"tool": "scaleway_lb_migrate_lb"
+		},
+		"move_regional_ipam_ip": {
+			"api": "POST /lb/v1/zones/{zone}/lbs/{lb_id}/move-regional-ipam-ip",
+			"contract_test": "tests/contract/lb.test.ts",
+			"tool": "scaleway_lb_move_regional_ipam_ip"
 		},
 		"remove_backend_servers": {
 			"api": "DELETE /lb/v1/zones/{zone}/backends/{backend_id}/servers",
@@ -2351,6 +2476,11 @@
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_create_domain"
 		},
+		"create_forwarding": {
+			"api": "POST /mailbox/v1alpha1/forwardings",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_create_forwarding"
+		},
 		"create_mailboxes": {
 			"api": "POST /mailbox/v1alpha1/batch-create-mailboxes",
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
@@ -2365,6 +2495,11 @@
 			"api": "DELETE /mailbox/v1alpha1/domains/{domain_id}",
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_delete_domain"
+		},
+		"delete_forwarding": {
+			"api": "DELETE /mailbox/v1alpha1/forwardings/{forwarding_id}",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_delete_forwarding"
 		},
 		"delete_mailbox": {
 			"api": "DELETE /mailbox/v1alpha1/mailboxes/{mailbox_id}",
@@ -2386,10 +2521,20 @@
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_get_domain_records"
 		},
+		"get_forwarding": {
+			"api": "GET /mailbox/v1alpha1/forwardings/{forwarding_id}",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_get_forwarding"
+		},
 		"get_mailbox": {
 			"api": "GET /mailbox/v1alpha1/mailboxes/{mailbox_id}",
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_get_mailbox"
+		},
+		"get_mailbox_forwarding": {
+			"api": "GET /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_get_mailbox_forwarding"
 		},
 		"list_aliases": {
 			"api": "GET /mailbox/v1alpha1/aliases",
@@ -2401,6 +2546,11 @@
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_list_domains"
 		},
+		"list_forwardings": {
+			"api": "GET /mailbox/v1alpha1/forwardings",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_list_forwardings"
+		},
 		"list_mailboxes": {
 			"api": "GET /mailbox/v1alpha1/mailboxes",
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
@@ -2411,10 +2561,20 @@
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_restore_mailbox"
 		},
+		"update_forwarding": {
+			"api": "PATCH /mailbox/v1alpha1/forwardings/{forwarding_id}",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_update_forwarding"
+		},
 		"update_mailbox": {
 			"api": "PATCH /mailbox/v1alpha1/mailboxes/{mailbox_id}",
 			"contract_test": "tests/contract/mailbox/mailbox.contract.test.ts",
 			"tool": "scaleway_mailbox_update_mailbox"
+		},
+		"update_mailbox_forwarding": {
+			"api": "PATCH /mailbox/v1alpha1/mailboxes/{mailbox_id}/forwarding",
+			"contract_test": "tests/contract/mailbox/forwarding.contract.test.ts",
+			"tool": "scaleway_mailbox_update_mailbox_forwarding"
 		},
 		"validate_domain_records": {
 			"api": "POST /mailbox/v1alpha1/domains/{domain_id}/validate-records",

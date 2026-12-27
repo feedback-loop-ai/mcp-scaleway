@@ -2,14 +2,14 @@
 
 Each JSON file contains the recorded upstream SHA-256 and an OpenAPI projection
 derived from the exact bytes accepted in `tests/parity-matrix.json`. The initial
-snapshot checked every local `.forge/scratch/scw-<area>.yml` against that digest.
+snapshot checked every local `.brokkr/state/schema-inputs/scw-<area>.yml` against that digest.
 Files retain endpoints, request and response schemas, component references,
 required fields, defaults, enums, constants and constraints, together with server
 origins and base paths. Documentation prose, examples and vendor extensions are
 omitted. Field names such as `description` and arbitrary literal contents of
 defaults, enums and constants remain part of schemas.
 
-`bun run fetch:schemas --output .forge/reports/schema-freshness` compares the
+`bun run fetch:schemas --output .brokkr/state/reports/schema-freshness` compares the
 public current documents with these baselines and produces JSON and Markdown
 review artifacts. It never refreshes these files, the matrix, or local evidence.
 Changed upstream bytes succeed with an alarm; HTTP, parsing and checker failures
@@ -20,7 +20,7 @@ URLs. It checks each URL once, preferring the matrix baseline when both sources
 use the same URL. Supplemental baselines exclude the SDK additions stored in
 `sdkSchemas`.
 
-Use `bun run fetch:schemas --snapshot-dir path/to/specs --output .forge/reports/snapshot`
+Use `bun run fetch:schemas --snapshot-dir path/to/specs --output .brokkr/state/reports/snapshot`
 for a local structural comparison. The directory must contain `_manifest.json`,
 an array of objects with the upstream `url` and the local JSON filename in
 `output`. Rows with a `source` field describe derived files and are skipped.

@@ -4,11 +4,9 @@
  * No client.fetch mock: the actual SDK composes URL/auth and parses responses.
  * All network requests terminate at an injected HTTP client with dummy credentials.
  */
-import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { registerAllTools } from "../../../src/tools/index.js";
+import { createOperationRegistry } from "../../../src/gateway/registry.js";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const { http, getClient } = vi.hoisted(() => ({ http: vi.fn(), getClient: vi.fn() }));
@@ -24,30 +22,17 @@ vi.mock("../../../src/shared/auth.js", () => ({
 	}),
 }));
 
-const records = new Map<string, { shape: z.ZodRawShape; callback: ToolCallback<z.ZodRawShape> }>();
-registerAllTools({
-	tool(
-		name: string,
-		_description: string,
-		shape: z.ZodRawShape,
-		callback: ToolCallback<z.ZodRawShape>,
-	) {
-		records.set(name, { shape, callback });
-	},
-} as unknown as McpServer);
+const registry = createOperationRegistry();
 
 async function call(name: string) {
-	const record = records.get(`scaleway_${name}`);
+	const record = registry.get(name);
 	if (!record) throw new Error(`Missing regression target ${name}`);
 	const values: Record<string, unknown> = { region: "fr-par", zone: "fr-par-1" };
 	for (const [key, schema] of Object.entries(record.shape)) {
 		if (!schema.isOptional() && !(key in values)) values[key] = ID;
 	}
 	if (name === "dedibox_get_bmc_access") values.serverId = 123;
-	return record.callback(
-		z.object(record.shape).parse(values),
-		{} as Parameters<typeof record.callback>[1],
-	);
+	return record.callback(record.schema.parse(values), {} as Parameters<typeof record.callback>[1]);
 }
 
 beforeEach(() => {

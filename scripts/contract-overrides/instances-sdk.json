@@ -1,0 +1,466 @@
+{
+	"source": {
+		"id": "instances-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/instance/v2alpha1/instance_sdk.go",
+		"sha256": "e72bfe314a4e1437a46b023d6555c9c88068916aa2de1e11ead0d0518ba6b184",
+		"fetchedAt": "2026-12-27T15:43:09Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/instance/v2alpha1/zones/{zone}/dedicated-pools": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "zone",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "page_token",
+							"required": false,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "page_size",
+							"required": false,
+							"schema": {
+								"type": "integer",
+								"format": "uint32"
+							}
+						},
+						{
+							"in": "query",
+							"name": "order_by",
+							"required": false,
+							"schema": {
+								"type": "string",
+								"enum": ["created_at_desc", "created_at_asc", "updated_at_desc", "updated_at_asc"],
+								"default": "created_at_desc"
+							}
+						},
+						{
+							"in": "query",
+							"name": "organization_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/ListDedicatedPoolsResponse"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "zone",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "path",
+							"name": "dedicated_pool_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/DedicatedPool"
+									}
+								}
+							}
+						}
+					}
+				},
+				"patch": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "zone",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "path",
+							"name": "dedicated_pool_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/DedicatedPool"
+									}
+								}
+							}
+						}
+					},
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/UpdateDedicatedPoolRequest"
+								}
+							}
+						}
+					}
+				}
+			},
+			"/instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}/server-types": {
+				"get": {
+					"parameters": [
+						{
+							"in": "path",
+							"name": "zone",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "path",
+							"name": "dedicated_pool_id",
+							"required": true,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "page_token",
+							"required": false,
+							"schema": {
+								"type": "string"
+							}
+						},
+						{
+							"in": "query",
+							"name": "page_size",
+							"required": false,
+							"schema": {
+								"type": "integer",
+								"format": "uint32"
+							}
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/ListDedicatedPoolServerTypesResponse"
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"DedicatedPoolPhysicalHost": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						}
+					}
+				},
+				"DedicatedPoolSummary": {
+					"type": "object",
+					"required": ["id"],
+					"properties": {
+						"id": {
+							"type": "string",
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36
+						},
+						"srn": {
+							"type": "string"
+						},
+						"organization_id": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"tags": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"zone": {
+							"type": "string"
+						}
+					}
+				},
+				"DedicatedPool": {
+					"type": "object",
+					"required": ["id"],
+					"properties": {
+						"id": {
+							"type": "string",
+							"format": "uuid",
+							"minLength": 36,
+							"maxLength": 36
+						},
+						"srn": {
+							"type": "string"
+						},
+						"organization_id": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"tags": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"physical_hosts": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DedicatedPoolPhysicalHost"
+							}
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"zone": {
+							"type": "string"
+						}
+					}
+				},
+				"DedicatedPoolServerType": {
+					"type": "object",
+					"properties": {
+						"name": {
+							"type": "string"
+						},
+						"vcpu_count": {
+							"type": "integer",
+							"format": "uint32"
+						},
+						"gpu_count": {
+							"type": "integer",
+							"format": "uint32"
+						},
+						"memory": {
+							"type": "integer",
+							"format": "uint64",
+							"maximum": 9007199254740991
+						},
+						"architecture": {
+							"type": "string",
+							"enum": ["unknown_architecture", "x86_64", "aarch64"]
+						},
+						"availability": {
+							"type": "string",
+							"enum": [
+								"unknown_availability",
+								"available",
+								"low_stock",
+								"out_of_stock",
+								"unavailable"
+							]
+						},
+						"limits": {
+							"type": ["object", "null"],
+							"properties": {
+								"private_network_count": {
+									"type": "integer",
+									"format": "uint32"
+								},
+								"file_system_count": {
+									"type": "integer",
+									"format": "uint32"
+								},
+								"private_network_bandwidth": {
+									"type": "integer",
+									"format": "uint64",
+									"maximum": 9007199254740991
+								},
+								"block_bandwidth": {
+									"type": "integer",
+									"format": "uint64",
+									"maximum": 9007199254740991
+								},
+								"internet_bandwidth": {
+									"type": "integer",
+									"format": "uint64",
+									"maximum": 9007199254740991
+								},
+								"l_ssd_size": {
+									"type": "integer",
+									"format": "uint64",
+									"maximum": 9007199254740991
+								},
+								"scratch_size": {
+									"type": "integer",
+									"format": "uint64",
+									"maximum": 9007199254740991
+								},
+								"scratch_volumes_count": {
+									"type": "integer",
+									"format": "uint32"
+								},
+								"ip_count": {
+									"type": "integer",
+									"format": "uint32"
+								},
+								"volume_count": {
+									"type": "integer",
+									"format": "uint32"
+								}
+							}
+						},
+						"gpu_info": {
+							"type": ["object", "null"],
+							"properties": {
+								"manufacturer": {
+									"type": "string"
+								},
+								"name": {
+									"type": "string"
+								},
+								"memory": {
+									"type": "integer",
+									"format": "uint64",
+									"maximum": 9007199254740991
+								}
+							}
+						},
+						"end_of_service": {
+							"type": "boolean"
+						},
+						"slots_available": {
+							"type": "integer",
+							"format": "uint32"
+						},
+						"sku": {
+							"type": "string"
+						}
+					}
+				},
+				"ListDedicatedPoolsResponse": {
+					"type": "object",
+					"required": ["dedicated_pools"],
+					"properties": {
+						"dedicated_pools": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DedicatedPoolSummary"
+							}
+						},
+						"next_page_token": {
+							"type": ["string", "null"],
+							"minLength": 1
+						},
+						"total_count": {
+							"type": "integer",
+							"format": "uint64",
+							"maximum": 9007199254740991
+						}
+					}
+				},
+				"ListDedicatedPoolServerTypesResponse": {
+					"type": "object",
+					"required": ["server_types"],
+					"properties": {
+						"server_types": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/DedicatedPoolServerType"
+							}
+						},
+						"next_page_token": {
+							"type": ["string", "null"],
+							"minLength": 1
+						},
+						"total_count": {
+							"type": "integer",
+							"format": "uint64",
+							"maximum": 9007199254740991
+						}
+					}
+				},
+				"UpdateDedicatedPoolRequest": {
+					"type": "object",
+					"properties": {
+						"name": {
+							"type": "string"
+						},
+						"tags": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					},
+					"additionalProperties": false,
+					"minProperties": 1
+				}
+			}
+		}
+	},
+	"projectionNotes": "Projected from the pinned Go SDK methods, JSON tags and enums. The MCP response check requires each list collection and the top-level pool ID. Other response fields may be omitted. The SDK accepts successful 2xx responses. The MCP tool requires an explicit organization_id, consistent with the supporting converted mirror. Live availability is unverified."
+}

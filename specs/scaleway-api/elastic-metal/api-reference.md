@@ -86,6 +86,42 @@ The Bare Metal API exposes **separate** action endpoints (not a single `/action`
 - Body: `{}`
 - Response: `Server` object
 
+## Server commitments
+
+Both requests require `zone` and `server_id` in the path, the standard `X-Auth-Token` header and a JSON body. There are no query parameters or pagination. Both require write access. Scaleway determines eligibility. The server reports errors using the mappings below, omits provider error details and sends each change once. The transport rejects redirects to prevent replaying a paid change.
+
+The supported zones are `fr-par-1`, `fr-par-2`, `nl-ams-1`, `nl-ams-2`, `pl-waw-2` and `pl-waw-3`. [API.Zones](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L2520)
+
+Both MCP surfaces reject unsupported zones and extra arguments such as `dryRun` before dispatch. Supplying both `period` and `auto_renewal` also fails validation.
+
+### Update Server Commitment
+
+`POST /baremetal/v1/zones/{zone}/servers/{server_id}/update-commitment`
+
+- Tool for #91 is `scaleway_elastic_metal_update_server_commitment`.
+- Body is `{"auto_renewal": false}` or `{"auto_renewal": true}`. Enabling automatic renewal can extend billing beyond the current term.
+- Returns the updated `Server`. [UpdateServerCommitment](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L3109)
+
+### Upgrade Server Commitment
+
+`POST /baremetal/v1/zones/{zone}/servers/{server_id}/upgrade-commitment`
+
+- Tool for #91 is `scaleway_elastic_metal_upgrade_server_commitment`.
+- Body is `{"period": "one_year"}` with an explicit choice of `one_month`, `six_months`, `one_year`, `two_years` or `three_years`. Starting or upgrading can incur charges for the selected term.
+- Returns the resulting `Server`. [UpgradeServerCommitment](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L3073)
+
+### Response and evidence
+
+The [Server](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L1430) is returned directly. The executable contract requires a nonempty string `id` and validates the other documented fields when present. The optional [commitment](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L1124) contains `period` (including the response sentinel `unknown_period`), `auto_renewal` (boolean), `discount_rate_percent` (uint32) and nullable timestamps `started_at`, `renew_at`, `end_at`.
+
+The SDK represents `user_data` as a byte slice pointer, serialized as a single base64 string (including the empty string) or null. Both `install` and `rescue_server` can be null. An installation can include a string `network_boot_url`, a boolean `network_boot_persistent` and a nullable `partitioning_schema`. The partitioning schema accepts a ZFS object or null for `zfs`. Each option's `type` follows the SDK OptionType enum. Exactly one of `license`, `public_bandwidth`, `private_network`, `remote_access` and `certification` must contain an object. [Schema](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L1037) · [Server](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L1479) · [ServerInstall and ServerOption](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L1146)
+
+Partition sizes and public and private option bandwidths must be integers from 0 through 9007199254740991. Larger values yield `502 invalid_schema`.
+
+Client initialization failures give configuration guidance before dispatch. An invalid HTTP 200 response can follow a successful billable change. If the outcome is uncertain, check the server's current commitment with `scaleway_elastic_metal_get_server`. Its older response contract can reject base64 `user_data` or a null `rescue_server`. If GET fails or the commitment is missing, ask Scaleway Support to confirm the term, renewal setting and billing outcome using the zone, server ID and request time. Do not retry while the billing outcome remains unknown.
+
+The [SDK projection](../../../scripts/contract-overrides/elastic-metal-commitments.json) uses the pinned official Go SDK reviewed offline on 2026-12-27 (SHA-256 `23da10335056bda58d8fd47e4a1346e4a89b711932cee7b3bf7841077174ec05`) and the September Server component for shared fields. The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs) corroborates the routes, zone lists and HTTP 200 response (converted.json SHA-256 `c74804b669063275e976496963309af0d93d8a04c87ad100e79151090cce7d11`). Live availability remains unverified.
+
 ## Offers & OS
 
 ### List Offers

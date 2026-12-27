@@ -1,0 +1,540 @@
+{
+	"source": {
+		"id": "lb-sdk",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/lb/v1/lb_sdk.go",
+		"sha256": "e2552d98b103f68586a1970a91729f02907a0e1cb746060a4e3bdc9a6d598274",
+		"fetchedAt": "2026-12-27T15:43:09Z",
+		"kind": "official-go-sdk-projection"
+	},
+	"document": {
+		"openapi": "3.0.3",
+		"paths": {
+			"/lb/v1/zones/{zone}/failover-groups": {
+				"get": {
+					"operationId": "ListFailoverGroups",
+					"parameters": [
+						{
+							"name": "zone",
+							"in": "path",
+							"schema": {
+								"type": "string",
+								"enum": [
+									"fr-par-1",
+									"fr-par-2",
+									"nl-ams-1",
+									"nl-ams-2",
+									"nl-ams-3",
+									"pl-waw-1",
+									"pl-waw-2",
+									"pl-waw-3"
+								]
+							},
+							"required": true
+						},
+						{
+							"name": "order_by",
+							"in": "query",
+							"schema": {
+								"type": "string",
+								"enum": ["created_at_asc", "created_at_desc"],
+								"default": "created_at_asc"
+							},
+							"required": false
+						},
+						{
+							"name": "page",
+							"in": "query",
+							"schema": {
+								"type": "integer",
+								"minimum": 0,
+								"format": "uint32"
+							},
+							"required": false
+						},
+						{
+							"name": "page_size",
+							"in": "query",
+							"schema": {
+								"type": "integer",
+								"minimum": 0,
+								"format": "uint32"
+							},
+							"required": false
+						},
+						{
+							"name": "project_id",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							},
+							"required": true
+						},
+						{
+							"name": "lb_id",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							},
+							"required": false
+						},
+						{
+							"name": "ipam_id",
+							"in": "query",
+							"schema": {
+								"type": "string"
+							},
+							"required": false
+						}
+					],
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"type": "object",
+										"properties": {
+											"failover_groups": {
+												"type": "array",
+												"items": {
+													"$ref": "#/components/schemas/FailoverGroup"
+												}
+											},
+											"total_count": {
+												"type": "integer",
+												"minimum": 0,
+												"maximum": 9007199254740991,
+												"format": "uint64"
+											}
+										},
+										"required": ["failover_groups", "total_count"]
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/lb/v1/zones/{zone}/lbs/{lb_id}/attach-ipam-ip": {
+				"post": {
+					"operationId": "AttachIpamIP",
+					"parameters": [
+						{
+							"name": "zone",
+							"in": "path",
+							"schema": {
+								"type": "string",
+								"enum": [
+									"fr-par-1",
+									"fr-par-2",
+									"nl-ams-1",
+									"nl-ams-2",
+									"nl-ams-3",
+									"pl-waw-1",
+									"pl-waw-2",
+									"pl-waw-3"
+								]
+							},
+							"required": true
+						},
+						{
+							"name": "lb_id",
+							"in": "path",
+							"schema": {
+								"type": "string"
+							},
+							"required": true
+						}
+					],
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ipam_ip_ids": {
+											"type": "array",
+											"items": {
+												"type": "string",
+												"minLength": 1
+											},
+											"minItems": 1
+										}
+									},
+									"required": ["ipam_ip_ids"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"responses": {
+						"200": {
+							"content": {
+								"application/json": {
+									"schema": {
+										"$ref": "#/components/schemas/LB"
+									}
+								}
+							}
+						}
+					}
+				}
+			},
+			"/lb/v1/zones/{zone}/lbs/{lb_id}/move-regional-ipam-ip": {
+				"post": {
+					"operationId": "MoveRegionalIpamIP",
+					"parameters": [
+						{
+							"name": "zone",
+							"in": "path",
+							"schema": {
+								"type": "string",
+								"enum": [
+									"fr-par-1",
+									"fr-par-2",
+									"nl-ams-1",
+									"nl-ams-2",
+									"nl-ams-3",
+									"pl-waw-1",
+									"pl-waw-2",
+									"pl-waw-3"
+								]
+							},
+							"required": true
+						},
+						{
+							"name": "lb_id",
+							"in": "path",
+							"schema": {
+								"type": "string"
+							},
+							"required": true
+						}
+					],
+					"requestBody": {
+						"required": true,
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ipam_id": {
+											"type": "string",
+											"minLength": 1
+										}
+									},
+									"required": ["ipam_id"],
+									"additionalProperties": false
+								}
+							}
+						}
+					},
+					"responses": {
+						"204": {}
+					}
+				}
+			}
+		},
+		"components": {
+			"schemas": {
+				"LBPeer": {
+					"type": "object",
+					"properties": {
+						"lb_id": {
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
+						},
+						"lb_zone": {
+							"type": "string",
+							"enum": [
+								"fr-par-1",
+								"fr-par-2",
+								"nl-ams-1",
+								"nl-ams-2",
+								"nl-ams-3",
+								"pl-waw-1",
+								"pl-waw-2",
+								"pl-waw-3"
+							]
+						},
+						"active": {
+							"type": "boolean"
+						}
+					},
+					"required": ["lb_id", "lb_zone", "active"]
+				},
+				"FailoverGroup": {
+					"type": "object",
+					"properties": {
+						"ipam_id": {
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
+						},
+						"lbs": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/LBPeer"
+							}
+						}
+					},
+					"required": ["ipam_id", "lbs"]
+				},
+				"LB": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string",
+							"minLength": 1
+						},
+						"name": {
+							"type": "string"
+						},
+						"description": {
+							"type": "string"
+						},
+						"status": {
+							"type": "string",
+							"enum": [
+								"unknown",
+								"ready",
+								"pending",
+								"stopped",
+								"error",
+								"locked",
+								"migrating",
+								"to_create",
+								"creating",
+								"to_delete",
+								"deleting"
+							]
+						},
+						"organization_id": {
+							"type": "string"
+						},
+						"project_id": {
+							"type": "string"
+						},
+						"zone": {
+							"type": "string"
+						},
+						"type": {
+							"type": "string"
+						},
+						"tags": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"ipam_ips": {
+							"type": "array",
+							"items": {
+								"type": "object",
+								"properties": {
+									"id": {
+										"type": "string"
+									},
+									"ip_address": {
+										"type": "string"
+									}
+								}
+							}
+						},
+						"frontend_count": {
+							"type": "integer",
+							"minimum": 0,
+							"format": "int32"
+						},
+						"backend_count": {
+							"type": "integer",
+							"minimum": 0,
+							"format": "int32"
+						},
+						"route_count": {
+							"type": "integer",
+							"minimum": 0,
+							"format": "int32"
+						},
+						"private_network_count": {
+							"type": "integer",
+							"minimum": 0,
+							"format": "int32"
+						},
+						"instances": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/Instance"
+							}
+						},
+						"ip": {
+							"type": "array",
+							"items": {
+								"$ref": "#/components/schemas/IP"
+							}
+						},
+						"subscriber": {
+							"$ref": "#/components/schemas/Subscriber"
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"region": {
+							"type": ["string", "null"]
+						},
+						"srn": {
+							"type": "string"
+						},
+						"ssl_compatibility_level": {
+							"type": "string",
+							"enum": [
+								"ssl_compatibility_level_unknown",
+								"ssl_compatibility_level_intermediate",
+								"ssl_compatibility_level_modern",
+								"ssl_compatibility_level_old"
+							]
+						}
+					},
+					"required": ["id"]
+				},
+				"Instance": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"status": {
+							"type": "string",
+							"enum": ["unknown", "ready", "pending", "stopped", "error", "locked", "migrating"]
+						},
+						"ip_address": {
+							"type": "string"
+						},
+						"created_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"updated_at": {
+							"type": ["string", "null"],
+							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
+						},
+						"region": {
+							"type": ["string", "null"]
+						},
+						"zone": {
+							"type": "string"
+						}
+					}
+				},
+				"IP": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"ip_address": {
+							"type": "string"
+						},
+						"organization_id": {
+							"type": "string"
+						},
+						"project_id": {
+							"type": "string"
+						},
+						"lb_id": {
+							"type": ["string", "null"]
+						},
+						"reverse": {
+							"type": "string"
+						},
+						"tags": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						},
+						"ipam_ip_id": {
+							"type": ["string", "null"]
+						},
+						"region": {
+							"type": ["string", "null"]
+						},
+						"zone": {
+							"type": "string"
+						},
+						"srn": {
+							"type": "string"
+						}
+					}
+				},
+				"Subscriber": {
+					"type": "object",
+					"properties": {
+						"id": {
+							"type": "string"
+						},
+						"name": {
+							"type": "string"
+						},
+						"zone": {
+							"type": "string"
+						},
+						"srn": {
+							"type": "string"
+						}
+					},
+					"nullable": true,
+					"oneOf": [
+						{
+							"type": "object",
+							"required": ["email_config"],
+							"properties": {
+								"email_config": {
+									"type": "object",
+									"properties": {
+										"email": {
+											"type": "string"
+										}
+									}
+								},
+								"webhook_config": {
+									"type": "null"
+								}
+							}
+						},
+						{
+							"type": "object",
+							"required": ["webhook_config"],
+							"properties": {
+								"email_config": {
+									"type": "null"
+								},
+								"webhook_config": {
+									"type": "object",
+									"properties": {
+										"uri": {
+											"type": "string"
+										}
+									}
+								}
+							}
+						},
+						{
+							"type": "null"
+						}
+					]
+				}
+			}
+		}
+	}
+}

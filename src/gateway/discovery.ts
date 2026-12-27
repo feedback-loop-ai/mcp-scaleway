@@ -15,10 +15,12 @@ export const SearchInput = z.object({
 export const DescribeInput = z.object({
 	ops: z.array(z.string().trim().min(1).max(200)).min(1).max(10),
 });
-export const ExecuteInput = z.object({
-	op: z.string().trim().min(1).max(200),
-	params: z.record(z.unknown()).optional(),
-});
+export const ExecuteInput = z
+	.object({
+		op: z.string().trim().min(1).max(200),
+		params: z.record(z.unknown()).optional(),
+	})
+	.strict("Only op and params are allowed");
 
 /**
  * Gateway error classes share the flat-tool error shape (`error: {type, message, statusCode}`,
