@@ -26,6 +26,28 @@ All documented resource operations below return a resource object (200); deletio
 
 HTTP errors preserve numeric SDK `.status`: 400 → invalid_input; 401/403 → permission_denied; 404 → not_found; 429 → rate_limited; 409 and other statuses → server_error with original status. Network/untyped failures → server_error/500. Locally unsupported parameter combinations return invalid_input/400 **before any request**.
 
+## Regional private endpoint CA
+
+`scaleway_containers_get_private_endpoint_ca` exposes the read-only operation `containers_get_private_endpoint_ca` through `scaleway_read` and `scaleway_call`. Example parameters are `{"region":"nl-ams"}` or `{}` for the configured default. The only parameter is the optional region from the common contract.
+
+`GET /containers/v1/regions/{region}/private-endpoint-ca` sends `X-Auth-Token` with no query, body, resource ID or pagination. A 200 JSON file supplies the following required strings.
+
+| Field | Meaning |
+|---|---|
+| `name` | Original nonblank file name without control characters |
+| `content_type` | Original media type with a valid type, subtype and optional parameters |
+| `content` | Nonempty standard base64 encoding of the certificate bytes |
+
+The MCP text contains the JSON file object. The structured result uses `format: "json"` and the same three fields under `data`. Decode `content` once with `Buffer.from(data.content, "base64")`. The server validates canonical base64 and requires exactly one X.509 CA certificate in DER or PEM format. It checks the entire decoded file in memory and preserves its original encoding, line endings and metadata. It performs no file writes, trust installation or container changes.
+
+The common HTTP error mapping applies with sanitized messages. An empty response, unexpected success status, invalid JSON, invalid metadata, malformed base64, extra certificate data or a non-CA certificate returns `server_error` with status 502. HTTP 429 advises backoff. HTTP 401 and 403 direct callers to check credentials and IAM permissions. Transport failures return 500.
+
+### Story 89 provenance
+
+- The [official Go SDK request](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/container/v1/container_sdk.go#L1471) and [method](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/container/v1/container_sdk.go#L2319) establish the default region, GET path and `scw.File` result. The supplied `container_sdk.go` SHA-256 is `2bc967aaa0c448aafcb8fe63c2b60aac57e2446f31302f9292e295742cbd46bb`.
+- The official `@scaleway/sdk-client@2.19.0` pinned in `bun.lock` defines base64 content in [ScwFile](https://unpkg.com/@scaleway/sdk-client@2.19.0/dist/scw/custom-types.d.ts) and maps `name`, `content_type` and `content` in [unmarshalScwFile](https://unpkg.com/@scaleway/sdk-client@2.19.0/dist/scw/custom-marshalling.js). The local Go service file references the shared type without its definition.
+- The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs) corroborates the regions, JSON response and `scaleway.std.File` fields. The supplied `converted.json` SHA-256 is `c43bbe3af1d329b2e08c9c9016aef674d8c2e0ae9a46be0672cc2817de4d3026`. This is third-party evidence. The SDK projection supplements the September baseline. Live availability was not tested.
+
 ## Namespaces
 
 | Operation | Path relative to base | Query/body | Response |
@@ -115,7 +137,7 @@ The obsolete v1beta1 deploy and token operations are removed end-to-end, includi
 
 - `scaleway_containers_deploy_container`: v1 automatically deploys configuration on create/update; there is no staged `/deploy` endpoint. Remove the separate deploy step from workflows and use `scaleway_containers_create_container` or `scaleway_containers_update_container` only for the desired configuration change. No redeploy tool, alias, or substitute mutation is introduced.
 - `scaleway_containers_create_token` and `scaleway_containers_delete_token`: the v1 API and official SDK have no container token resource or token creation/deletion endpoints. The previous beta token creation and revocation promises no longer apply. There is no invented `/tokens` replacement, fallback to retired beta endpoints, or automatic IAM credential creation/revocation. Review current private-container authentication/IAM migration guidance separately; old container-token IDs cannot be reused as IAM key IDs.
-- Supported registrations: **17** (20 minus the three removed operations), covering 5 namespace, 5 container, 4 cron/trigger, and 3 domain tools. Every registration maps exactly once to a real v1 endpoint and contract case in `tests/parity-matrix.json#containers`. No `api: null` entries or unsupported registered stubs remain.
+- Supported registrations: **18**, covering 1 regional CA, 5 namespace, 5 container, 4 cron/trigger, and 3 domain tools. Every registration maps exactly once to a real v1 endpoint and contract case in `tests/parity-matrix.json#containers`. No `api: null` entries or unsupported registered stubs remain.
 - The supported `scaleway_containers_update_cron` operation still rejects a supplied `containerId` locally as `unsupported_operation`/501 without authentication or HTTP. That parameter-level guard is retained; it does not remove the real trigger PATCH endpoint.
 
 Contract tests: `tests/contract/containers/containers.contract.test.ts` use the actual installed SDK client with a fake HTTP transport to validate final URL, auth headers, body bytes, response decoding, pagination, and HTTP errors. No live cloud writes or credentials are used.

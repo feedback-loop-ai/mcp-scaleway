@@ -26,7 +26,23 @@ export function createScalewayClient(config: ScalewayConfig): Client {
 			defaultOrganizationId: config.defaultOrganizationId,
 			defaultRegion: SdkRegion.parse(config.defaultRegion),
 			defaultZone: SdkZone.parse(config.defaultZone),
-			interceptors: [{ response: ({ response }) => validateSdkResponse(response) }],
+			interceptors: [
+				{
+					request: ({ request }) => {
+						// A 307 or 308 could replay the replacement POST outside the guarded route.
+						if (
+							request.method === "POST" &&
+							/^\/autoscaling\/v1alpha2\/zones\/[^/]+\/groups\/[^/]+\/refresh$/.test(
+								new URL(request.url).pathname,
+							)
+						) {
+							return new Request(request, { redirect: "error" });
+						}
+						return request;
+					},
+					response: ({ response }) => validateSdkResponse(response),
+				},
+			],
 		});
 	} catch {
 		throw new Error("Cannot initialize the Scaleway client. Check the server's SDK configuration.");

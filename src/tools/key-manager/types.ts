@@ -97,6 +97,16 @@ export const ListKeyRotationsInput = PaginationParams.extend({
 		.describe("Filter by rotation status"),
 });
 
+export const GenerateKeyMaterialImportParametersInput = z.object({
+	region: KeyRegion.optional().describe("Region containing the key"),
+	keyId: z.string().uuid().describe("ID of an existing external-origin key"),
+	wrappingAlgorithm: z.enum([
+		"rsa_oaep_2048_sha256",
+		"rsa_oaep_3072_sha256",
+		"rsa_oaep_4096_sha256",
+	]),
+});
+
 export const DeleteKeyMaterialInput = z.object({
 	region: KeyRegion.optional().describe("Region containing the key"),
 	keyId: z.string().uuid().describe("ID of an external-origin key"),

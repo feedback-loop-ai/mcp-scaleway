@@ -121,3 +121,83 @@ export const ListAttachmentsResponse = z.object({
 	total_count: z.number().int().nonnegative(),
 });
 export type ListAttachmentsResponse = z.infer<typeof ListAttachmentsResponse>;
+
+export const SnapshotStatus = z.enum([
+	"unknown_status",
+	"available",
+	"error",
+	"creating",
+	"deleting",
+	"deleted",
+	"locked",
+	"cloning",
+]);
+export type SnapshotStatus = z.infer<typeof SnapshotStatus>;
+
+export const Snapshot = z.object({
+	id: z.string().uuid(),
+	name: z.string(),
+	parent_filesystem: z.object({ id: z.string().uuid(), name: z.string() }).nullable(),
+	size: z.number().int().nonnegative().nullable(),
+	status: SnapshotStatus,
+	project_id: z.string().uuid(),
+	organization_id: z.string().uuid(),
+	tags: z.array(z.string()),
+	created_at: z.string().datetime({ offset: true }).nullable(),
+	updated_at: z.string().datetime({ offset: true }).nullable(),
+	region: z.string(),
+	srn: z.string(),
+});
+export type Snapshot = z.infer<typeof Snapshot>;
+
+export const ListSnapshotsResponse = z.object({
+	snapshots: z.array(Snapshot),
+	total_count: z.number().int().nonnegative(),
+});
+export type ListSnapshotsResponse = z.infer<typeof ListSnapshotsResponse>;
+
+const SnapshotRegion = z.enum(["fr-par"]).describe("Region of the snapshot");
+
+export const ListSnapshotsParams = PaginationParams.extend({
+	region: SnapshotRegion,
+	page: z.number().int().positive().max(2147483647).default(1).describe("Page number (1-indexed)"),
+	projectId: z
+		.string()
+		.uuid()
+		.optional()
+		.describe("Project ID (defaults to the configured project when neither scope is supplied)"),
+	organizationId: z.string().uuid().optional().describe("Organization ID instead of project ID"),
+	filesystemId: z.string().uuid().optional().describe("ID of the original file system"),
+	snapshotIds: z.array(z.string().uuid()).optional().describe("Match any of these snapshot IDs"),
+	name: z.string().min(1).optional().describe("Filter by snapshot name"),
+	tags: z.array(z.string().min(1)).optional().describe("Match any of these tags"),
+	orderBy: ListFileSystemsOrderBy.optional().describe("Sort order (default created_at_asc)"),
+});
+export type ListSnapshotsParams = z.infer<typeof ListSnapshotsParams>;
+
+export const GetSnapshotParams = z.object({
+	region: SnapshotRegion,
+	snapshotId: z.string().uuid().describe("ID of the snapshot"),
+});
+export type GetSnapshotParams = z.infer<typeof GetSnapshotParams>;
+
+export const CreateSnapshotParams = GetFileSystemParams.extend({
+	region: SnapshotRegion,
+	name: z.string().min(1).describe("Name of the snapshot"),
+	projectId: z
+		.string()
+		.uuid()
+		.optional()
+		.describe("Project of the file system (uses default if omitted)"),
+	tags: z.array(z.string()).optional().describe("Tags to apply to the snapshot"),
+});
+export type CreateSnapshotParams = z.infer<typeof CreateSnapshotParams>;
+
+export const UpdateSnapshotParams = GetSnapshotParams.extend({
+	name: z.string().min(1).optional().describe("New name of the snapshot"),
+	tags: z.array(z.string()).optional().describe("Replacement tags (empty array clears all tags)"),
+});
+export type UpdateSnapshotParams = z.infer<typeof UpdateSnapshotParams>;
+
+export const DeleteSnapshotParams = GetSnapshotParams;
+export type DeleteSnapshotParams = z.infer<typeof DeleteSnapshotParams>;

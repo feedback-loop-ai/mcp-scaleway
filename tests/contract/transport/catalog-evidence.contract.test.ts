@@ -305,6 +305,16 @@ beforeAll(() => {
 				fixture.headers["content-type"] === "application/json" ? "{invalid-json" : "invalid-value",
 				{ status: fixture.status, headers: fixture.headers },
 			);
+		if (active.op === "iam_get_scim_token" && fixture.body) {
+			const id = url.pathname.split("/").at(-1);
+			const body = {
+				...JSON.parse(fixture.body),
+				id,
+				srn: `srn://iam.example/scim-tokens/${id}`,
+			};
+			validateSchema(route.area, fixture.schema as Schema, body);
+			return Response.json(body, { status: fixture.status });
+		}
 		if (
 			request.method === "GET" &&
 			route.sourcePath === "/iam/v1alpha1/rules" &&
@@ -465,7 +475,12 @@ describe("every supported operation: malformed upstream data fails safely", () =
 				expect(seen.length).toBeGreaterThan(0);
 				if (wireCatalog.routes[op.tool].length > 1) expect(seen).toHaveLength(1);
 				expect(result.isError).toBe(true);
-				expect(resultBody(result)).toMatchObject({ error: { statusCode: 502 } });
+				expect(resultBody(result)).toMatchObject({
+					error: {
+						statusCode: 502,
+						message: expect.stringMatching(/^Invalid upstream response \([a-z_]+\)/),
+					},
+				});
 				expect(JSON.stringify(result)).not.toContain(CANARY);
 			}
 		});

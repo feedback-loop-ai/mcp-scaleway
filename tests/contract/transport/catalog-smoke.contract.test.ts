@@ -7,12 +7,11 @@
  * tests/parity-matrix.json; no request leaves the process.
  */
 import { readFileSync } from "node:fs";
-import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
 import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import examples from "../../../src/gateway/examples.json";
-import { registerAllTools } from "../../../src/tools/index.js";
+import { createOperationRegistry } from "../../../src/gateway/registry.js";
 
 const UUID = "11111111-1111-4111-8111-111111111111";
 const DUMMY_SECRET = "00000000-0000-4000-8000-000000000000";
@@ -33,13 +32,7 @@ vi.mock("../../../src/shared/auth.js", () => ({
 	}),
 }));
 
-type Rec = { shape: z.ZodRawShape; callback: ToolCallback<z.ZodRawShape> };
-const records = new Map<string, Rec>();
-registerAllTools({
-	tool(name: string, _d: string, shape: z.ZodRawShape, callback: ToolCallback<z.ZodRawShape>) {
-		records.set(name, { shape, callback });
-	},
-} as unknown as McpServer);
+const registry = createOperationRegistry();
 
 const matrix = JSON.parse(
 	readFileSync(new URL("../../parity-matrix.json", import.meta.url), "utf8"),
@@ -83,6 +76,8 @@ function synth(schema: z.ZodTypeAny, key: string, depth = 0): unknown {
 					if (src.includes("latest")) return "1";
 				}
 			}
+			if (lk === "phone_number") return "+1.2025550142";
+			if (lk === "country") return "FR";
 			if (lk.includes("email")) return "user@example.com";
 			if (lk.includes("domain") || lk.includes("hostname")) return "example.com";
 			if (lk.includes("cidr") || lk === "ip" || lk.endsWith("_ip")) return "192.0.2.0/24";
@@ -281,7 +276,7 @@ afterAll(() => vi.unstubAllGlobals());
 
 describe("every registered operation constructs a well-formed authenticated request", () => {
 	it("registers exactly the operations declared in the parity matrix", () => {
-		expect([...records.keys()].sort()).toEqual([...declared.keys()].sort());
+		expect(registry.operations.map((op) => op.tool).sort()).toEqual([...declared.keys()].sort());
 	});
 
 	// One case per product area (not per operation): identical assertions, far less runner
@@ -298,10 +293,11 @@ describe("every registered operation constructs a well-formed authenticated requ
 	}
 
 	async function exercise(name: string): Promise<string | null> {
-		const record = records.get(name) as Rec;
+		const record = registry.get(name);
+		if (!record) throw new Error(`Missing registration: ${name}`);
 		// Supply required oneOf selections that a raw per-field shape cannot express.
 		const input = { ...examples[name as keyof typeof examples], ...inputFor(record.shape) };
-		let parsed = z.object(record.shape).safeParse(input);
+		let parsed = record.schema.safeParse(input);
 		if (!parsed.success) {
 			// Object-level refinements (e.g. "exactly one of A|B") are invisible in the raw shape;
 			// retry once with the first optional field the schema mentions in its issues.
@@ -310,8 +306,7 @@ describe("every registered operation constructs a well-formed authenticated requ
 				([k, v]) => v.isOptional() && !(k in input),
 			);
 			const pick = candidates.find(([k]) => k === hint) ?? candidates[0];
-			if (pick)
-				parsed = z.object(record.shape).safeParse({ ...input, [pick[0]]: synth(pick[1], pick[0]) });
+			if (pick) parsed = record.schema.safeParse({ ...input, [pick[0]]: synth(pick[1], pick[0]) });
 		}
 		if (!parsed.success)
 			return `${name}: synthesized input rejected (${parsed.error.issues.map((i) => i.path.join(".")).join(", ")})`;

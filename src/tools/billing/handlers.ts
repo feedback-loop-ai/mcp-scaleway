@@ -1,12 +1,14 @@
 import type { Client } from "@scaleway/sdk-client";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { paginationToQuery } from "../../shared/pagination.js";
+import { UpstreamResponseError } from "../../shared/response-validation.js";
 import type {
 	DownloadInvoiceParams,
 	GetInvoiceParams,
 	ListChargesParams,
 	ListConsumptionsParams,
 	ListDiscountsParams,
+	ListInvoiceLinesParams,
 	ListInvoicesParams,
 } from "./types.js";
 
@@ -93,6 +95,27 @@ export async function handleGetInvoice(client: Client, params: GetInvoiceParams)
 		return formatJsonResponse(response);
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+export async function handleListInvoiceLines(
+	client: Client,
+	params: ListInvoiceLinesParams,
+	route: "lines" | "discount-lines",
+) {
+	try {
+		const response = await client.fetch<Record<string, unknown>>({
+			method: "GET",
+			path: `${BILLING_API_BASE}/invoices/${encodeURIComponent(params.invoice_id)}/${route}`,
+			urlParams: buildUrlParams(paginationToQuery(params.page, params.pageSize)),
+		});
+		return formatJsonResponse(response);
+	} catch (error) {
+		const mapped = mapScalewayError(error);
+		if (error instanceof UpstreamResponseError) return formatErrorResponse(mapped);
+		const message =
+			route === "lines" ? "Unable to list invoice lines." : "Unable to list discount lines.";
+		return formatErrorResponse({ ...mapped, message });
 	}
 }
 

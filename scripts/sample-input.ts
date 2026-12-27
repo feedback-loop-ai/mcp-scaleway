@@ -3,6 +3,8 @@ const UUID = "00000000-0000-4000-8000-000000000001";
 
 export function sampleInput(schema: z.ZodTypeAny, field: string): unknown {
 	const def = schema._def;
+	if (field === "extension_fr" && schema instanceof z.ZodEffects)
+		return { mode: "individual", individual_info: { whois_opt_in: false } };
 	if (schema instanceof z.ZodOptional) return undefined;
 	if (schema instanceof z.ZodDefault) return def.defaultValue();
 	if (schema instanceof z.ZodEffects) return sampleInput(def.schema, field);
@@ -41,6 +43,7 @@ export function sampleInput(schema: z.ZodTypeAny, field: string): unknown {
 			...(field === "region" ? ["fr-par"] : []),
 			...(field === "zone" ? ["fr-par-1"] : []),
 			...(field === "revision" ? ["1"] : []),
+			...(field === "phone_number" || field === "fax_number" ? ["+1.2025550142"] : []),
 			...(field.toLowerCase().includes("email") ? ["example@example.com"] : []),
 			...(field.toLowerCase().includes("domain") ? ["example.com"] : []),
 			...(field.toLowerCase().includes("password") ? ["Example-only-password-42!"] : []),

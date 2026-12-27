@@ -19,6 +19,7 @@ vi.mock("../../../src/shared/client.js", () => ({
 }));
 
 const EXPECTED_TOOLS = [
+	"scaleway_containers_get_private_endpoint_ca",
 	"scaleway_containers_list_namespaces",
 	"scaleway_containers_get_namespace",
 	"scaleway_containers_create_namespace",
@@ -39,13 +40,13 @@ const EXPECTED_TOOLS = [
 ];
 
 describe("containers/index", () => {
-	it("registers exactly the 17 supported container tools", () => {
+	it("registers exactly the 18 supported container tools", () => {
 		const server = new McpServer({ name: "test", version: "0.0.1" });
 		const toolSpy = vi.spyOn(server, "tool");
 
 		registerContainersTools(server);
 
-		expect(toolSpy).toHaveBeenCalledTimes(17);
+		expect(toolSpy).toHaveBeenCalledTimes(18);
 
 		const registeredNames = toolSpy.mock.calls.map((call) => call[0]);
 		expect(registeredNames).toEqual(EXPECTED_TOOLS);

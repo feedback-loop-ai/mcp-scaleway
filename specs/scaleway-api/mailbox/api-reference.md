@@ -118,6 +118,58 @@ return `{ <collection>: T[], total_count: number }`. MCP tools re-wrap this as
 `DELETE /aliases/{alias_id}`
 - Response: Alias object (status: deleting)
 
+## Forwarding
+
+Mailbox has 23 callable operations, including the seven below. Each request uses the configured Scaleway secret key in the `X-Auth-Token` header.
+
+The [pinned Scaleway Go SDK](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go) defines the seven routes below. The supplied source has SHA-256 `8fb7efdc93c68be52aabc83f73777f0839ec8a4231188f6dd4aa09d1010635e1`. The `mailbox-sdk` projection in `scripts/contract-overrides/mailbox.json` records these contracts separately from the September YAML. The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs) corroborates the paths and fields. Verification was offline. Live availability remains unverified.
+
+All paths are relative to the base URL above. Use UUIDs for IDs and JSON for POST and PATCH. Each mailbox supports up to five rules. Its own address is prohibited as a destination.
+
+### Create Forwarding — `scaleway_mailbox_create_forwarding`
+
+[`POST /forwardings`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L1845)
+
+Send `{"mailbox_id":"<uuid>","email":"archive@example.org"}`. Returns Forwarding.
+
+### List Forwardings — `scaleway_mailbox_list_forwardings`
+
+[`GET /forwardings`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L1868)
+
+Returns `{forwardings: Forwarding[], total_count: uint64}`. Send exactly one of `project_id` and `organization_id`. The tool uses the default project if both inputs are omitted and rejects both together. Optional filters are `mailbox_id` and `status` (one Forwarding status). Use `page` (1–2147483647), `page_size` (1–100) and `order_by` (created_at_desc, created_at_asc, updated_at_desc, updated_at_asc, email_desc, email_asc). Defaults are page 1, size 50 and created_at_desc ordering. The MCP envelope contains the matching count across pages.
+
+### Get Forwarding — `scaleway_mailbox_get_forwarding`
+
+[`GET /forwardings/{forwarding_id}`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L1911)
+
+Returns Forwarding for the rule ID.
+
+### Update Forwarding — `scaleway_mailbox_update_forwarding`
+
+[`PATCH /forwardings/{forwarding_id}`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L1980)
+
+Send an optional `email` string. Returns Forwarding.
+
+### Delete Forwarding — `scaleway_mailbox_delete_forwarding`
+
+[`DELETE /forwardings/{forwarding_id}`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L2007)
+
+Returns the removed Forwarding object, including its status.
+
+### Get Mailbox Forwarding — `scaleway_mailbox_get_mailbox_forwarding`
+
+[`GET /mailboxes/{mailbox_id}/forwarding`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L2029)
+
+Returns MailboxForwarding for the mailbox ID.
+
+### Update Mailbox Forwarding — `scaleway_mailbox_update_mailbox_forwarding`
+
+[`PATCH /mailboxes/{mailbox_id}/forwarding`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L2051)
+
+Send optional booleans `enabled` and `keep_copy` (MCP `keepCopy`). Explicit false disables the selected behavior. Omitted fields retain their values. Returns MailboxForwarding.
+
+The SDK permits optional PATCH fields. The MCP tools require an explicit change before dispatch. Supply an email for a destination update and at least one flag for a settings update. The server maps invalid input to 400, denied access to 401 or 403, missing resources to 404 and throttling to 429. Invalid upstream shapes produce a 502 error. Provider error details are sanitized.
+
 ## Entities
 
 ### Domain
@@ -128,6 +180,14 @@ return `{ <collection>: T[], total_count: number }`. MCP tools re-wrap this as
 
 ### Alias
 `{ id, email, mailbox_id, description, status, created_at, updated_at }`
+
+### Forwarding
+
+`id` (rule UUID), `mailbox_id` (UUID), `email` (destination), `status` (unknown_status, provisioning, ready, updating, deleting), `created_at` and `updated_at` (nullable RFC 3339 timestamps).
+
+### MailboxForwarding
+
+`mailbox_id` (UUID), `enabled` (boolean controlling delivery to all destinations), `keep_copy` (boolean controlling local retention), `created_at` and `updated_at` (nullable RFC 3339 timestamps).
 
 ### DomainRecord
 `{ id, domain_id, status, level, dns_type, dns_name, dns_value, error, created_at, updated_at }`

@@ -19,6 +19,7 @@ import {
 	handleGetApplication,
 	handleGetGroup,
 	handleGetPolicy,
+	handleGetScimToken,
 	handleGetUser,
 	handleListApiKeys,
 	handleListApplications,
@@ -53,6 +54,7 @@ import {
 	GetApplicationInput,
 	GetGroupInput,
 	GetPolicyInput,
+	GetScimTokenInput,
 	GetUserInput,
 	ListApiKeysInput,
 	ListApplicationsInput,
@@ -182,6 +184,16 @@ export function registerIamTools(server: McpServer): void {
 		"Delete an IAM API key",
 		DeleteApiKeyInput.shape,
 		async (params) => handleDeleteApiKey(getClient(), DeleteApiKeyInput.parse(params)),
+	);
+
+	// ── SCIM Tokens ──────────────────────────────────────────────────
+	server.registerTool(
+		"scaleway_iam_get_scim_token",
+		{
+			description: "Get an IAM SCIM token's integration ID, SRN and timestamps by token ID",
+			inputSchema: GetScimTokenInput,
+		},
+		async (params) => handleGetScimToken(getClient(), params),
 	);
 
 	// ── Policies ──────────────────────────────────────────────────────

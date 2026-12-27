@@ -1,6 +1,39 @@
 import { z } from "zod";
 import { PaginationParams, ScalewayZone } from "../../shared/types.js";
 
+// ── Dedicated pools (v2alpha1) ──
+
+const poolPagination = {
+	page_size: z.number().int().positive().max(0xffffffff).optional().describe("Items per page"),
+	page_token: z.string().min(1).optional().describe("next_page_token from the previous page"),
+};
+
+export const ListDedicatedPoolsInput = z.object({
+	zone: ScalewayZone,
+	organization_id: z.string().uuid().describe("Organization UUID"),
+	order_by: z
+		.enum(["created_at_desc", "created_at_asc", "updated_at_desc", "updated_at_asc"])
+		.optional()
+		.describe("Sort order (default: created_at_desc)"),
+	...poolPagination,
+});
+export type ListDedicatedPoolsInput = z.infer<typeof ListDedicatedPoolsInput>;
+
+export const GetDedicatedPoolInput = z.object({
+	zone: ScalewayZone,
+	dedicated_pool_id: z.string().uuid().describe("Dedicated pool UUID"),
+});
+export type GetDedicatedPoolInput = z.infer<typeof GetDedicatedPoolInput>;
+
+export const ListDedicatedPoolServerTypesInput = GetDedicatedPoolInput.extend(poolPagination);
+export type ListDedicatedPoolServerTypesInput = z.infer<typeof ListDedicatedPoolServerTypesInput>;
+
+export const UpdateDedicatedPoolInput = GetDedicatedPoolInput.extend({
+	name: z.string().min(1).optional().describe("New pool name"),
+	tags: z.array(z.string()).optional().describe("Replacement tags. Use [] to clear all tags."),
+});
+export type UpdateDedicatedPoolInput = z.infer<typeof UpdateDedicatedPoolInput>;
+
 // ── Server Schemas ──
 
 export const ListServersInput = z.object({

@@ -47,6 +47,8 @@ const EXPECTED_TOOLS = [
 	"scaleway_elastic_metal_reboot_server",
 	"scaleway_elastic_metal_start_server",
 	"scaleway_elastic_metal_stop_server",
+	"scaleway_elastic_metal_update_server_commitment",
+	"scaleway_elastic_metal_upgrade_server_commitment",
 	"scaleway_elastic_metal_list_offers",
 	"scaleway_elastic_metal_list_oss",
 	"scaleway_elastic_metal_get_bmc_access",
@@ -84,10 +86,10 @@ describe("elastic-metal module", () => {
 		expect(() => registerElasticMetalTools(server)).not.toThrow();
 	});
 
-	it("registers exactly the 18 Elastic Metal tools by name", () => {
+	it("registers exactly the 20 Elastic Metal tools by name", () => {
 		const callbacks = captureToolCallbacks();
 		expect([...callbacks.keys()].sort()).toEqual([...EXPECTED_TOOLS].sort());
-		expect(callbacks.size).toBe(18);
+		expect(callbacks.size).toBe(20);
 	});
 
 	it("does not touch the Scaleway client at registration time", async () => {

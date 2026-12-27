@@ -100,6 +100,51 @@ Offset-based via `page` (1-indexed) and `page_size`. List responses return
 - **Response**: `Invoice`
 - **Tool**: `scaleway_billing_get_invoice`
 
+### List Invoice Lines
+
+- **Method/Path** `GET /billing/v2beta1/invoices/{invoice_id}/lines`
+- **Tool** `scaleway_billing_list_invoice_lines`
+- **Response** `{ invoice_lines: InvoiceLine[], total_count: integer }`
+
+| InvoiceLine fields | Wire type | Meaning |
+|---|---|---|
+| `id`, `invoice_id` | string | Line and parent invoice identifiers |
+| `organization_id`, `organization_name`, `external_identifier` | string | Consumer identity |
+| `project_id`, `project_name` | string | Billed project |
+| `sku`, `category_name`, `product_name`, `resource_name` | string | Product and resource reference |
+| `start_date`, `stop_date` | RFC 3339 string or null | Billing interval |
+| `unit_price`, `untaxed_value` | Money | Price per unit and untaxed line amount |
+| `unit` | string | Consumption unit |
+| `unit_quantity`, `billed_quantity` | string | Quantity per unit and quantity billed |
+| `resource_count` | uint32 | Unique billed resources |
+
+### List Discount Lines
+
+- **Method/Path** `GET /billing/v2beta1/invoices/{invoice_id}/discount-lines`
+- **Tool** `scaleway_billing_list_discount_lines`
+- **Response** `{ discount_lines: DiscountLine[], total_count: integer }`
+
+| DiscountLine field | Wire type | Meaning |
+|---|---|---|
+| `id` | string | Discount line identifier |
+| `invoice_line_id` | string | Corresponding `InvoiceLine.id` |
+| `origin` | enum | `unknown_origin`, `discount`, `contractual_commitment_range`, `savings_plan_activation`, `credit_note_rebate`, `reserved_resource_activation`, `offer_included` |
+| `value` | Money | Discount amount |
+
+Both global reads use the billing authentication above. The SDK requires a
+nonempty `invoice_id`. MCP requires a UUID and forwards `page` (1 through
+2147483647, default 1) and `pageSize` as `page_size` (1 through 1000, default
+50). Each response must contain its own array and the provider's nonnegative
+`total_count` for all pages. Empty arrays are valid. The server preserves
+quantity strings and Money fields, including signed amounts, without price
+calculations. Counts and whole units must fit the JavaScript safe integer range.
+
+Invalid input fails before HTTP. HTTP 400 maps to `invalid_input`, 401/403 to
+`permission_denied`, 404 to `not_found`, 429 to `rate_limited` and 5xx to
+`server_error` (501 maps to `unsupported_operation`). Each route identifies the requested
+lines in its HTTP failure message. Response validation failures return a sanitized
+`server_error` with status 502 and a reason such as `invalid_schema` or `invalid_json`.
+
 ### Download Invoice
 - **Method/Path**: `GET /billing/v2beta1/invoices/{invoice_id}/download`
 - **Query**: `file_type` (`pdf`, default `pdf`)
@@ -198,3 +243,20 @@ the Go SDK) is likewise excluded as this area is read-only.
   schema; the public HTML page does not exhaustively enumerate every field type,
   so responses are proxied through unchanged and the zod `Charge` schema is a
   best-effort contract.
+
+### Invoice line evidence
+
+The [official Go SDK at 38737a87](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/billing/v2beta1/billing_sdk.go)
+defines [ListInvoiceLines](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/billing/v2beta1/billing_sdk.go#L1552)
+and [ListDiscountLines](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/billing/v2beta1/billing_sdk.go#L1584).
+The embedded request and response types, JSON tags and enum values were
+reviewed offline on 2026-12-27. The supplied `billing_sdk.go` SHA-256 is
+`2436064fb5a443fdc344906e058eccc4d90eae0e16b4fb114d9c9d66b1303698`.
+
+The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs)
+corroborates the fields, pagination and paths. Its supplied `converted.json`
+SHA-256 is `f273d1454354299e5809ef2d74594ae4015b7cc8ceb90d1829bc5eee46148535`.
+The [SDK projection](../../../scripts/contract-overrides/billing-lines.json)
+uses the existing Billing Money schema and adds required collection and count
+checks for MCP. This evidence establishes the offline contract. Live
+availability remains unverified.

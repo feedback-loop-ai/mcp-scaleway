@@ -2,18 +2,17 @@
  * Current Scaleway requests through the real SDK and injected HTTP (no live mutations).
  * References: specs/scaleway-api/{rdb,containers,k8s,key-manager,audit-trail,edge-services}/api-reference.md
  */
-import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import operations from "../../../src/gateway/operations.json";
-import { assertScwPathAllowed, withRouteContext } from "../../../src/shared/route-guard.js";
-import { registerAuditTrailTools } from "../../../src/tools/audit-trail/index.js";
-import { registerContainersTools } from "../../../src/tools/containers/index.js";
-import { registerEdgeServicesTools } from "../../../src/tools/edge-services/index.js";
-import { registerK8sTools } from "../../../src/tools/k8s/index.js";
-import { registerKeyManagerTools } from "../../../src/tools/key-manager/index.js";
-import { registerRdbTools } from "../../../src/tools/rdb/index.js";
+import { registerGatewayTools } from "../../../src/gateway/index.js";
+import { createOperationRegistry, registerFlatTools } from "../../../src/gateway/registry.js";
+import { validateUpstreamResponse } from "../../../src/shared/response-validation.js";
+import {
+	assertScwPathAllowed,
+	currentOperation,
+	withRouteContext,
+} from "../../../src/shared/route-guard.js";
+import { connect, server, textJson } from "../../unit/gateway/fixtures.js";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const { http, getClient } = vi.hoisted(() => ({ http: vi.fn(), getClient: vi.fn() }));
@@ -28,38 +27,14 @@ vi.mock("../../../src/shared/auth.js", () => ({
 	}),
 }));
 
-type Record = { shape: z.ZodRawShape; callback: ToolCallback<z.ZodRawShape> };
-const records = new Map<string, Record>();
-const server = {
-	tool(
-		name: string,
-		_description: string,
-		shape: z.ZodRawShape,
-		callback: ToolCallback<z.ZodRawShape>,
-	) {
-		records.set(name, { shape, callback });
-	},
-} as unknown as McpServer;
-for (const register of [
-	registerRdbTools,
-	registerContainersTools,
-	registerEdgeServicesTools,
-	registerK8sTools,
-	registerKeyManagerTools,
-	registerAuditTrailTools,
-])
-	register(server);
+const registry = createOperationRegistry();
 
 async function call(name: string, args: { [key: string]: unknown }) {
 	const tool = `scaleway_${name}`;
-	const record = records.get(tool);
-	const operation = operations.find((item) => item.tool === tool);
-	if (!record || !operation) throw new Error(`Missing registration or metadata: ${tool}`);
-	return withRouteContext(tool, operation.api, () =>
-		record.callback(
-			z.object(record.shape).parse(args),
-			{} as Parameters<typeof record.callback>[1],
-		),
+	const record = registry.get(tool);
+	if (!record) throw new Error(`Missing registration or metadata: ${tool}`);
+	return withRouteContext(tool, record.api, () =>
+		record.callback(record.schema.parse(args), {} as Parameters<typeof record.callback>[1]),
 	);
 }
 function request(): Request {
@@ -78,7 +53,13 @@ beforeEach(() => {
 			defaultRegion: "fr-par",
 			defaultProjectId: ID,
 		}),
-		withHTTPClient(http as unknown as typeof fetch),
+		withHTTPClient((async (request: Request) => {
+			const response = await http(request);
+			if (!request.url.includes("/audit-trail/")) return response;
+			const operation = currentOperation();
+			if (!operation) throw new Error("Missing Audit Trail route context");
+			return validateUpstreamResponse(operation, request.url, request.method, response);
+		}) as typeof fetch),
 	);
 	const innerFetch = client.fetch;
 	client.fetch = <T>(...args: Parameters<typeof innerFetch<T>>) => {
@@ -342,4 +323,218 @@ describe("Audit Trail custom alert evaluation", () => {
 			expect(http).not.toHaveBeenCalled();
 		},
 	);
+});
+
+describe("Audit Trail alert inspection and forwarding", () => {
+	const region = "nl-ams";
+	const params = { region, organizationId: ID };
+	const project = "22222222-2222-4222-8222-222222222222";
+	const cockpit = { target_project_id: project };
+	const base = "/audit-trail/v1alpha1/regions/nl-ams";
+	const trailPath = `/trails/${ID}`;
+
+	async function check(
+		operation: string,
+		input: { [key: string]: unknown },
+		path: string,
+		response: unknown,
+		body?: unknown,
+	) {
+		http.mockResolvedValueOnce(json(response));
+		const result = await call(`audit_trail_${operation}`, input);
+		expect(result.isError).not.toBe(true);
+		expect(JSON.parse((result.content[0] as { text: string }).text)).toEqual(response);
+		expect(request().url).toBe(`https://api.scaleway.com${base}${path}`);
+		expect(request().headers.get("x-auth-token")).toBe("00000000-0000-4000-8000-000000000000");
+		expect(request().method).toBe(body ? "PATCH" : "GET");
+		if (body) {
+			expect(request().headers.get("content-type")).toContain("application/json");
+			expect(await request().text()).toBe(JSON.stringify(body));
+		} else {
+			expect(request().body).toBeNull();
+		}
+	}
+
+	// GET /audit-trail/v1alpha1/regions/{region}/custom-alert-rule-fields
+	// specs/scaleway-api/audit-trail/api-reference.md#list-custom-alert-rule-fields
+	it("filters CEL fields by organization and preserves both operator groups", async () => {
+		await check(
+			"list_custom_alert_rule_fields",
+			params,
+			`/custom-alert-rule-fields?organization_id=${ID}`,
+			{
+				fields: [
+					{
+						name: "productName",
+						type: "field_type_string",
+						string_operators: { operators: ["string_equal"] },
+						int_operators: null,
+					},
+					{
+						name: "status",
+						type: "field_type_int",
+						int_operators: { operators: ["int_greater_than"] },
+						string_operators: null,
+					},
+				],
+				total_count: 2,
+			},
+		);
+	});
+
+	it.each([
+		{ string_operators: { operators: ["string_equal"] } },
+		{ int_operators: { operators: ["int_equal"] } },
+	])("accepts an omitted inactive group %j", async (group) => {
+		await check(
+			"list_custom_alert_rule_fields",
+			params,
+			`/custom-alert-rule-fields?organization_id=${ID}`,
+			{
+				fields: [{ name: "field", type: "unknown_field_type", ...group }],
+				total_count: 1,
+			},
+		);
+	});
+
+	it.each([
+		{},
+		{ string_operators: null, int_operators: null },
+		{
+			string_operators: { operators: ["string_equal"] },
+			int_operators: { operators: ["int_equal"] },
+		},
+		{ string_operators: { operators: ["private-value"] }, int_operators: null },
+	])("rejects malformed operator groups %j without exposing response data", async (group) => {
+		http.mockResolvedValueOnce(
+			json({
+				fields: [{ name: "private-value", type: "field_type_string", ...group }],
+				total_count: 1,
+			}),
+		);
+		const result = await call("audit_trail_list_custom_alert_rule_fields", params);
+		expect(result.isError).toBe(true);
+		expect(JSON.stringify(result.content)).not.toContain("private-value");
+		expect(JSON.parse((result.content[0] as { text: string }).text).error.statusCode).toBe(502);
+	});
+
+	// GET /audit-trail/v1alpha1/regions/{region}/custom-alert-rules/{custom_alert_rule_id}
+	// specs/scaleway-api/audit-trail/api-reference.md#get-custom-alert-rule
+	it("looks up the rule by ID without an organization query", async () => {
+		await check(
+			"get_custom_alert_rule",
+			{ region, customAlertRuleId: ID },
+			`/custom-alert-rules/${ID}`,
+			{
+				id: ID,
+				region,
+				name: "failures",
+				description: null,
+				status: "enabled",
+				srn: `srn://audit-trail.${ID}/regions/${region}/custom-alert-rules/${ID}`,
+				query: "status >= 400",
+				evaluation_window: "300s",
+				occurrences: 2,
+				severity: "warning",
+				created_at: "2026-12-25T00:00:00Z",
+				updated_at: null,
+			},
+		);
+	});
+
+	// GET /audit-trail/v1alpha1/regions/{region}/trails/{organization_id}
+	// specs/scaleway-api/audit-trail/api-reference.md#get-trail
+	it.each([{ cockpit }, { cockpit: null }, {}])(
+		"reads the regional destination %j",
+		async (destination) => {
+			await check("get_trail", params, trailPath, { organization_id: ID, ...destination });
+		},
+	);
+
+	// PATCH /audit-trail/v1alpha1/regions/{region}/trails/{organization_id}
+	// specs/scaleway-api/audit-trail/api-reference.md#update-trail
+	it.each([
+		{ forwarding: { action: "set", targetProjectId: project }, body: { cockpit } },
+		{ forwarding: { action: "clear" }, body: { cockpit: null } },
+	])("sends the exact destination for $forwarding.action", async ({ forwarding, body }) => {
+		await check(
+			"update_trail",
+			{ ...params, forwarding },
+			trailPath,
+			{ organization_id: ID, ...body },
+			body,
+		);
+	});
+
+	it.each([
+		{ forwarding: { action: "set", targetProjectId: project }, body: { cockpit } },
+		{ forwarding: { action: "clear" }, body: { cockpit: null } },
+	])(
+		"preserves $forwarding.action through gateway and flat dispatch",
+		async ({ forwarding, body }) => {
+			const instance = server();
+			registerGatewayTools(instance, registry);
+			registerFlatTools(instance, registry);
+			const client = await connect(instance);
+			const response = { organization_id: ID, ...body };
+			const input = { ...params, forwarding };
+			try {
+				for (const request of [
+					{ name: "scaleway_call", arguments: { op: "audit_trail_update_trail", params: input } },
+					{ name: "scaleway_audit_trail_update_trail", arguments: input },
+				]) {
+					http.mockResolvedValueOnce(json(response));
+					const result = await client.callTool(request);
+					expect(result.isError).not.toBe(true);
+					expect(textJson(result)).toEqual(response);
+				}
+				expect(http).toHaveBeenCalledTimes(2);
+				for (const [sent] of http.mock.calls) {
+					expect(sent.method).toBe("PATCH");
+					expect(await sent.text()).toBe(JSON.stringify(body));
+				}
+			} finally {
+				await client.close();
+				await instance.close();
+			}
+		},
+	);
+
+	it.each([
+		["list_custom_alert_rule_fields", { region }],
+		["get_custom_alert_rule", { region, customAlertRuleId: "../other" }],
+		["get_trail", { ...params, organizationId: "invalid" }],
+		["update_trail", params],
+		["update_trail", { ...params, forwarding: {} }],
+		["update_trail", { ...params, forwarding: { action: "set" } }],
+		["update_trail", { ...params, forwarding: { action: "set", targetProjectId: "invalid" } }],
+		["update_trail", { ...params, forwarding: { action: "clear", targetProjectId: project } }],
+	] as const)("rejects invalid %s input before HTTP", async (operation, input) => {
+		await expect(call(`audit_trail_${operation}`, input)).rejects.toThrow();
+		expect(http).not.toHaveBeenCalled();
+	});
+
+	const operations = [
+		["list_custom_alert_rule_fields", params],
+		["get_custom_alert_rule", { region, customAlertRuleId: ID }],
+		["get_trail", params],
+		["update_trail", { ...params, forwarding: { action: "clear" } }],
+	] as const;
+
+	it.each(operations)("reports a denied %s request", async (operation, input) => {
+		http.mockResolvedValueOnce(
+			new Response(JSON.stringify({ message: "Forbidden private-value" }), { status: 403 }),
+		);
+		const result = await call(`audit_trail_${operation}`, input);
+		expect(result.isError).toBe(true);
+		expect(JSON.stringify(result.content)).not.toContain("private-value");
+		expect(JSON.parse((result.content[0] as { text: string }).text).error.statusCode).toBe(403);
+	});
+
+	it.each(operations)("sanitizes transport exceptions for %s", async (operation, input) => {
+		http.mockRejectedValueOnce(new Error("private-value"));
+		const result = await call(`audit_trail_${operation}`, input);
+		expect(result.isError).toBe(true);
+		expect(JSON.stringify(result.content)).not.toContain("private-value");
+	});
 });

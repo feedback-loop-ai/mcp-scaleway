@@ -90,19 +90,76 @@ MCP layer normalizes this to `{ items, totalCount, page, pageSize }` via
 ### List Contacts — `scaleway_domain_registrar_list_contacts`
 `GET /contacts`
 - Query: `page`, `page_size`, `domain?`, `project_id?`, `organization_id?`
-- Response: `{ contacts: Contact[], total_count: number }`
+- Response: `{ contacts: ContactRoles[], total_count: number }`
+- Each item wraps the same [Contact](#contact) under `contact`, alongside `roles`,
+  `domains_count` and `compatibility_states`. Use `items[].contact.id` in the MCP response.
+- The pinned SDK defines [ListContacts](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L5069),
+  [ListContactsResponse](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L2829)
+  and [ContactRoles](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L2345).
 
 ### Get Contact — `scaleway_domain_registrar_get_contact`
 `GET /contacts/{contact_id}`
 - Response: `Contact`
 
-> **Removed:** `scaleway_domain_registrar_create_contact`. The Registrar API has
-> **no** standalone create-contact endpoint (`POST /contacts` does not exist;
-> `/contacts` only supports `GET`). Contacts are created inline via the
-> buy/transfer requests using an `owner_contact` (NewContact) object. Verified
-> against the official OpenAPI schema and the Go SDK — no `CreateContact`
-> operation exists. The tool was removed rather than pointed at a non-existent
-> endpoint.
+### Create Contact
+
+`scaleway_domain_registrar_create_contact` sends `POST /contacts` with JSON and the
+standard authentication header. The request has no query or pagination. HTTP 200
+returns a [Contact](#contact). Pass its `id` to Get Contact as `contact_id` or to
+registration as `owner_contact_id`.
+
+- `project_id` uses SCW_DEFAULT_PROJECT_ID when omitted or empty. Preserve an explicit ID.
+  Both MCP surfaces reject unknown fields, including `projectId`, before sending the request.
+- Required strings are `firstname`, `lastname`, `email`, `phone_number` (+CC.NationalNumber),
+  `address_line_1`, `zip`, `city` and `country` (ISO 3166-1 alpha-2).
+- Required `legal_form` accepts `individual`, `corporate`, `association`, `other` and the
+  SDK sentinel `legal_form_unknown`. Corporate contacts require `company_name`.
+- Optional strings are `company_name`, `email_alt`, `fax_number`, `address_line_2`,
+  `state`, `vat_identification_code` and `company_identification_code` (SIRET/SIREN
+  for French contacts). Omit absent values and retain explicit empty strings.
+- `lang` accepts `en_US`, `fr_FR`, `de_DE` and defaults to `unknown_language_code`.
+  `resale` permits resale of contact information. `whois_opt_in` permits publication
+  in WHOIS. Both booleans default to false.
+
+Optional registry extensions use these JSON shapes.
+
+- `extension_eu` takes `european_citizenship` (string) when required for .eu.
+- `extension_it` takes `pin` (string, tax code or document number, empty for a trustee).
+  The SDK also accepts deprecated strings `tax_code` and `european_citizenship`.
+- `extension_nl` takes `legal_form_registration_number` (string) and `legal_form`.
+  Individuals can rely on registry auto-population. Forms are `legal_form_unknown`,
+  `other`, `non_dutch_eu_company`, `non_dutch_legal_form_enterprise_subsidiary`,
+  `limited_company`, `limited_company_in_formation`, `cooperative`, `limited_partnership`,
+  `sole_company`, `european_economic_interest_group`, `religious_entity`, `partnership`,
+  `public_company`, `mutual_benefit_company`, `residential`, `shipping_company`,
+  `foundation`, `association`, `trading_partnership` and `natural_person`.
+- `extension_fr` applies to .fr, .re, .pm, .yt, .wf and .tf. Set `mode` to
+  `mode_unknown`, `individual`, `company_identification_code`, `duns`, `local`,
+  `association`, `trademark` or `code_auth_afnic`. Supply exactly one information object.
+
+| Object | Fields |
+| --- | --- |
+| individual_info | whois_opt_in (boolean, defaults to false) |
+| duns_info | duns_id and local_id (strings) |
+| association_info | publication_jo (RFC 3339 timestamp with seconds and Z or ±HH:MM offset, or null), publication_jo_page (uint32) |
+| trademark_info | trademark_inpi (string) |
+| code_auth_afnic_info | code_auth_afnic (string) |
+
+Use the [error codes](#error-codes) below. Invalid upstream responses return 502.
+Provider messages and submitted personal data are excluded from errors and traces.
+Creation is non-idempotent. If the result is uncertain, check List Contacts for the
+project before retrying. The service may already have created the contact.
+For local setup errors, check the server credentials, default project, region and zone.
+
+The [official Go SDK CreateContact](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L5203)
+defines the route, project fallback and Contact response. The [request](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L3408)
+and [Contact](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L1960)
+were checked against the supplied source (SHA-256 `a6d9aa5fbf269cadbca5b653d98012542a1ccab765072c2a00dc380cdff01165`).
+The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs)
+corroborates the JSON shapes and HTTP 200 (SHA-256 `37bf725a11ea63f15160617298b02d658594acbda20e9311b48746bb19dfad18`).
+This supporting snapshot is a mirror. The SDK projection supplements the September
+schema for creation and [GetContact](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/domain/v2beta1/domain_sdk.go#L5109).
+List Contacts uses the same SDK projection for its nested Contact. Live availability remains unverified.
 
 ### Update Contact — `scaleway_domain_registrar_update_contact`
 `PATCH /contacts/{contact_id}`
@@ -134,7 +191,13 @@ MCP layer normalizes this to `{ items, totalCount, page, pageSize }` via
 - `registrar_lock_status`: `locked | unlocked`
 
 ### Contact
-`{ id, firstname, lastname, email, phone_number, company_name?, address_line_1, city, zip, country, state? }`
+Contact includes the identity, address, communication, language and consent fields
+above, plus `id`, `organization_id`, `project_id`, `srn`, `status` (status_unknown,
+active, pending), `email_status` (email_status_unknown, validated, not_validated,
+invalid_email) and optional deprecated `questions`. Registry extensions can be null.
+Create and Get require a usable, nonblank `id` and exactly one populated information
+object when `extension_fr` is present and non-null. Other French information pointers
+may be null or omitted. The server passes the upstream object through unchanged.
 
 ### Tld
 `{ name, dnssec_support: boolean, duration_in_years_min, duration_in_years_max, idn_support: boolean, offers: Record<action, TldOffer>, specifications: Record<string,string> }`
@@ -153,9 +216,9 @@ MCP layer normalizes this to `{ items, totalCount, page, pageSize }` via
 - 429: Rate limited
 - 500: Server error
 
-## Deviations from official reference — reconciled (2026-07)
+## Deviations from official reference
 
-The handlers were realigned to the official Domain Registrar v2beta1 API,
+In July 2026 the handlers were realigned to the official Domain Registrar v2beta1 API,
 verified against the official OpenAPI schema
 (`https://www.scaleway.com/en/developers/api/domains-and-dns/registrar/v2beta1/schema.yml`)
 and the Scaleway Go SDK `api/domain/v2beta1/domain_sdk.go`.
@@ -168,9 +231,9 @@ and the Scaleway Go SDK `api/domain/v2beta1/domain_sdk.go`.
 | update_domain | `PATCH /domains/{domain}` (`admin_/tech_contact_id`) | same path, body `administrative_/technical_contact_id` | fixed |
 | check_domain_availability | `GET /domains/availability?domain=` | `GET /search-domains?domains=` | fixed |
 | get_tld | `GET /tlds/{tld_name}` | `GET /tlds?tlds={tld_name}` (filter ListTlds; no standalone path) | fixed |
-| create_contact | `POST /contacts` | **no such endpoint** | **tool removed** |
+| create_contact | `POST /contacts` | `POST /contacts` | restored using the pinned SDK, tested in [create-contact.contract.test.ts](../../../tests/contract/domain-registrar/create-contact.contract.test.ts) |
 | list_tlds | `GET /tlds` | `GET /tlds` | already correct (no `/tld-offers` path exists) |
 
-The contract tests in
-`tests/contract/domain-registrar/domain-registrar.contract.test.ts` assert the
-corrected paths and request shapes.
+The [create contact contract](../../../tests/contract/domain-registrar/create-contact.contract.test.ts)
+covers POST and the subsequent GET. The [registrar contracts](../../../tests/contract/domain-registrar/domain-registrar.contract.test.ts)
+cover the other paths and request shapes.

@@ -5,11 +5,9 @@
  * and the two raw-fetch hosts' authentication (object storage SigV4, generative APIs bearer).
  * Contracts: specs/scaleway-api/{autoscaling,key-manager,secret-manager,edge-services,sns,object-storage,generative-apis}/api-reference.md
  */
-import type { McpServer, ToolCallback } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { z } from "zod";
-import { registerAllTools } from "../../../src/tools/index.js";
+import { createOperationRegistry } from "../../../src/gateway/registry.js";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 const SECRET = "00000000-0000-4000-8000-000000000000";
@@ -26,21 +24,12 @@ vi.mock("../../../src/shared/auth.js", () => ({
 	}),
 }));
 
-type Rec = { shape: z.ZodRawShape; callback: ToolCallback<z.ZodRawShape> };
-const records = new Map<string, Rec>();
-registerAllTools({
-	tool(name: string, _d: string, shape: z.ZodRawShape, callback: ToolCallback<z.ZodRawShape>) {
-		records.set(name, { shape, callback });
-	},
-} as unknown as McpServer);
+const registry = createOperationRegistry();
 
 async function call(name: string, args: Record<string, unknown>) {
-	const record = records.get(`scaleway_${name}`);
+	const record = registry.get(name);
 	if (!record) throw new Error(`missing ${name}`);
-	return record.callback(
-		z.object(record.shape).parse(args),
-		{} as Parameters<typeof record.callback>[1],
-	);
+	return record.callback(record.schema.parse(args), {} as Parameters<typeof record.callback>[1]);
 }
 const rawFetch = vi.fn();
 const json = (body: unknown) =>

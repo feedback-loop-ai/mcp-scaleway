@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as handlers from "../../../src/tools/autoscaling/handlers.js";
 import { registerAutoscalingTools } from "../../../src/tools/autoscaling/index.js";
+import { recordTools } from "../../helpers/record-tools.js";
 
 // Mock the shared modules
 vi.mock("../../../src/shared/auth.js", () => ({
@@ -70,18 +71,14 @@ describe("autoscaling module registration", () => {
 		expect(() => registerAutoscalingTools(server)).not.toThrow();
 	});
 
-	it("registers all 15 autoscaling tools in order", () => {
-		const server = new McpServer({ name: "test", version: "0.0.1" });
-		const toolSpy = vi.spyOn(server, "tool");
-		registerAutoscalingTools(server);
-		expect(toolSpy).toHaveBeenCalledTimes(15);
-
-		const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+	it("registers all 16 autoscaling tools in order", () => {
+		const toolNames = recordTools(registerAutoscalingTools).map(({ name }) => name);
 		expect(toolNames).toEqual([
 			"scaleway_autoscaling_list_instance_groups",
 			"scaleway_autoscaling_get_instance_group",
 			"scaleway_autoscaling_create_instance_group",
 			"scaleway_autoscaling_update_instance_group",
+			"scaleway_autoscaling_refresh_instance_group",
 			"scaleway_autoscaling_delete_instance_group",
 			"scaleway_autoscaling_list_instance_group_events",
 			"scaleway_autoscaling_list_instance_group_servers",
@@ -97,27 +94,17 @@ describe("autoscaling module registration", () => {
 	});
 
 	it("does not register the removed v1alpha1 instance-policy tools", () => {
-		const server = new McpServer({ name: "test", version: "0.0.1" });
-		const toolSpy = vi.spyOn(server, "tool");
-		registerAutoscalingTools(server);
-		const toolNames = toolSpy.mock.calls.map((call) => call[0] as string);
+		const toolNames = recordTools(registerAutoscalingTools).map(({ name }) => name);
 		expect(toolNames.filter((n) => n.includes("instance_polic"))).toEqual([]);
 	});
 
 	describe("tool wiring", () => {
-		const registered: Record<string, (args: unknown) => Promise<unknown>> = {};
+		const registered = Object.fromEntries(
+			recordTools(registerAutoscalingTools).map(({ name, callback }) => [name, callback] as const),
+		);
 
 		beforeEach(() => {
 			mockFetch.mockReset();
-			const server = new McpServer({ name: "test", version: "0.0.1" });
-			vi.spyOn(server, "tool").mockImplementation(
-				// biome-ignore lint/suspicious/noExplicitAny: test shim for MCP tool signature
-				(name: string, _desc: string, _schema: unknown, cb: any) => {
-					registered[name] = cb;
-					return undefined as never;
-				},
-			);
-			registerAutoscalingTools(server);
 		});
 
 		const cases: [string, Record<string, unknown>, string, string][] = [
@@ -139,6 +126,12 @@ describe("autoscaling module registration", () => {
 				{ zone: ZONE, instanceGroupId: GROUP_ID, name: "n" },
 				"PATCH",
 				`${GROUPS_PATH}/${GROUP_ID}`,
+			],
+			[
+				"scaleway_autoscaling_refresh_instance_group",
+				{ zone: ZONE, instanceGroupId: GROUP_ID },
+				"POST",
+				`${GROUPS_PATH}/${GROUP_ID}/refresh`,
 			],
 			[
 				"scaleway_autoscaling_delete_instance_group",

@@ -61,6 +61,13 @@ export class UpstreamResponseError extends Error {
 	}
 }
 
+/** Keep a contract failure distinguishable from HTTP 502 without echoing transport diagnostics. */
+export function upstreamFailureMessage(error: unknown, guidance: string): string {
+	return error instanceof UpstreamResponseError
+		? `Invalid upstream response (${error.reason}). ${guidance}`
+		: guidance;
+}
+
 /** The refinement validates without transforming, coercing or stripping upstream data. */
 export function responseSchema(documentId: string, schema: JsonSchema) {
 	const document = catalog.documents[documentId];

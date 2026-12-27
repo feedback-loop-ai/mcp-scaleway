@@ -67,6 +67,18 @@ managed by the **Instance API v2alpha1** (not by this API).
   (all fields nullable/optional; only provided fields are changed)
 - Response: `Group`
 
+### Refresh Group
+
+`POST /autoscaling/v1alpha2/zones/{zone}/groups/{group_id}/refresh`
+
+- `scaleway_autoscaling_refresh_instance_group` **replaces all instances in the group** using its current template. Call it explicitly after a template change. Template edits alone leave existing instances in place.
+- Path parameters are the required group UUID (`instanceGroupId`) and resolved `zone`. Omit the zone to use `SCW_DEFAULT_ZONE` (default `fr-par-1`).
+- Send one authenticated JSON request with body `{}` and no query parameters. Both fields are excluded from JSON serialization. Reject extra arguments before dispatch and fail on redirects to prevent a repeated POST.
+- Response is the [Group](#group) at dispatch, which can have status `refreshing`. A conflict (409) is surfaced without replay. Invalid upstream responses produce 502.
+- Validate the Group and alert UUIDs. A populated scaling policy must select exactly one non-null target, as specified by the [Go SDK scaling policy](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go#L470-L477).
+- Official evidence for this operation comes from the pinned Go SDK at commit `38737a87b19ff8b28890d249267979fbbcd2b663`. See [RefreshGroupRequest](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go#L866-L872), [RefreshGroup](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go#L1081-L1115) and [Group](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/autoscaling/v1alpha2/autoscaling_sdk.go#L595-L647). The source SHA-256 is `2fd53479352918ebd084fa8932edeee8a42298348c33be1e01d8a23fcf7a6f14`.
+- The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs) corroborates the empty JSON request and HTTP 200 Group response. Its local JSON SHA-256 is `1100af755bcde16f77a2c484aee7dcd78a332e7a26c925ec08b2b43c5c52bc4a`. Verification was offline. Live availability remains unverified.
+
 ### Delete Group
 `DELETE /groups/{group_id}`
 - Deletes the group and all its associated resources (managed Instances, volumes, IPs).
@@ -166,6 +178,7 @@ tools and points them at the Instance API endpoints below.
 ## Schemas
 
 ### Group
+- `srn` (string, resource name) and `zone` (string) may appear in the current SDK response.
 - `id` (string, UUID)
 - `project_id` (string, UUID)
 - `name` (string)
@@ -209,8 +222,8 @@ tools and points them at the Instance API endpoints below.
 
 ### GroupScalingPolicy (response)
 - Same fields as `ScalingPolicySpec`; `minimum_size`, `maximum_size`, `scale_in_step`,
-  `scale_out_step` are always present; cooldowns nullable; the one-of target members are
-  nullable.
+  `scale_out_step` are always present; cooldowns nullable; exactly one of
+  `fixed_size`, `cpu_target` and `memory_target` must be populated. The other targets may be omitted or null.
 
 ### LoadBalancerConfigurationSpec (request)
 - `load_balancer_id` (string, UUID; set to empty to disable)
@@ -284,6 +297,7 @@ tools and points them at the Instance API endpoints below.
 - 401: Authentication denied (`denied_authentication`)
 - 403: Permission denied
 - 404: Not found (also returned for every `v1alpha1` path)
+- 409: Conflict (group refresh)
 - 429: Rate limited
 - 500: Server error
 

@@ -51,13 +51,13 @@ describe("instances contract tests", () => {
 	// ── Tool Registration ──
 
 	describe("tool registration", () => {
-		it("registers all 20 instance tools on the MCP server", () => {
+		it("registers all 24 instance tools on the MCP server", () => {
 			const server = new McpServer({ name: "test", version: "0.0.1" });
 			const toolSpy = vi.spyOn(server, "tool");
 
 			registerInstancesTools(server);
 
-			expect(toolSpy).toHaveBeenCalledTimes(20);
+			expect(toolSpy).toHaveBeenCalledTimes(24);
 
 			const toolNames = toolSpy.mock.calls.map((call) => call[0]);
 			expect(toolNames).toContain("scaleway_instances_list_servers");

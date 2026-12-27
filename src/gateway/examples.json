@@ -88,6 +88,18 @@
 		"region": "fr-par",
 		"exportJobId": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_audit_trail_get_custom_alert_rule": {
+		"region": "fr-par",
+		"customAlertRuleId": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_audit_trail_get_trail": {
+		"region": "fr-par",
+		"organizationId": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_audit_trail_list_custom_alert_rule_fields": {
+		"region": "fr-par",
+		"organizationId": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_audit_trail_list_events": {
 		"region": "fr-par",
 		"organizationId": "00000000-0000-4000-8000-000000000001"
@@ -107,6 +119,14 @@
 		"organizationId": "00000000-0000-4000-8000-000000000001",
 		"query": "example",
 		"occurrences": 1
+	},
+	"scaleway_audit_trail_update_trail": {
+		"region": "fr-par",
+		"organizationId": "00000000-0000-4000-8000-000000000001",
+		"forwarding": {
+			"action": "set",
+			"targetProjectId": "00000000-0000-4000-8000-000000000001"
+		}
 	},
 	"scaleway_autoscaling_create_instance_group": {
 		"zone": "fr-par-1",
@@ -155,6 +175,10 @@
 	"scaleway_autoscaling_list_instance_templates": {
 		"zone": "fr-par-1"
 	},
+	"scaleway_autoscaling_refresh_instance_group": {
+		"instanceGroupId": "00000000-0000-4000-8000-000000000001",
+		"zone": "fr-par-1"
+	},
 	"scaleway_autoscaling_set_instance_template_cloud_init": {
 		"zone": "fr-par-1",
 		"instanceTemplateId": "00000000-0000-4000-8000-000000000001",
@@ -182,10 +206,20 @@
 		"page": 1,
 		"pageSize": 50
 	},
+	"scaleway_billing_list_discount_lines": {
+		"page": 1,
+		"pageSize": 50,
+		"invoice_id": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_billing_list_discounts": {
 		"page": 1,
 		"pageSize": 50,
 		"organization_id": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_billing_list_invoice_lines": {
+		"page": 1,
+		"pageSize": 50,
+		"invoice_id": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_billing_list_invoices": {
 		"page": 1,
@@ -386,6 +420,9 @@
 	},
 	"scaleway_containers_get_namespace": {
 		"namespaceId": "00000000-0000-4000-8000-000000000001",
+		"region": "fr-par"
+	},
+	"scaleway_containers_get_private_endpoint_ca": {
 		"region": "fr-par"
 	},
 	"scaleway_containers_list_containers": {
@@ -719,6 +756,20 @@
 	"scaleway_domain_registrar_check_domain_availability": {
 		"domain": "example.com"
 	},
+	"scaleway_domain_registrar_create_contact": {
+		"legal_form": "individual",
+		"firstname": "Example",
+		"lastname": "Contact",
+		"email": "contact@example.invalid",
+		"phone_number": "+1.2025550142",
+		"address_line_1": "1 Example Street",
+		"zip": "00000",
+		"city": "Exampleville",
+		"country": "US",
+		"lang": "en_US",
+		"resale": false,
+		"whois_opt_in": false
+	},
 	"scaleway_domain_registrar_disable_auto_renew": {
 		"domain": "example.com"
 	},
@@ -952,6 +1003,16 @@
 		"zone": "fr-par-1",
 		"server_id": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_elastic_metal_update_server_commitment": {
+		"zone": "fr-par-1",
+		"server_id": "00000000-0000-4000-8000-000000000001",
+		"auto_renewal": false
+	},
+	"scaleway_elastic_metal_upgrade_server_commitment": {
+		"zone": "fr-par-1",
+		"server_id": "00000000-0000-4000-8000-000000000001",
+		"period": "one_month"
+	},
 	"scaleway_environmental_footprint_download_impact_report": {
 		"date": "2026-01-01T00:00:00Z",
 		"type": "monthly"
@@ -963,13 +1024,26 @@
 		"name": "example",
 		"size": 1
 	},
+	"scaleway_file_storage_create_snapshot": {
+		"region": "fr-par",
+		"filesystemId": "00000000-0000-4000-8000-000000000001",
+		"name": "example"
+	},
 	"scaleway_file_storage_delete_filesystem": {
 		"region": "fr-par",
 		"filesystemId": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_file_storage_delete_snapshot": {
+		"region": "fr-par",
+		"snapshotId": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_file_storage_get_filesystem": {
 		"region": "fr-par",
 		"filesystemId": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_file_storage_get_snapshot": {
+		"region": "fr-par",
+		"snapshotId": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_file_storage_list_attachments": {
 		"page": 1,
@@ -981,9 +1055,19 @@
 		"pageSize": 50,
 		"region": "fr-par"
 	},
+	"scaleway_file_storage_list_snapshots": {
+		"page": 1,
+		"pageSize": 50,
+		"region": "fr-par"
+	},
 	"scaleway_file_storage_update_filesystem": {
 		"region": "fr-par",
 		"filesystemId": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_file_storage_update_snapshot": {
+		"region": "fr-par",
+		"snapshotId": "00000000-0000-4000-8000-000000000001",
+		"name": "example"
 	},
 	"scaleway_functions_create_cron": {
 		"region": "fr-par",
@@ -1164,6 +1248,9 @@
 	"scaleway_iam_get_policy": {
 		"policy_id": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_iam_get_scim_token": {
+		"scim_token_id": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_iam_get_user": {
 		"user_id": "00000000-0000-4000-8000-000000000001"
 	},
@@ -1340,6 +1427,10 @@
 		"zone": "fr-par-1",
 		"volume_id": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_instances_get_dedicated_pool": {
+		"zone": "fr-par-1",
+		"dedicated_pool_id": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_instances_get_security_group": {
 		"zone": "fr-par-1",
 		"security_group_id": "00000000-0000-4000-8000-000000000001"
@@ -1351,6 +1442,14 @@
 	"scaleway_instances_get_volume": {
 		"zone": "fr-par-1",
 		"volume_id": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_instances_list_dedicated_pool_server_types": {
+		"zone": "fr-par-1",
+		"dedicated_pool_id": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_instances_list_dedicated_pools": {
+		"zone": "fr-par-1",
+		"organization_id": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_instances_list_ips": {
 		"zone": "fr-par-1",
@@ -1381,6 +1480,12 @@
 		"zone": "fr-par-1",
 		"server_id": "00000000-0000-4000-8000-000000000001",
 		"action": "poweron"
+	},
+	"scaleway_instances_update_dedicated_pool": {
+		"zone": "fr-par-1",
+		"dedicated_pool_id": "00000000-0000-4000-8000-000000000001",
+		"name": "example-pool",
+		"tags": ["example"]
 	},
 	"scaleway_interlink_attach_routing_policy": {
 		"region": "fr-par",
@@ -1843,6 +1948,11 @@
 		"withoutPlaintext": false,
 		"region": "fr-par"
 	},
+	"scaleway_key_manager_generate_key_material_import_parameters": {
+		"keyId": "00000000-0000-4000-8000-000000000001",
+		"wrappingAlgorithm": "rsa_oaep_2048_sha256",
+		"region": "fr-par"
+	},
 	"scaleway_key_manager_get_key": {
 		"keyId": "00000000-0000-4000-8000-000000000001",
 		"region": "fr-par"
@@ -1879,6 +1989,11 @@
 		"backend_id": "00000000-0000-4000-8000-000000000001",
 		"server_ip": ["example"],
 		"zone": "fr-par-1"
+	},
+	"scaleway_lb_attach_ipam_ip": {
+		"zone": "fr-par-1",
+		"lb_id": "00000000-0000-4000-8000-000000000001",
+		"ipam_ip_ids": ["00000000-0000-4000-8000-000000000002"]
 	},
 	"scaleway_lb_create_backend": {
 		"lb_id": "00000000-0000-4000-8000-000000000001",
@@ -1967,6 +2082,14 @@
 		"lb_id": "00000000-0000-4000-8000-000000000001",
 		"zone": "fr-par-1"
 	},
+	"scaleway_lb_list_failover_groups": {
+		"page": 1,
+		"pageSize": 50,
+		"lb_id": "00000000-0000-4000-8000-000000000001",
+		"ipam_id": "00000000-0000-4000-8000-000000000002",
+		"order_by": "created_at_desc",
+		"zone": "fr-par-1"
+	},
 	"scaleway_lb_list_frontends": {
 		"page": 1,
 		"pageSize": 50,
@@ -1992,6 +2115,11 @@
 		"lb_id": "00000000-0000-4000-8000-000000000001",
 		"type": "example",
 		"zone": "fr-par-1"
+	},
+	"scaleway_lb_move_regional_ipam_ip": {
+		"zone": "fr-par-1",
+		"lb_id": "00000000-0000-4000-8000-000000000001",
+		"ipam_id": "00000000-0000-4000-8000-000000000002"
 	},
 	"scaleway_lb_remove_backend_servers": {
 		"backend_id": "00000000-0000-4000-8000-000000000001",
@@ -2040,6 +2168,10 @@
 	"scaleway_mailbox_create_domain": {
 		"name": "example"
 	},
+	"scaleway_mailbox_create_forwarding": {
+		"mailboxId": "00000000-0000-4000-8000-000000000001",
+		"email": "example@example.com"
+	},
 	"scaleway_mailbox_create_mailboxes": {
 		"domainId": "00000000-0000-4000-8000-000000000001",
 		"subscriptionPeriod": "monthly",
@@ -2056,6 +2188,9 @@
 	"scaleway_mailbox_delete_domain": {
 		"domainId": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_mailbox_delete_forwarding": {
+		"forwardingId": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_mailbox_delete_mailbox": {
 		"mailboxId": "00000000-0000-4000-8000-000000000001"
 	},
@@ -2068,7 +2203,13 @@
 	"scaleway_mailbox_get_domain_records": {
 		"domainId": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_mailbox_get_forwarding": {
+		"forwardingId": "00000000-0000-4000-8000-000000000001"
+	},
 	"scaleway_mailbox_get_mailbox": {
+		"mailboxId": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_mailbox_get_mailbox_forwarding": {
 		"mailboxId": "00000000-0000-4000-8000-000000000001"
 	},
 	"scaleway_mailbox_list_aliases": {
@@ -2079,6 +2220,10 @@
 		"page": 1,
 		"pageSize": 50
 	},
+	"scaleway_mailbox_list_forwardings": {
+		"page": 1,
+		"pageSize": 50
+	},
 	"scaleway_mailbox_list_mailboxes": {
 		"page": 1,
 		"pageSize": 50
@@ -2086,8 +2231,17 @@
 	"scaleway_mailbox_restore_mailbox": {
 		"mailboxId": "00000000-0000-4000-8000-000000000001"
 	},
+	"scaleway_mailbox_update_forwarding": {
+		"forwardingId": "00000000-0000-4000-8000-000000000001",
+		"email": "archive@example.org"
+	},
 	"scaleway_mailbox_update_mailbox": {
 		"mailboxId": "00000000-0000-4000-8000-000000000001"
+	},
+	"scaleway_mailbox_update_mailbox_forwarding": {
+		"mailboxId": "00000000-0000-4000-8000-000000000001",
+		"enabled": false,
+		"keepCopy": true
 	},
 	"scaleway_mailbox_validate_domain_records": {
 		"domainId": "00000000-0000-4000-8000-000000000001"

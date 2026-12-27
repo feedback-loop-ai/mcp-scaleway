@@ -2,6 +2,21 @@
 
 ## 0.5.0 — Unreleased
 
+- Added [32 operations across 12 services](specs/scaleway-api-refresh.md).
+  The catalog now has 759 operations, including 753 callable operations
+  and six unavailable legacy IDs.
+- Audit Trail supports forwarding and custom alert discovery. IAM reads SCIM
+  token metadata. Key Manager generates import parameters for external keys.
+  Containers retrieves the regional private endpoint CA.
+- Added Autoscaling group refresh, Elastic Metal commitments, File Storage
+  snapshots, dedicated Instance pools and Load Balancer failover group
+  discovery and IPAM address management.
+- Added Billing invoice and discount lines, Domain Registrar contact creation,
+  and Mailbox forwarding destinations and settings.
+- SDK initialization failures return a fixed configuration message to avoid
+  exposing private configuration values.
+- Both gateway execution tools reject unexpected arguments alongside `op`
+  and `params`. Put operation arguments inside `params`.
 - Updated all six direct Scaleway SDK packages to a compatible set and pinned
   their versions. The [service review](specs/scaleway-service-review.md) records
   the peer dependency constraint and results for all 50 services.
@@ -63,7 +78,7 @@
   published API. Added Containers default-public-endpoint control and Kubernetes
   kubeconfig public/VPC selection.
 - Added Key Manager rotation listing and imported-material deletion, plus Audit Trail
-  custom-alert testing. The underlying catalog now contains 727 operations.
+  custom-alert testing.
 - Added Generative APIs function definitions, tool choice/results, parallel tool
   calling, structured output and reasoning-effort settings to chat completions.
 - Repaired public schema refresh and added scheduled schema change reports. Updated

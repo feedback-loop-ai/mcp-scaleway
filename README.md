@@ -38,12 +38,12 @@ An MCP (Model Context Protocol) server that gives AI assistants like Claude full
 
 ## Overview
 
-**mcp-scaleway** is a stateless MCP server that acts as a bridge between AI assistants and the [Scaleway](https://www.scaleway.com) cloud platform. It exposes four discovery/execution tools with access to 727 operations across 50 Scaleway services, enabling AI agents to provision infrastructure, manage databases, deploy applications, and operate cloud resources on your behalf.
+**mcp-scaleway** is a stateless MCP server that acts as a bridge between AI assistants and the [Scaleway](https://www.scaleway.com) cloud platform. Four gateway tools cover 50 Scaleway services. The catalog contains 759 operations, including 753 callable operations and six unavailable legacy IDs.
 
 **Why use this?**
 
 - **Natural language cloud management** - Ask your AI assistant to "create a Kubernetes cluster with 3 nodes" instead of writing API calls
-- **Compact default discovery** - four tools covering 50 services, with 721 callable operations and six unavailable legacy IDs
+- **Compact default discovery** - four tools covering 50 services, with 753 callable operations and six unavailable legacy IDs
 - **Zero state** - Pure proxy to Scaleway APIs; no data stored, no side effects beyond what you request
 - **Type-safe** - Every input validated with Zod schemas before reaching Scaleway
 
@@ -256,10 +256,14 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 ### Compute
 
 <details>
-<summary><strong>Instances</strong> (20 tools) - Virtual machine instances</summary>
+<summary><strong>Instances</strong> (24 tools) - Virtual machines and dedicated pools</summary>
 
 | Tool | Description |
 |------|-------------|
+| `scaleway_instances_list_dedicated_pools` | List dedicated pools by organization and zone |
+| `scaleway_instances_get_dedicated_pool` | Get a pool and its physical hosts |
+| `scaleway_instances_list_dedicated_pool_server_types` | List server types and available slots in a pool |
+| `scaleway_instances_update_dedicated_pool` | Update a pool name or replace its tags |
 | `scaleway_instances_list_servers` | List Instance servers in a zone with optional filtering by name, tags, state, and project |
 | `scaleway_instances_get_server` | Get details of a specific Instance server by its ID and zone |
 | `scaleway_instances_create_server` | Create a new Instance server with the specified type, image, and configuration |
@@ -284,7 +288,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 </details>
 
 <details>
-<summary><strong>Elastic Metal</strong> (18 tools) - Dedicated bare metal servers</summary>
+<summary><strong>Elastic Metal</strong> (20 tools) - Dedicated bare metal servers</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -296,6 +300,8 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_elastic_metal_reboot_server` | Reboot a server |
 | `scaleway_elastic_metal_start_server` | Start a stopped server |
 | `scaleway_elastic_metal_stop_server` | Stop a running server |
+| `scaleway_elastic_metal_update_server_commitment` | Enable or disable automatic renewal of an existing commitment. Enabling renewal can extend charges. |
+| `scaleway_elastic_metal_upgrade_server_commitment` | Start or upgrade a commitment. The selected term can incur charges. |
 | `scaleway_elastic_metal_list_offers` | List available server offers in a zone |
 | `scaleway_elastic_metal_list_oss` | List available operating systems |
 | `scaleway_elastic_metal_get_bmc_access` | Get BMC access credentials (time-limited) |
@@ -356,7 +362,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 </details>
 
 <details>
-<summary><strong>Autoscaling</strong> (15 tools) - Instance autoscaling groups (v1alpha2)</summary>
+<summary><strong>Autoscaling</strong> (16 tools) - Instance autoscaling groups (v1alpha2)</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -364,6 +370,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_autoscaling_get_instance_group` | Get an autoscaling group (status, sizes, scaling policy, LB config, open alerts) |
 | `scaleway_autoscaling_create_instance_group` | Create an autoscaling group from an Instance template with an embedded scaling policy |
 | `scaleway_autoscaling_update_instance_group` | Update an autoscaling group (name, tags, template, scaling policy, LB config) |
+| `scaleway_autoscaling_refresh_instance_group` | Disruptive write that replaces all instances in a group using its current template and returns the group state |
 | `scaleway_autoscaling_delete_instance_group` | Delete an autoscaling group and its managed Instances |
 | `scaleway_autoscaling_list_instance_group_events` | List group logs (deprecated upstream). Use Cockpit for logs. |
 | `scaleway_autoscaling_list_instance_group_servers` | List the Instances currently managed by an autoscaling group |
@@ -422,7 +429,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 </details>
 
 <details>
-<summary><strong>File Storage</strong> (6 tools) - Managed NFS file systems</summary>
+<summary><strong>File Storage</strong> (11 tools) - Managed NFS file systems and regional snapshots in fr-par</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -432,6 +439,11 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_file_storage_update_filesystem` | Update a file system (rename, resize, or replace tags) |
 | `scaleway_file_storage_delete_filesystem` | Delete a detached file system |
 | `scaleway_file_storage_list_attachments` | List attachments (file system to resource links) |
+| `scaleway_file_storage_list_snapshots` | List regional snapshots by project or organization |
+| `scaleway_file_storage_get_snapshot` | Inspect a snapshot and its status |
+| `scaleway_file_storage_create_snapshot` | Snapshot an available file system |
+| `scaleway_file_storage_update_snapshot` | Rename a snapshot or replace tags |
+| `scaleway_file_storage_delete_snapshot` | Delete a snapshot and return its current status |
 
 </details>
 
@@ -605,11 +617,14 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 </details>
 
 <details>
-<summary><strong>Load Balancer</strong> (31 tools) - Managed load balancing</summary>
+<summary><strong>Load Balancer</strong> (34 tools) - Managed load balancing</summary>
 
 | Tool | Description |
 |------|-------------|
 | `scaleway_lb_list_lbs` | List load balancers in a zone |
+| `scaleway_lb_list_failover_groups` | List regional IP failover groups and active peers |
+| `scaleway_lb_attach_ipam_ip` | Attach public IPAM addresses for LB traffic |
+| `scaleway_lb_move_regional_ipam_ip` | Redirect regional IP traffic to a target LB |
 | `scaleway_lb_get_lb` | Get a specific load balancer |
 | `scaleway_lb_create_lb` | Create a new load balancer |
 | `scaleway_lb_update_lb` | Update a load balancer |
@@ -699,13 +714,13 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 </details>
 
 <details>
-<summary><strong>Domain Registrar</strong> (14 tools) - Domain registration</summary>
+<summary><strong>Domain Registrar</strong> (15 tools) - Domain registration</summary>
 
 | Tool | Description |
 |------|-------------|
 | `scaleway_domain_registrar_list_domains` | List all domains |
 | `scaleway_domain_registrar_get_domain` | Get domain details |
-| `scaleway_domain_registrar_register_domain` | Register a new domain (contacts created inline) |
+| `scaleway_domain_registrar_register_domain` | Register a new domain with an owner contact ID |
 | `scaleway_domain_registrar_renew_domain` | Renew a domain |
 | `scaleway_domain_registrar_transfer_domain` | Transfer a domain from another registrar |
 | `scaleway_domain_registrar_update_domain` | Update domain contacts |
@@ -713,6 +728,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_domain_registrar_disable_auto_renew` | Disable auto-renewal |
 | `scaleway_domain_registrar_check_domain_availability` | Check domain availability |
 | `scaleway_domain_registrar_list_contacts` | List registration contacts |
+| `scaleway_domain_registrar_create_contact` | Create a project contact and use its ID for domain registration |
 | `scaleway_domain_registrar_get_contact` | Get contact details |
 | `scaleway_domain_registrar_update_contact` | Update a contact |
 | `scaleway_domain_registrar_list_tlds` | List available TLDs with pricing |
@@ -838,10 +854,11 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 ### Serverless & Containers
 
 <details>
-<summary><strong>Containers</strong> (17 tools) - Serverless containers</summary>
+<summary><strong>Containers</strong> (18 tools) - Serverless containers</summary>
 
 | Tool | Description |
 |------|-------------|
+| `scaleway_containers_get_private_endpoint_ca` | Get the regional private endpoint CA file as base64 |
 | `scaleway_containers_list_namespaces` | List container namespaces |
 | `scaleway_containers_get_namespace` | Get namespace details |
 | `scaleway_containers_create_namespace` | Create a new namespace |
@@ -931,7 +948,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 ### AI & Machine Learning
 
 <details>
-<summary><strong>Inference</strong> (15 tools) - ML model deployment</summary>
+<summary><strong>Inference</strong> (15 catalog entries, 12 callable) - ML model deployment</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -974,7 +991,7 @@ Availability of other settings depends on the model.
 </details>
 
 <details>
-<summary><strong>Cockpit</strong> (22 tools) - Observability & monitoring</summary>
+<summary><strong>Cockpit</strong> (22 catalog entries, 19 callable) - Observability & monitoring</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -1022,7 +1039,7 @@ Availability of other settings depends on the model.
 ### Security & Identity
 
 <details>
-<summary><strong>IAM</strong> (32 tools) - Identity & Access Management</summary>
+<summary><strong>IAM</strong> (33 tools) - Identity & Access Management</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -1038,6 +1055,7 @@ Availability of other settings depends on the model.
 | `scaleway_iam_delete_application` | Delete an application |
 | `scaleway_iam_list_api_keys` | List API keys |
 | `scaleway_iam_get_api_key` | Get API key details |
+| `scaleway_iam_get_scim_token` | Get SCIM token metadata by ID |
 | `scaleway_iam_create_api_key` | Create a new API key |
 | `scaleway_iam_update_api_key` | Update an API key |
 | `scaleway_iam_delete_api_key` | Delete an API key |
@@ -1086,7 +1104,7 @@ Availability of other settings depends on the model.
 </details>
 
 <details>
-<summary><strong>Key Manager</strong> (15 tools) - Cryptographic key management</summary>
+<summary><strong>Key Manager</strong> (16 tools) - Cryptographic key management</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -1105,11 +1123,12 @@ Availability of other settings depends on the model.
 | `scaleway_key_manager_encrypt` | Encrypt data (max 64KB) |
 | `scaleway_key_manager_decrypt` | Decrypt ciphertext |
 | `scaleway_key_manager_generate_data_key` | Generate a data encryption key |
+| `scaleway_key_manager_generate_key_material_import_parameters` | Generate a public wrapping key and sensitive import token for an external-origin key |
 
 </details>
 
 <details>
-<summary><strong>Audit Trail</strong> (6 tools) - Activity audit logging</summary>
+<summary><strong>Audit Trail</strong> (10 tools) - Activity audit logging</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -1118,6 +1137,10 @@ Availability of other settings depends on the model.
 | `scaleway_audit_trail_list_export_jobs` | List export jobs (scheduled event exports to Object Storage) |
 | `scaleway_audit_trail_create_export_job` | Create an export job to a Scaleway Object Storage bucket |
 | `scaleway_audit_trail_delete_export_job` | Delete an export job |
+| `scaleway_audit_trail_list_custom_alert_rule_fields` | List CEL fields and supported operators for an organization’s custom Audit Trail alerts |
+| `scaleway_audit_trail_get_custom_alert_rule` | Inspect a custom Audit Trail alert rule by ID |
+| `scaleway_audit_trail_get_trail` | Read an organization’s regional Audit Trail and its Cockpit destination |
+| `scaleway_audit_trail_update_trail` | Set the Cockpit project for regional Audit Trail events or clear it to disable forwarding |
 | `scaleway_audit_trail_test_custom_alert_rule` | Test a custom alert rule against supplied event data |
 
 </details>
@@ -1197,7 +1220,7 @@ Availability of other settings depends on the model.
 </details>
 
 <details>
-<summary><strong>Mailbox</strong> (16 tools) - Managed email mailboxes</summary>
+<summary><strong>Mailbox</strong> (23 tools) - Managed email mailboxes</summary>
 
 | Tool | Description |
 |------|-------------|
@@ -1217,6 +1240,13 @@ Availability of other settings depends on the model.
 | `scaleway_mailbox_list_aliases` | List aliases with optional filters |
 | `scaleway_mailbox_get_alias` | Get details of a specific alias |
 | `scaleway_mailbox_delete_alias` | Delete an email alias |
+| `scaleway_mailbox_create_forwarding` | Create a forwarding destination for a mailbox |
+| `scaleway_mailbox_list_forwardings` | List forwarding destinations by project or organization, optionally filtered by mailbox and status |
+| `scaleway_mailbox_get_forwarding` | Get a forwarding destination by forwarding ID |
+| `scaleway_mailbox_update_forwarding` | Update the destination email by forwarding ID |
+| `scaleway_mailbox_delete_forwarding` | Remove a forwarding destination by forwarding ID |
+| `scaleway_mailbox_get_mailbox_forwarding` | Get forwarding and local copy settings for a mailbox |
+| `scaleway_mailbox_update_mailbox_forwarding` | Update forwarding and local copy settings independently for a mailbox |
 
 </details>
 
@@ -1353,13 +1383,15 @@ Availability of other settings depends on the model.
 </details>
 
 <details>
-<summary><strong>Billing</strong> (6 tools) - Invoices, consumption, and FinOps</summary>
+<summary><strong>Billing</strong> (8 tools) - Invoices, consumption, and FinOps</summary>
 
 | Tool | Description |
 |------|-------------|
 | `scaleway_billing_list_consumptions` | List consumption data |
 | `scaleway_billing_list_charges` | List FinOps charges with per-resource, fine-grained time granularity |
 | `scaleway_billing_list_invoices` | List invoices |
+| `scaleway_billing_list_invoice_lines` | List billed quantities, prices and untaxed amounts for an invoice |
+| `scaleway_billing_list_discount_lines` | List discounts for an invoice, linked to its invoice lines |
 | `scaleway_billing_get_invoice` | Get invoice details |
 | `scaleway_billing_download_invoice` | Download invoice as PDF |
 | `scaleway_billing_list_discounts` | List active discounts |
@@ -1415,6 +1447,10 @@ By default, the server advertises four tools instead of the whole operation cata
 | `scaleway_read` | Execute a permitted read operation. Sensitive data and IAM permissions still apply. |
 | `scaleway_call` | Execute any allowed operation, including destructive mutations. |
 
+Pass only `op` and optional `params` to `scaleway_read` and `scaleway_call`.
+Put every operation argument inside `params`. Extra top-level fields cause a
+validation error before any request reaches Scaleway.
+
 Operation IDs are the legacy tool name without its `scaleway_` prefix. For example:
 
 ```json
@@ -1464,8 +1500,8 @@ Six legacy operations are temporarily unavailable because their current wire con
 could not be verified: Cockpit get/activate/deactivate and Inference standalone EULA
 acceptance, deployment events and endpoint listing. Search/describe expose an
 `availability` record with reasons, source links and migration guidance. Their identifiers
-remain callable for compatibility but return a local 501 before any cloud request;
-flat descriptions carry the same restriction. Jev and local routing exclude them from
+remain discoverable for compatibility and return a local 501 before any cloud request.
+Flat descriptions carry the same restriction. Jev and local routing exclude them from
 suggestions. This is a verification blocker, not evidence that Scaleway retired them.
 
 ### Upstream contracts and 0.5.0 migration

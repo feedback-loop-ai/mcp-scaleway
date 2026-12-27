@@ -18,6 +18,8 @@ import {
 	handleSetServerPrivateNetworks,
 	handleStartServer,
 	handleStopServer,
+	handleUpdateServerCommitment,
+	handleUpgradeServerCommitment,
 } from "./handlers.js";
 import {
 	AddServerPrivateNetworkInput,
@@ -38,6 +40,8 @@ import {
 	SetServerPrivateNetworksInput,
 	StartServerInput,
 	StopServerInput,
+	UpdateServerCommitmentInput,
+	UpgradeServerCommitmentInput,
 } from "./types.js";
 
 export function registerElasticMetalTools(server: McpServer): void {
@@ -53,6 +57,20 @@ export function registerElasticMetalTools(server: McpServer): void {
 		"Get detailed information about a specific Elastic Metal server",
 		GetServerInput.shape,
 		handleGetServer,
+	);
+
+	server.tool(
+		"scaleway_elastic_metal_update_server_commitment",
+		"Enable or disable automatic renewal of an existing Elastic Metal server commitment. Enabling renewal can extend charges beyond the current term.",
+		UpdateServerCommitmentInput.shape,
+		handleUpdateServerCommitment,
+	);
+
+	server.tool(
+		"scaleway_elastic_metal_upgrade_server_commitment",
+		"Start or upgrade an Elastic Metal server commitment. This can incur charges for the selected term.",
+		UpgradeServerCommitmentInput.shape,
+		handleUpgradeServerCommitment,
 	);
 
 	server.tool(

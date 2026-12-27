@@ -211,9 +211,46 @@ The MCP `resourceType` filter maps to the `resource_type` query parameter. It ac
 ## Not exposed by the MCP server (see spec Out of Scope)
 
 The MCP server omits `authentication-events`, `system-events`, `combined-events`,
-`last-events-overview`, alert rule management (including `custom-alert-rule-fields` and
-`custom-alert-rules/{custom_alert_rule_id}`), and trail configuration
-(`GET` and `PATCH` on `trails/{organization_id}`). See `specs/052-audit-trail/spec.md`.
+`last-events-overview` and alert rule lifecycle management. See `specs/052-audit-trail/spec.md`.
+
+## Custom alert inspection and trail forwarding
+
+Issue #86 uses the [official Go SDK at 38737a87b19ff8b28890d249267979fbbcd2b663](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/audit_trail/v1alpha1/audit_trail_sdk.go)
+(SHA-256 `bf8bd92bbab5dca5646f4402035d650fb2d3e374276dc01353f08bfcafb70b0b`).
+The [converted mirror snapshot](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs)
+(SHA-256 `9069c38d9d89c7288e63f7486672e27ce01cdfefc7d0018ae4e6764519aa0d1f`) provides supporting route evidence.
+These offline sources establish the contracts. Live availability remains unverified.
+
+All four operations accept only `fr-par` and `nl-ams` as listed in the SDK’s [Regions method](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/audit_trail/v1alpha1/audit_trail_sdk.go#L2979). They use the regional base URL, organization permissions and authentication above. They return JSON on success and use the shared error codes above. None accepts pagination parameters. The [MCP inputs](../../086-audit-trail-forwarding/contracts/audit-trail.md) require explicit IDs.
+
+### List custom alert rule fields
+
+`GET /custom-alert-rule-fields?organization_id={organization_id}` — `scaleway_audit_trail_list_custom_alert_rule_fields`.
+Send the organization UUID in the query. The response is `{ fields: Field[], total_count: uint64 }`.
+Each field has a CEL `name`, a `type` (field_type_string, field_type_int or unknown_field_type) and exactly one non-null operator group with an `operators` array. The [SDK field definition](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/audit_trail/v1alpha1/audit_trail_sdk.go#L2292) requires one pointer. The inactive group may be omitted or explicitly `null` as permitted by the converted mirror.
+
+- `string_operators` supports string_contains, string_matches, string_starts_with, string_ends_with, string_equal, string_not_equal and unknown_string_operator.
+- `int_operators` supports int_equal, int_not_equal, int_less_than_or_equal, int_less_than, int_greater_than_or_equal, int_greater_than and unknown_int_operator.
+
+### Get custom alert rule
+
+`GET /custom-alert-rules/{custom_alert_rule_id}` — `scaleway_audit_trail_get_custom_alert_rule`.
+Use the rule UUID in the path. CustomAlertRule returns string fields `id`, `srn`, `name`, `query` (CEL) and `region`, nullable `description`, nullable duration `evaluation_window`, uint32 `occurrences`, nullable RFC3339 `created_at` and `updated_at`, plus these enums.
+
+- `status` allows unknown_status, enabled, disabled, enabling or disabling.
+- `severity` allows unknown_severity, info, error, warning or critical.
+
+### Get trail
+
+`GET /trails/{organization_id}` — `scaleway_audit_trail_get_trail`.
+Use the organization UUID in the path. Trail returns `{ organization_id: string, cockpit: { target_project_id: string } | null }`. A null or absent destination indicates disabled forwarding.
+
+### Update trail
+
+`PATCH /trails/{organization_id}` — `scaleway_audit_trail_update_trail`.
+Use the organization UUID in the path and send JSON. Setting forwarding sends `{"cockpit":{"target_project_id":"<project UUID>"}}`. Clearing sends `{"cockpit":null}`. The SDK also disables forwarding when `cockpit` is omitted, so the MCP tool requires an explicit action. The response is the updated Trail.
+
+Contract proof lives in `tests/contract/transport/current-capabilities.transport.test.ts` and the generated catalog tests.
 
 ## Test custom alert rule — `scaleway_audit_trail_test_custom_alert_rule` (2026-09-19)
 

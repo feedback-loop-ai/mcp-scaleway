@@ -2,6 +2,8 @@ import type { Client } from "@scaleway/sdk-client";
 import { z } from "zod";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { requireExactlyOne, requiredOrganizationId } from "../../shared/request-defaults.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
+import { IamScimToken } from "./types.js";
 import type {
 	AddGroupMemberInput,
 	CreateApiKeyInput,
@@ -20,6 +22,7 @@ import type {
 	GetApplicationInput,
 	GetGroupInput,
 	GetPolicyInput,
+	GetScimTokenInput,
 	GetUserInput,
 	ListApiKeysInput,
 	ListApplicationsInput,
@@ -286,6 +289,39 @@ export async function handleDeleteApiKey(client: Client, input: DeleteApiKeyInpu
 		return jsonResponse({ message: "API key deleted successfully" });
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+// ── SCIM Tokens ──────────────────────────────────────────────────
+
+export async function handleGetScimToken(client: Client, input: GetScimTokenInput) {
+	try {
+		const data = await client.fetch<unknown>({
+			method: "GET",
+			path: `${IAM_API}/scim-tokens/${input.scim_token_id}`,
+		});
+		const token = IamScimToken.safeParse(data);
+		if (
+			!token.success ||
+			token.data.id !== input.scim_token_id ||
+			!token.data.srn.endsWith(`/scim-tokens/${input.scim_token_id}`)
+		) {
+			return formatErrorResponse({
+				type: "server_error",
+				statusCode: 502,
+				message: "Invalid IAM SCIM token metadata.",
+			});
+		}
+		return jsonResponse(token.data);
+	} catch (error) {
+		const mapped = mapScalewayError(error);
+		return formatErrorResponse({
+			...mapped,
+			message: upstreamFailureMessage(
+				error,
+				`IAM SCIM token lookup failed (HTTP ${mapped.statusCode}). Check the token ID and IAM permissions.`,
+			),
+		});
 	}
 }
 

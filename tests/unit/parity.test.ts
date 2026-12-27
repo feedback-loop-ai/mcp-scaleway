@@ -36,11 +36,8 @@ const matrix: ParityMatrix = JSON.parse(
 
 function registeredToolNames(): string[] {
 	const names: string[] = [];
-	const server = {
-		tool: (name: string) => {
-			names.push(name);
-		},
-	} as unknown as McpServer;
+	const record = (name: string) => names.push(name);
+	const server = { tool: record, registerTool: record } as unknown as McpServer;
 	registerAllTools(server);
 	return names;
 }

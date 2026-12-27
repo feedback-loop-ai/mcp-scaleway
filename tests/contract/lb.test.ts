@@ -11,6 +11,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
 	handleAddBackendServers,
+	handleAttachIpamIp,
 	handleCreateBackend,
 	handleCreateCertificate,
 	handleCreateFrontend,
@@ -29,11 +30,13 @@ import {
 	handleGetRoute,
 	handleListBackends,
 	handleListCertificates,
+	handleListFailoverGroups,
 	handleListFrontends,
 	handleListLbTypes,
 	handleListLbs,
 	handleListRoutes,
 	handleMigrateLb,
+	handleMoveRegionalIpamIp,
 	handleRemoveBackendServers,
 	handleSetBackendServers,
 	handleUpdateBackend,
@@ -80,10 +83,50 @@ describe("lb contract tests", () => {
 	// ─── Tool registration contract ─────────────────────────────────────────
 
 	describe("tool registration", () => {
-		it("registers all 28 LB tools on the MCP server", () => {
+		it("registers all 34 LB tools on the MCP server", () => {
 			const server = new McpServer({ name: "test", version: "0.0.1" });
 			expect(() => registerLbTools(server)).not.toThrow();
 		});
+	});
+
+	// specs/scaleway-api/lb/api-reference.md#failover-groups-and-public-ipam
+	it("GET /lb/v1/zones/{zone}/failover-groups defaults to the configured project and zone", async () => {
+		mockFetch.mockResolvedValue({ failover_groups: [], total_count: 0 });
+		const result = await handleListFailoverGroups({});
+		const request = mockFetch.mock.calls[0][0];
+		expect(request.path).toBe("/lb/v1/zones/fr-par-1/failover-groups");
+		expect(Object.fromEntries(request.urlParams)).toEqual({
+			project_id: "00000000-0000-0000-0000-000000000001",
+			page: "1",
+			page_size: "50",
+		});
+		expect(JSON.parse(result.content[0].text)).toEqual({
+			items: [],
+			totalCount: 0,
+			page: 1,
+			pageSize: 50,
+		});
+	});
+
+	it("POST /lb/v1/zones/{zone}/lbs/{lb_id}/attach-ipam-ip returns the LB", async () => {
+		const lb = { id: UUID, ipam_ips: [{ id: UUID2 }] };
+		mockFetch.mockResolvedValue(lb);
+		const result = await handleAttachIpamIp({
+			zone: "fr-par-1",
+			lb_id: UUID,
+			ipam_ip_ids: [UUID2],
+		});
+		expect(JSON.parse(result.content[0].text)).toEqual(lb);
+	});
+
+	it("POST /lb/v1/zones/{zone}/lbs/{lb_id}/move-regional-ipam-ip acknowledges empty success", async () => {
+		mockFetch.mockResolvedValue(undefined);
+		const result = await handleMoveRegionalIpamIp({
+			zone: "fr-par-1",
+			lb_id: UUID,
+			ipam_id: UUID2,
+		});
+		expect(JSON.parse(result.content[0].text)).toEqual({ success: true });
 	});
 
 	// ─── LB CRUD endpoints ─────────────────────────────────────────────────

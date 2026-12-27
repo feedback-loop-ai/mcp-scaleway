@@ -1,8 +1,12 @@
 import type { Client } from "@scaleway/sdk-client";
 import { KeyManagerv1alpha1 } from "@scaleway/sdk-key-manager";
-import type { z } from "zod";
+import { z } from "zod";
+import { type ScalewayConfig, loadAuthConfig } from "../../shared/auth.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { UpstreamResponseError, upstreamFailureMessage } from "../../shared/response-validation.js";
+import { guardedFetch } from "../../shared/route-guard.js";
+import { GenerateKeyMaterialImportParametersInput } from "./types.js";
 import type {
 	CreateKeyInput,
 	DecryptInput,
@@ -42,6 +46,85 @@ export async function handleListKeyRotations(
 		);
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
+	}
+}
+
+const ImportParametersResponse = z.object({
+	key_id: z.string().uuid(),
+	public_key: z.string().min(1).base64(),
+	import_token: z.string().min(1).base64(),
+});
+
+const importParameterErrors: Record<number, string> = {
+	400: "Check that the key has external origin and the wrapping algorithm is supported.",
+	401: "Check the Scaleway API credentials.",
+	403: "Check IAM permissions to generate import parameters for this key.",
+	404: "Check the key ID and region.",
+	429: "Wait before requesting import parameters again.",
+	502: "Scaleway returned an invalid response for the requested key.",
+	503: "Check Key Manager service availability before retrying.",
+};
+
+export async function handleGenerateKeyMaterialImportParameters(
+	input: z.infer<typeof GenerateKeyMaterialImportParametersInput>,
+) {
+	let config: ScalewayConfig;
+	try {
+		config = loadAuthConfig();
+	} catch {
+		return formatErrorResponse({
+			type: "server_error",
+			statusCode: 500,
+			message:
+				"Check the server configuration for SCW_ACCESS_KEY, SCW_SECRET_KEY and SCW_DEFAULT_PROJECT_ID.",
+		});
+	}
+
+	try {
+		const resolved = GenerateKeyMaterialImportParametersInput.required({
+			region: true,
+		}).safeParse({
+			...input,
+			region: input.region ?? config.defaultRegion,
+		});
+		if (!resolved.success) {
+			return formatErrorResponse({
+				type: "server_error",
+				statusCode: 500,
+				message: "Check SCW_DEFAULT_REGION or specify a supported Key Manager region.",
+			});
+		}
+		const { keyId, region, wrappingAlgorithm } = resolved.data;
+		// SDK debug logging dumps response bodies before the key ID can be checked.
+		const url = `https://api.scaleway.com/key-manager/v1alpha1/regions/${region}/keys/${keyId}/import-parameters`;
+		const response = await guardedFetch(
+			new Request(url, {
+				method: "POST",
+				headers: { "Content-Type": "application/json", "X-Auth-Token": config.secretKey },
+				body: JSON.stringify({ wrapping_algorithm: wrappingAlgorithm }),
+				redirect: "error",
+			}),
+		);
+		if (!response.ok) {
+			throw Object.assign(new Error("Key Manager request failed"), { status: response.status });
+		}
+		const parameters = ImportParametersResponse.safeParse(await response.json());
+		if (!parameters.success || parameters.data.key_id.toLowerCase() !== keyId.toLowerCase()) {
+			throw new UpstreamResponseError("invalid_schema");
+		}
+		return formatSuccess(parameters.data);
+	} catch (error) {
+		// Transport exceptions can contain sensitive data. Use only the status and category.
+		const { statusCode, type } = mapScalewayError(error);
+		return formatErrorResponse({
+			statusCode,
+			type,
+			message: upstreamFailureMessage(
+				error,
+				importParameterErrors[statusCode] ??
+					"Check network connectivity to Scaleway and Key Manager service availability before retrying.",
+			),
+		});
 	}
 }
 

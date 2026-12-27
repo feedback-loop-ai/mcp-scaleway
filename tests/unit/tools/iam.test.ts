@@ -411,6 +411,25 @@ describe("iam handlers", () => {
 		});
 	});
 
+	describe("handleGetScimToken", () => {
+		it("rejects malformed metadata even without the SDK response interceptor", async () => {
+			mockClient.fetch.mockResolvedValue({
+				id: "token-1",
+				scim_id: " ",
+				srn: "srn://iam.example/scim-tokens/token-1",
+				created_at: null,
+				expires_at: null,
+				secret: "private-value",
+			});
+			const result = await handlersModule.handleGetScimToken(mockClient as never, {
+				scim_token_id: "token-1",
+			});
+			expect("isError" in result && result.isError).toBe(true);
+			expect(JSON.parse(result.content[0].text)).toMatchObject({ error: { statusCode: 502 } });
+			expect(result.content[0].text).not.toContain("private-value");
+		});
+	});
+
 	describe("handleGetPolicy", () => {
 		it("returns policy on success", async () => {
 			mockClient.fetch.mockResolvedValue({ id: "pol-1", name: "admin" });

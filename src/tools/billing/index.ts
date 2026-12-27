@@ -7,6 +7,7 @@ import {
 	handleListCharges,
 	handleListConsumptions,
 	handleListDiscounts,
+	handleListInvoiceLines,
 	handleListInvoices,
 } from "./handlers.js";
 import {
@@ -15,6 +16,7 @@ import {
 	ListChargesParams,
 	ListConsumptionsParams,
 	ListDiscountsParams,
+	ListInvoiceLinesParams,
 	ListInvoicesParams,
 } from "./types.js";
 
@@ -52,6 +54,30 @@ export function registerBillingTools(server: McpServer): void {
 			const client = createScalewayClient(config);
 			const parsed = GetInvoiceParams.parse(params);
 			return handleGetInvoice(client, parsed);
+		},
+	);
+
+	server.tool(
+		"scaleway_billing_list_discount_lines",
+		"List discount lines for one Scaleway invoice. Returns each discount origin and value with the invoice line ID it applies to.",
+		ListInvoiceLinesParams.shape,
+		async (params) => {
+			const config = loadAuthConfig();
+			const client = createScalewayClient(config);
+			const parsed = ListInvoiceLinesParams.parse(params);
+			return handleListInvoiceLines(client, parsed, "discount-lines");
+		},
+	);
+
+	server.tool(
+		"scaleway_billing_list_invoice_lines",
+		"List invoice lines for one Scaleway invoice. Returns product, resource, quantity, unit price and untaxed value for each line.",
+		ListInvoiceLinesParams.shape,
+		async (params) => {
+			const config = loadAuthConfig();
+			const client = createScalewayClient(config);
+			const parsed = ListInvoiceLinesParams.parse(params);
+			return handleListInvoiceLines(client, parsed, "lines");
 		},
 	);
 

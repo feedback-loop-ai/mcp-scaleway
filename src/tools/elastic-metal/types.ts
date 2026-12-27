@@ -19,6 +19,29 @@ export const GetServerInput = z.object({
 });
 export type GetServerInput = z.infer<typeof GetServerInput>;
 
+const CommitmentTarget = GetServerInput.extend({
+	zone: z
+		.enum(["fr-par-1", "fr-par-2", "nl-ams-1", "nl-ams-2", "pl-waw-2", "pl-waw-3"])
+		.describe("Zone of the server"),
+});
+
+// Both MCP entry points parse the registered shape before invoking the handler.
+export const UpdateServerCommitmentInput = CommitmentTarget.extend({
+	period: z.never().optional().describe("Omit period when changing renewal"),
+	auto_renewal: z
+		.boolean()
+		.describe("Enable or disable automatic renewal of the existing commitment"),
+});
+export type UpdateServerCommitmentInput = z.infer<typeof UpdateServerCommitmentInput>;
+
+export const UpgradeServerCommitmentInput = CommitmentTarget.extend({
+	auto_renewal: z.never().optional().describe("Omit auto_renewal when changing the term"),
+	period: z
+		.enum(["one_month", "six_months", "one_year", "two_years", "three_years"])
+		.describe("Commitment term to start or upgrade to"),
+});
+export type UpgradeServerCommitmentInput = z.infer<typeof UpgradeServerCommitmentInput>;
+
 export const CreateServerInput = z.object({
 	zone: ScalewayZone.describe("Zone to create the server in"),
 	offer_id: z.string().describe("Offer ID for the server configuration"),

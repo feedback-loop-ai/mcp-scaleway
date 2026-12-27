@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
 	handleCheckDomainAvailability,
+	handleCreateContact,
 	handleDisableAutoRenew,
 	handleEnableAutoRenew,
 	handleGetContact,
@@ -17,6 +18,7 @@ import {
 } from "./handlers.js";
 import {
 	CheckDomainAvailabilityInput,
+	CreateContactInput,
 	DisableAutoRenewInput,
 	EnableAutoRenewInput,
 	GetContactInput,
@@ -105,6 +107,16 @@ export function registerDomainRegistrarTools(server: McpServer): void {
 		"List all domain registration contacts with pagination and filtering",
 		ListContactsInput.shape,
 		async (params) => handleListContacts(ListContactsInput.parse(params)),
+	);
+
+	server.registerTool(
+		"scaleway_domain_registrar_create_contact",
+		{
+			description:
+				"Create a project contact for domain registration. Use its ID as owner_contact_id.",
+			inputSchema: CreateContactInput,
+		},
+		async (params) => handleCreateContact(CreateContactInput.parse(params)),
 	);
 
 	server.tool(

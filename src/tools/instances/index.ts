@@ -11,15 +11,19 @@ import {
 	handleDeleteServer,
 	handleDeleteSnapshot,
 	handleDeleteVolume,
+	handleGetDedicatedPool,
 	handleGetSecurityGroup,
 	handleGetServer,
 	handleGetVolume,
+	handleListDedicatedPoolServerTypes,
+	handleListDedicatedPools,
 	handleListIps,
 	handleListSecurityGroups,
 	handleListServers,
 	handleListSnapshots,
 	handleListVolumes,
 	handleServerAction,
+	handleUpdateDedicatedPool,
 } from "./handlers.js";
 import {
 	AttachIpInput,
@@ -33,18 +37,53 @@ import {
 	DeleteServerInput,
 	DeleteSnapshotInput,
 	DeleteVolumeInput,
+	GetDedicatedPoolInput,
 	GetSecurityGroupInput,
 	GetServerInput,
 	GetVolumeInput,
+	ListDedicatedPoolServerTypesInput,
+	ListDedicatedPoolsInput,
 	ListIpsInput,
 	ListSecurityGroupsInput,
 	ListServersInput,
 	ListSnapshotsInput,
 	ListVolumesInput,
 	ServerActionInput,
+	UpdateDedicatedPoolInput,
 } from "./types.js";
 
 export function registerInstancesTools(server: McpServer): void {
+	// ── Dedicated pools (v2alpha1) ──
+
+	server.tool(
+		"scaleway_instances_list_dedicated_pools",
+		"List dedicated pools for an organization in a zone. For example, sort by updated_at_desc and pass next_page_token as page_token to find the next pool.",
+		ListDedicatedPoolsInput.shape,
+		async (params) => handleListDedicatedPools(ListDedicatedPoolsInput.parse(params)),
+	);
+
+	server.tool(
+		"scaleway_instances_get_dedicated_pool",
+		"Get a dedicated pool and its physical hosts by dedicated_pool_id and zone, e.g. fr-par-1.",
+		GetDedicatedPoolInput.shape,
+		async (params) => handleGetDedicatedPool(GetDedicatedPoolInput.parse(params)),
+	);
+
+	server.tool(
+		"scaleway_instances_list_dedicated_pool_server_types",
+		"List server types and available slots in a dedicated pool. For example, request page_size 10 and pass next_page_token as page_token to continue.",
+		ListDedicatedPoolServerTypesInput.shape,
+		async (params) =>
+			handleListDedicatedPoolServerTypes(ListDedicatedPoolServerTypesInput.parse(params)),
+	);
+
+	server.tool(
+		"scaleway_instances_update_dedicated_pool",
+		"Rename a dedicated pool, replace its tags, or both. For example, send tags: [] to clear tags while preserving the name.",
+		UpdateDedicatedPoolInput.shape,
+		async (params) => handleUpdateDedicatedPool(UpdateDedicatedPoolInput.parse(params)),
+	);
+
 	// ── Server Tools ──
 
 	server.tool(

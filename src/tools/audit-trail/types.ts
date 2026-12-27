@@ -355,3 +355,43 @@ export const DeleteAuditTrailExportJobParams = z.object({
 	exportJobId: z.string().uuid().describe("ID of the export job to delete"),
 });
 export type DeleteAuditTrailExportJobParams = z.infer<typeof DeleteAuditTrailExportJobParams>;
+
+const AuditTrailRegion = z.enum(["fr-par", "nl-ams"]);
+
+const organizationTrail = z
+	.object({
+		region: AuditTrailRegion.describe("Audit Trail region (fr-par or nl-ams)"),
+		organizationId: z.string().uuid().describe("Organization ID"),
+	})
+	.strict();
+
+export const ListAuditTrailCustomAlertRuleFieldsParams = organizationTrail;
+export type ListAuditTrailCustomAlertRuleFieldsParams = z.infer<
+	typeof ListAuditTrailCustomAlertRuleFieldsParams
+>;
+
+export const GetAuditTrailCustomAlertRuleParams = z
+	.object({
+		region: AuditTrailRegion.describe("Region of the custom alert rule"),
+		customAlertRuleId: z.string().uuid().describe("Custom alert rule ID"),
+	})
+	.strict();
+export type GetAuditTrailCustomAlertRuleParams = z.infer<typeof GetAuditTrailCustomAlertRuleParams>;
+
+export const GetAuditTrailParams = organizationTrail;
+export type GetAuditTrailParams = z.infer<typeof GetAuditTrailParams>;
+
+export const UpdateAuditTrailParams = organizationTrail.extend({
+	forwarding: z
+		.union([
+			z
+				.object({
+					action: z.literal("set"),
+					targetProjectId: z.string().uuid().describe("Cockpit target project ID"),
+				})
+				.strict(),
+			z.object({ action: z.literal("clear") }).strict(),
+		])
+		.describe("Set the Cockpit target project or explicitly clear it to disable forwarding"),
+});
+export type UpdateAuditTrailParams = z.infer<typeof UpdateAuditTrailParams>;

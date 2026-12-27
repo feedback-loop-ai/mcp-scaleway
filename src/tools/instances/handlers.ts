@@ -2,6 +2,7 @@ import type { Client } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import type {
 	AttachIpInput,
 	CreateIpInput,
@@ -14,15 +15,19 @@ import type {
 	DeleteServerInput,
 	DeleteSnapshotInput,
 	DeleteVolumeInput,
+	GetDedicatedPoolInput,
 	GetSecurityGroupInput,
 	GetServerInput,
 	GetVolumeInput,
+	ListDedicatedPoolServerTypesInput,
+	ListDedicatedPoolsInput,
 	ListIpsInput,
 	ListSecurityGroupsInput,
 	ListServersInput,
 	ListSnapshotsInput,
 	ListVolumesInput,
 	ServerActionInput,
+	UpdateDedicatedPoolInput,
 } from "./types.js";
 
 function getClient(): Client {
@@ -422,4 +427,86 @@ export async function handleDeleteSnapshot(input: DeleteSnapshotInput) {
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
 	}
+}
+
+// ── Dedicated pools (v2alpha1) ──
+
+function dedicatedPoolsPath(zone: string) {
+	return `/instance/v2alpha1/zones/${zone}/dedicated-pools`;
+}
+
+async function dedicatedPoolRequest(request: Parameters<Client["fetch"]>[0]) {
+	let client: Client;
+	try {
+		client = getClient();
+	} catch {
+		return formatErrorResponse({
+			type: "server_error",
+			statusCode: 500,
+			message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+		});
+	}
+	try {
+		return successResponse(await client.fetch(request));
+	} catch (error) {
+		const { type, statusCode } = mapScalewayError(error);
+		return formatErrorResponse({
+			type,
+			statusCode,
+			message: upstreamFailureMessage(
+				error,
+				request.method === "PATCH"
+					? "Dedicated pool update unconfirmed. Inspect the pool before retrying."
+					: "Cannot read dedicated pool data. Check the pool, zone and permissions.",
+			),
+		});
+	}
+}
+
+export async function handleListDedicatedPools({ zone, ...query }: ListDedicatedPoolsInput) {
+	return dedicatedPoolRequest({
+		method: "GET",
+		path: dedicatedPoolsPath(zone),
+		urlParams: buildParams(query),
+	});
+}
+
+export async function handleGetDedicatedPool({ zone, dedicated_pool_id }: GetDedicatedPoolInput) {
+	return dedicatedPoolRequest({
+		method: "GET",
+		path: `${dedicatedPoolsPath(zone)}/${dedicated_pool_id}`,
+	});
+}
+
+export async function handleListDedicatedPoolServerTypes({
+	zone,
+	dedicated_pool_id,
+	...query
+}: ListDedicatedPoolServerTypesInput) {
+	return dedicatedPoolRequest({
+		method: "GET",
+		path: `${dedicatedPoolsPath(zone)}/${dedicated_pool_id}/server-types`,
+		urlParams: buildParams(query),
+	});
+}
+
+export async function handleUpdateDedicatedPool({
+	zone,
+	dedicated_pool_id,
+	name,
+	tags,
+}: UpdateDedicatedPoolInput) {
+	if (name === undefined && tags === undefined) {
+		return formatErrorResponse({
+			type: "invalid_input",
+			statusCode: 400,
+			message: "Provide a new pool name, replacement tags, or both.",
+		});
+	}
+	return dedicatedPoolRequest({
+		method: "PATCH",
+		path: `${dedicatedPoolsPath(zone)}/${dedicated_pool_id}`,
+		headers: { "Content-Type": "application/json" },
+		body: JSON.stringify({ name, tags }),
+	});
 }

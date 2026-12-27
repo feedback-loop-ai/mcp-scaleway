@@ -9,7 +9,7 @@
 Base URL: `https://api.scaleway.com/key-manager/v1alpha1/regions/{region}`
 
 Key Manager (KMS) manages cryptographic keys and performs encrypt/decrypt/data-key operations. Paths below are
-authoritative from `@scaleway/sdk-key-manager` v1alpha1 (`KeyManagerv1alpha1.API`), which every tool uses.
+based on the official SDKs. The import-parameters contract below uses the Go SDK.
 Explicit regions are limited to `fr-par`, `nl-ams` and `pl-waw`. Omitting the region selects the configured default.
 
 ## Authentication
@@ -167,3 +167,49 @@ Exactly one of:
 - Upstream 204 is normalized to `{ message: "Imported key material deleted", keyId }`.
 
 Contract proof: `tests/contract/transport/current-capabilities.transport.test.ts` verifies SDK serialization, pagination, errors and 204 behavior.
+
+## Generate import parameters — `scaleway_key_manager_generate_key_material_import_parameters` (#95)
+
+`POST /keys/{key_id}/import-parameters` under the regional base URL above.
+Scaleway checks that the existing key has origin `external` and that the caller
+has permission. This operation only generates parameters for a separate import.
+
+| MCP input | HTTP mapping | Constraints |
+| --- | --- | --- |
+| `region` | Path `region` | Optional, defaults to configured region. Use `fr-par`, `nl-ams` or `pl-waw`. |
+| `keyId` | Path `key_id` | Required UUID |
+| `wrappingAlgorithm` | JSON `wrapping_algorithm` | Required. Choose `rsa_oaep_2048_sha256`, `rsa_oaep_3072_sha256` or `rsa_oaep_4096_sha256`. |
+
+Send `X-Auth-Token` and a JSON body containing only `wrapping_algorithm`.
+The SDK's `unknown_wrapping_algorithm` sentinel is rejected locally. There are
+no query parameters or pagination. Use `scaleway_call` or the flat tool.
+
+HTTP 200 returns JSON with `key_id` matching the requested UUID and nonempty
+standard base64 strings `public_key` and `import_token` (Go byte slices).
+The MCP result preserves these three wire names. Keep the entire result confidential.
+Invalid targets or algorithms fail locally. The server maps HTTP errors by status,
+including invalid input (400), denied access (401/403), missing keys (404) and
+rate limits (429). Malformed or mismatched responses fail with 502. Error messages
+and operation traces omit payloads. The guarded HTTP transport keeps these responses
+out of SDK debug logs. A 400 prompts a check of the key origin and algorithm.
+A 403 prompts an IAM permissions check. The offline tests simulate ineligibility with 400.
+
+Missing `SCW_ACCESS_KEY`, `SCW_SECRET_KEY` or `SCW_DEFAULT_PROJECT_ID` produces a
+configuration error (500) before any request. A failed connection (500) prompts
+a connectivity check. HTTP 503 prompts a check of Key Manager service availability
+before retrying. Both MCP surfaces omit exception text and error bodies.
+
+### Evidence reviewed 2026-12-27
+
+- Official Scaleway Go SDK commit `38737a87b19ff8b28890d249267979fbbcd2b663`,
+  SHA-256 `c23a61370101fcba9bae1645e468a91293d7e249d3feabbadc4839c5128057ef`.
+  [Algorithms](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/key_manager/v1alpha1/key_manager_sdk.go#L80),
+  [request and response](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/key_manager/v1alpha1/key_manager_sdk.go#L952),
+  [method and origin requirement](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/key_manager/v1alpha1/key_manager_sdk.go#L2004).
+- The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs)
+  corroborates the path, regions, authentication and HTTP 200 envelope. This
+  supporting snapshot is a third-party conversion. Offline evidence leaves live
+  availability unverified.
+- The [Go SDK projection](../../../scripts/contract-overrides/key-manager-import-parameters.json)
+  adds local required-field and encoding checks. [HTTP and MCP tests](../../../tests/contract/transport/key-manager-import-parameters.test.ts)
+  and the catalog evidence suite exercise this mapping.

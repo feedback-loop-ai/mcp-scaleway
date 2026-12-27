@@ -1,6 +1,7 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import {
 	handleAddBackendServers,
+	handleAttachIpamIp,
 	handleCreateBackend,
 	handleCreateCertificate,
 	handleCreateFrontend,
@@ -19,11 +20,13 @@ import {
 	handleGetRoute,
 	handleListBackends,
 	handleListCertificates,
+	handleListFailoverGroups,
 	handleListFrontends,
 	handleListLbTypes,
 	handleListLbs,
 	handleListRoutes,
 	handleMigrateLb,
+	handleMoveRegionalIpamIp,
 	handleRemoveBackendServers,
 	handleSetBackendServers,
 	handleUpdateBackend,
@@ -34,6 +37,7 @@ import {
 } from "./handlers.js";
 import {
 	AddBackendServersParams,
+	AttachIpamIpParams,
 	CreateBackendParams,
 	CreateCertificateParams,
 	CreateFrontendParams,
@@ -52,11 +56,13 @@ import {
 	GetRouteParams,
 	ListBackendsParams,
 	ListCertificatesParams,
+	ListFailoverGroupsParams,
 	ListFrontendsParams,
 	ListLbTypesParams,
 	ListLbsParams,
 	ListRoutesParams,
 	MigrateLbParams,
+	MoveRegionalIpamIpParams,
 	RemoveBackendServersParams,
 	SetBackendServersParams,
 	UpdateBackendParams,
@@ -74,6 +80,36 @@ export function registerLbTools(server: McpServer): void {
 		"List load balancers in a zone with optional filters",
 		ListLbsParams.shape,
 		handleListLbs,
+	);
+
+	server.registerTool(
+		"scaleway_lb_list_failover_groups",
+		{
+			description:
+				"List zonal failover groups for regional IPAM addresses and identify active load balancers",
+			inputSchema: ListFailoverGroupsParams,
+		},
+		handleListFailoverGroups,
+	);
+
+	server.registerTool(
+		"scaleway_lb_attach_ipam_ip",
+		{
+			description:
+				"Attach public IPAM addresses to a target load balancer for public traffic. A regional address can serve one load balancer per zone",
+			inputSchema: AttachIpamIpParams,
+		},
+		handleAttachIpamIp,
+	);
+
+	server.registerTool(
+		"scaleway_lb_move_regional_ipam_ip",
+		{
+			description:
+				"Move one regional IPAM address to a target load balancer. This redirects traffic from the current active load balancer",
+			inputSchema: MoveRegionalIpamIpParams,
+		},
+		handleMoveRegionalIpamIp,
 	);
 
 	server.tool(

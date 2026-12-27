@@ -11,7 +11,7 @@ import { installCatalogListing } from "../../../src/shared/catalog.js";
 import { connect, fixtureMetadata, fixtureRegistry, result, server } from "./fixtures.js";
 
 describe("operation recorder", () => {
-	it("records every supported operation and keeps exact lookup within immutable filters", () => {
+	it("records every catalog entry and keeps exact lookup within immutable filters", () => {
 		const registry = createOperationRegistry();
 		expect(registry.operations.map((op) => op.tool)).toEqual(operations.map((op) => op.tool));
 		expect(Object.isFrozen(registry)).toBe(true);

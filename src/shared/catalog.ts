@@ -81,9 +81,9 @@ export function projectSchema(schema: Tool["inputSchema"]): Tool["inputSchema"] 
 	return walkSchema(structuredClone(schema)) as Tool["inputSchema"];
 }
 
-export function inputSchemaFor(shape: z.ZodRawShape): Tool["inputSchema"] {
+export function inputSchemaFor(input: z.ZodRawShape | z.AnyZodObject): Tool["inputSchema"] {
 	return projectSchema(
-		zodToJsonSchema(z.object(shape), {
+		zodToJsonSchema(input instanceof z.ZodObject ? input : z.object(input), {
 			target: "jsonSchema7",
 			strictUnions: true,
 			pipeStrategy: "input",

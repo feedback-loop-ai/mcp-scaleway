@@ -3,13 +3,21 @@ import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import type {
 	CreateFileSystemParams,
+	CreateSnapshotParams,
 	DeleteFileSystemParams,
+	DeleteSnapshotParams,
 	GetFileSystemParams,
+	GetSnapshotParams,
 	ListAttachmentsParams,
 	ListFileSystemsParams,
+	ListSnapshotsParams,
+	ListSnapshotsResponse,
+	Snapshot,
 	UpdateFileSystemParams,
+	UpdateSnapshotParams,
 } from "./types.js";
 
 const FILE_API_PREFIX = "/file/v1alpha1/regions";
@@ -164,4 +172,132 @@ export async function handleListAttachments(params: ListAttachmentsParams) {
 	} catch (error) {
 		return formatErrorResponse(mapScalewayError(error));
 	}
+}
+
+// --- Snapshot Handlers ---
+
+async function snapshotRequest(
+	operation: "read" | "write",
+	send: (
+		client: ReturnType<typeof createScalewayClient>,
+		defaultProjectId: string,
+	) => Promise<unknown>,
+) {
+	let client: ReturnType<typeof createScalewayClient>;
+	let defaultProjectId: string;
+	try {
+		const config = loadAuthConfig();
+		client = createScalewayClient(config);
+		defaultProjectId = config.defaultProjectId;
+	} catch {
+		return formatErrorResponse({
+			type: "server_error",
+			statusCode: 500,
+			message:
+				"Cannot initialize the Scaleway client. Check the server's SDK configuration and credentials.",
+		});
+	}
+
+	try {
+		return jsonResponse(await send(client, defaultProjectId));
+	} catch (error) {
+		// Keep the mapped status and type without exposing SDK or transport exception text.
+		const { type, statusCode } = mapScalewayError(error);
+		return formatErrorResponse({
+			type,
+			statusCode,
+			message: upstreamFailureMessage(
+				error,
+				operation === "read"
+					? "Cannot read File Storage snapshots. Check the region, scope, permissions and connection."
+					: "File Storage snapshot write failed. Check the snapshot state before retrying. The write may have taken effect.",
+			),
+		});
+	}
+}
+
+export async function handleListSnapshots(params: ListSnapshotsParams) {
+	if (params.projectId && params.organizationId) {
+		return formatErrorResponse({
+			type: "invalid_input",
+			statusCode: 400,
+			message: "Choose either projectId or organizationId.",
+		});
+	}
+	return snapshotRequest("read", async (client, defaultProjectId) => {
+		const projectId = params.organizationId ? undefined : (params.projectId ?? defaultProjectId);
+		const response = await client.fetch<ListSnapshotsResponse>({
+			method: "GET",
+			path: `${FILE_API_PREFIX}/${params.region}/snapshots`,
+			urlParams: urlParams(
+				["page", params.page],
+				["page_size", params.pageSize],
+				["project_id", projectId],
+				["organization_id", params.organizationId],
+				["filesystem_id", params.filesystemId],
+				["snapshot_ids", params.snapshotIds],
+				["name", params.name],
+				["tags", params.tags],
+				["order_by", params.orderBy],
+			),
+		});
+		return buildPaginatedResponse(
+			response.snapshots,
+			response.total_count,
+			params.page,
+			params.pageSize,
+		);
+	});
+}
+
+export async function handleGetSnapshot(params: GetSnapshotParams) {
+	return snapshotRequest("read", (client) =>
+		client.fetch<Snapshot>({
+			method: "GET",
+			path: `${FILE_API_PREFIX}/${params.region}/snapshots/${params.snapshotId}`,
+		}),
+	);
+}
+
+export async function handleCreateSnapshot(params: CreateSnapshotParams) {
+	return snapshotRequest("write", (client, defaultProjectId) =>
+		client.fetch<Snapshot>({
+			method: "POST",
+			path: `${FILE_API_PREFIX}/${params.region}/snapshots`,
+			body: JSON.stringify({
+				filesystem_id: params.filesystemId,
+				name: params.name,
+				project_id: params.projectId ?? defaultProjectId,
+				tags: params.tags,
+			}),
+			headers: { "Content-Type": "application/json" },
+		}),
+	);
+}
+
+export async function handleUpdateSnapshot(params: UpdateSnapshotParams) {
+	if (params.name === undefined && params.tags === undefined) {
+		return formatErrorResponse({
+			type: "invalid_input",
+			statusCode: 400,
+			message: "Supply a new name, replacement tags, or both.",
+		});
+	}
+	return snapshotRequest("write", (client) =>
+		client.fetch<Snapshot>({
+			method: "PATCH",
+			path: `${FILE_API_PREFIX}/${params.region}/snapshots/${params.snapshotId}`,
+			body: JSON.stringify({ name: params.name, tags: params.tags }),
+			headers: { "Content-Type": "application/json" },
+		}),
+	);
+}
+
+export async function handleDeleteSnapshot(params: DeleteSnapshotParams) {
+	return snapshotRequest("write", (client) =>
+		client.fetch<Snapshot>({
+			method: "DELETE",
+			path: `${FILE_API_PREFIX}/${params.region}/snapshots/${params.snapshotId}`,
+		}),
+	);
 }

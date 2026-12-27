@@ -160,7 +160,7 @@ statement inline; the canonical wording lives here.
 
 ## Architecture
 
-Stateless MCP server exposing four default gateway tools over 727 supported operations across 50 Scaleway product areas. Optional SCW_ROUTER=jev adds scaleway_route with optional external TypeSafe inference and local fallback; it recommends operations without executing them. SCW_MCP_MODE=flat exposes the supported legacy tool names; both mode combines them.
+Stateless MCP server exposing four default gateway tools over 759 operations across 50 Scaleway product areas, including 753 callable operations and six unavailable legacy IDs. Optional SCW_ROUTER=jev adds scaleway_route with optional external TypeSafe inference and local fallback; it recommends operations without executing them. SCW_MCP_MODE=flat exposes the supported legacy tool names; both mode combines them.
 
 - `src/main.ts` - Entry point (stdio transport); `src/server.ts` - creates the MCP server, immutable filtered operation registry and gateway/flat/both surface.
 - `src/tools/<area>/` - one directory per product area, each with three files:

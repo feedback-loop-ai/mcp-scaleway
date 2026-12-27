@@ -130,7 +130,7 @@ beforeEach(() => {
 describe("Elastic Metal contract tests", () => {
 	// --- Tool Registration ---
 	describe("tool registration", () => {
-		it("registers all 18 Elastic Metal tools on a McpServer", () => {
+		it("registers all 20 Elastic Metal tools on a McpServer", () => {
 			const server = new McpServer({ name: "test", version: "0.0.1" });
 			expect(() => registerElasticMetalTools(server)).not.toThrow();
 		});

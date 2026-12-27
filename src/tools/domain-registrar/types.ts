@@ -202,6 +202,152 @@ export const ListContactsInput = z.object({
 });
 export type ListContactsInput = z.infer<typeof ListContactsInput>;
 
+// Flat SDK validation reports Zod messages directly. Keep submitted enum values and
+// unknown extension keys out of those messages.
+const privateField = { errorMap: () => ({ message: "Invalid contact field" }) };
+const contactText = z.string().trim().min(1);
+const contactNumber = z.string().regex(/^\+\d{1,3}\.\d+$/, "Use +CC.NationalNumber");
+const optionalContactText = z.string().optional();
+
+const ExtensionFr = z
+	.object(
+		{
+			mode: z.enum(
+				[
+					"mode_unknown",
+					"individual",
+					"company_identification_code",
+					"duns",
+					"local",
+					"association",
+					"trademark",
+					"code_auth_afnic",
+				],
+				privateField,
+			),
+			individual_info: z
+				.object({ whois_opt_in: z.boolean().default(false) }, privateField)
+				.strict()
+				.optional(),
+			duns_info: z
+				.object({ duns_id: z.string(), local_id: z.string() }, privateField)
+				.strict()
+				.optional(),
+			association_info: z
+				.object(
+					{
+						// Zod's datetime check allows omitted seconds and unrestricted offsets.
+						publication_jo: z
+							.string()
+							.datetime({ offset: true })
+							.regex(
+								/T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/,
+								"Use RFC 3339 with seconds and a valid UTC offset",
+							)
+							.nullable(),
+						publication_jo_page: z.number().int().min(0).max(4294967295),
+					},
+					privateField,
+				)
+				.strict()
+				.optional(),
+			trademark_info: z.object({ trademark_inpi: z.string() }, privateField).strict().optional(),
+			code_auth_afnic_info: z
+				.object({ code_auth_afnic: z.string() }, privateField)
+				.strict()
+				.optional(),
+		},
+		privateField,
+	)
+	.strict()
+	.refine(
+		({ mode, ...info }) => Object.values(info).filter((value) => value !== undefined).length === 1,
+		"Provide exactly one French registry information object",
+	);
+
+export const CreateContactInput = z
+	.object({
+		project_id: z.string().optional().describe("Project ID (defaults to SCW_DEFAULT_PROJECT_ID)"),
+		legal_form: z.enum(
+			["legal_form_unknown", "individual", "corporate", "association", "other"],
+			privateField,
+		),
+		firstname: contactText,
+		lastname: contactText,
+		company_name: z.string().optional().describe("Required for corporate contacts"),
+		email: z.string().email(),
+		email_alt: z.union([z.string().email(), z.literal("")]).optional(),
+		phone_number: contactNumber.describe("Phone in +CC.NationalNumber format"),
+		fax_number: z.union([contactNumber, z.literal("")]).optional(),
+		address_line_1: contactText,
+		address_line_2: optionalContactText,
+		zip: contactText,
+		city: contactText,
+		state: optionalContactText,
+		country: z
+			.string()
+			.regex(/^[A-Za-z]{2}$/)
+			.describe("ISO 3166-1 alpha-2 country code"),
+		vat_identification_code: optionalContactText,
+		company_identification_code: optionalContactText,
+		lang: z
+			.enum(["unknown_language_code", "en_US", "fr_FR", "de_DE"], privateField)
+			.default("unknown_language_code"),
+		resale: z.boolean().default(false).describe("Allow resale of contact information"),
+		whois_opt_in: z.boolean().default(false).describe("Publish contact information in WHOIS"),
+		extension_fr: ExtensionFr.optional().describe(
+			"AFNIC registry details with exactly one information object",
+		),
+		extension_eu: z.object({ european_citizenship: z.string() }, privateField).strict().optional(),
+		extension_nl: z
+			.object(
+				{
+					legal_form: z.enum(
+						[
+							"legal_form_unknown",
+							"other",
+							"non_dutch_eu_company",
+							"non_dutch_legal_form_enterprise_subsidiary",
+							"limited_company",
+							"limited_company_in_formation",
+							"cooperative",
+							"limited_partnership",
+							"sole_company",
+							"european_economic_interest_group",
+							"religious_entity",
+							"partnership",
+							"public_company",
+							"mutual_benefit_company",
+							"residential",
+							"shipping_company",
+							"foundation",
+							"association",
+							"trading_partnership",
+							"natural_person",
+						],
+						privateField,
+					),
+					legal_form_registration_number: z.string(),
+				},
+				privateField,
+			)
+			.strict()
+			.optional(),
+		extension_it: z
+			.object(
+				{
+					pin: z.string().describe("Tax code or document number"),
+					tax_code: optionalContactText.describe("Deprecated, use pin"),
+					european_citizenship: optionalContactText.describe("Deprecated"),
+				},
+				privateField,
+			)
+			.strict()
+			.optional(),
+	})
+	.strict("Invalid contact field");
+export type CreateContactInput = z.infer<typeof CreateContactInput>;
+
 export const GetContactInput = z.object({
 	contact_id: z.string().min(1).describe("Contact unique identifier"),
 });

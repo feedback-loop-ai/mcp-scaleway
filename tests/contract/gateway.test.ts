@@ -430,3 +430,138 @@ describe("read-only endpoint confinement", () => {
 		},
 	);
 });
+
+describe("Audit Trail discovery and forwarding permissions", () => {
+	const reads = [
+		"audit_trail_list_custom_alert_rule_fields",
+		"audit_trail_get_custom_alert_rule",
+		"audit_trail_get_trail",
+	];
+	const update = "audit_trail_update_trail";
+	const params = { region: "fr-par", organizationId: "11111111-1111-4111-8111-111111111111" };
+
+	it.each([false, true])(
+		"applies observability scope in both modes with readOnly=%s",
+		async (readOnly) => {
+			const registry = createOperationRegistry({ toolsets: ["observability"], readOnly });
+			const instance = server();
+			installCatalogListing(instance, [
+				...registerGatewayTools(instance, registry),
+				...registerFlatTools(instance, registry),
+			]);
+			const client = await connect(instance);
+			try {
+				const flat = (await client.listTools()).tools;
+				const search = textJson(
+					await client.callTool({ name: "scaleway_search", arguments: { area: "audit-trail" } }),
+				);
+				for (const op of [...reads, update]) {
+					const allowed = op !== update || !readOnly;
+					const tool = flat.find((item) => item.name === `scaleway_${op}`);
+					expect(!!tool).toBe(allowed);
+					expect(search.operations.some((item: { op: string }) => item.op === op)).toBe(allowed);
+					if (allowed) {
+						expect(tool?.annotations?.readOnlyHint).toBe(op !== update);
+						expect(tool?.inputSchema).toMatchObject({
+							additionalProperties: false,
+							properties: { region: { enum: ["fr-par", "nl-ams"] } },
+						});
+						expect(tool?.inputSchema).toEqual(registry.get(op)?.inputSchema);
+					}
+				}
+				const input = { ...params, forwarding: { action: "clear" } };
+				const denied = await client.callTool({
+					name: "scaleway_read",
+					arguments: { op: update, params: input },
+				});
+				expect(textJson(denied).error.statusCode).toBe(readOnly ? 404 : 403);
+				for (const invalid of [
+					params,
+					{ ...params, forwarding: { action: "clear", targetProjectId: params.organizationId } },
+				]) {
+					expect(
+						(
+							await client.callTool({
+								name: "scaleway_call",
+								arguments: { op: update, params: invalid },
+							})
+						).isError,
+					).toBe(true);
+					expect(
+						(await client.callTool({ name: `scaleway_${update}`, arguments: invalid })).isError,
+					).toBe(true);
+				}
+				if (readOnly) {
+					expect(
+						(
+							await client.callTool({
+								name: "scaleway_call",
+								arguments: { op: update, params: input },
+							})
+						).isError,
+					).toBe(true);
+					expect(
+						(await client.callTool({ name: `scaleway_${update}`, arguments: input })).isError,
+					).toBe(true);
+				}
+			} finally {
+				await client.close();
+				await instance.close();
+			}
+		},
+	);
+
+	it.each([
+		[
+			update,
+			{
+				...params,
+				forwarding: { action: "clear" },
+				cockpit: { target_project_id: params.organizationId },
+			},
+		],
+		[
+			update,
+			{ ...params, forwarding: { action: "clear" }, targetProjectId: params.organizationId },
+		],
+		[
+			update,
+			{
+				...params,
+				forwarding: { action: "set", targetProjectId: params.organizationId },
+				cockpit: null,
+			},
+		],
+		[update, { ...params, region: "pl-waw", forwarding: { action: "clear" } }],
+		[reads[0], { ...params, region: "pl-waw" }],
+		[reads[1], { region: "pl-waw", customAlertRuleId: params.organizationId }],
+		[reads[2], { ...params, region: "pl-waw" }],
+	] as const)(
+		"rejects conflicting or unsupported %s arguments in both modes",
+		async (op, input) => {
+			const registry = createOperationRegistry({ toolsets: ["observability"] });
+			const instance = server();
+			registerGatewayTools(instance, registry);
+			registerFlatTools(instance, registry);
+			const client = await connect(instance);
+			try {
+				const gateway = await client.callTool({
+					name: "scaleway_call",
+					arguments: { op, params: input },
+				});
+				expect(textJson(gateway).error.type).toBe("invalid_input");
+				const flat = await client.callTool({ name: `scaleway_${op}`, arguments: input });
+				expect(flat.isError).toBe(true);
+				expect(JSON.stringify(flat.content)).toContain("Input validation error");
+			} finally {
+				await client.close();
+				await instance.close();
+			}
+		},
+	);
+
+	it("excludes the four operations from an unrelated area", () => {
+		const registry = createOperationRegistry({ toolsets: ["instances"] });
+		for (const op of [...reads, update]) expect(registry.get(op)).toBeUndefined();
+	});
+});

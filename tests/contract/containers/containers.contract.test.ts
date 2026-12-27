@@ -3,14 +3,18 @@
  * Official OpenAPI: https://www.scaleway.com/en/developers/api/serverless-containers/v1/schema.yml
  * Verified with @scaleway/sdk-container@2.13.1 v1 api/types/marshalling.
  * Spec: specs/scaleway-api/containers/api-reference.md
+ * Regional CA: GET /containers/v1/regions/{region}/private-endpoint-ca
+ * Spec: specs/scaleway-api/containers/api-reference.md#regional-private-endpoint-ca
  * Traceability: tests/parity-matrix.json#containers (one case per registered tool).
  */
+import { X509Certificate } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { createAdvancedClient, withHTTPClient, withProfile } from "@scaleway/sdk-client";
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createServer } from "../../../src/server.js";
 import { registerContainersTools } from "../../../src/tools/containers/index.js";
 
 const { http, auth } = vi.hoisted(() => {
@@ -97,7 +101,26 @@ interface Case {
 	collection?: string;
 }
 // Each method + relative path below is the exact official v1 endpoint in the spec.
+const caOp = "get_private_endpoint_ca";
+const caId = `containers_${caOp}`;
+const caTool = `scaleway_${caId}`;
+const pem = readFileSync(new URL("./synthetic-ca.pem", import.meta.url));
+const der = new X509Certificate(pem).raw;
+const leaf = readFileSync(new URL("./synthetic-leaf.pem", import.meta.url));
+const caFile = {
+	name: "private-ca.pem",
+	content_type: "application/x-pem-file",
+	content: pem.toString("base64"),
+};
+
 const cases: Case[] = [
+	{
+		op: caOp,
+		method: "GET",
+		path: "/private-endpoint-ca",
+		input: {},
+		response: caFile,
+	},
 	{
 		op: "list_namespaces",
 		method: "GET",
@@ -403,7 +426,7 @@ describe.each(cases)("containers.$op transport contract", (testCase) => {
 		[500, "server_error"],
 	])("maps real SDK HTTP %s errors", async (status, type) => {
 		http.mockResolvedValueOnce(
-			new Response(JSON.stringify({ message: "contract error", type: "test" }), {
+			new Response(JSON.stringify({ message: `contract error ${SECRET}`, type: "test" }), {
 				status: Number(status),
 				headers: { "Content-Type": "application/json" },
 			}),
@@ -411,6 +434,7 @@ describe.each(cases)("containers.$op transport contract", (testCase) => {
 		const result = await invoke(testCase.op, testCase.input);
 		expect(result.isError).toBe(true);
 		expect(parsed(result).error).toMatchObject({ type, statusCode: status });
+		if (testCase.op === caOp) expect(JSON.stringify(result)).not.toContain(SECRET);
 		expect(http).toHaveBeenCalledTimes(1);
 	});
 	it("stops before HTTP when credentials are missing", async () => {
@@ -428,7 +452,14 @@ describe.each(cases)("containers.$op transport contract", (testCase) => {
 		});
 	});
 	const collection = testCase.collection;
-	if (!collection) {
+	if (testCase.op === caOp) {
+		it("rejects a 204 without a file", async () => {
+			http.mockResolvedValueOnce(new Response(null, { status: 204 }));
+			const result = await invoke(caOp, {});
+			expect(result.isError).toBe(true);
+			expect(parsed(result).error.statusCode).toBe(502);
+		});
+	} else if (!collection) {
 		it("normalizes a real empty 204 response", async () => {
 			http.mockResolvedValueOnce(new Response(null, { status: 204 }));
 			expect(parsed(await invoke(testCase.op, testCase.input))).toEqual({});
@@ -447,8 +478,219 @@ describe.each(cases)("containers.$op transport contract", (testCase) => {
 	}
 });
 
+describe("regional private endpoint CA", () => {
+	it("preserves the PEM file and requests the explicit region without resource IDs", async () => {
+		http.mockResolvedValueOnce(Response.json(caFile));
+		const result = await invoke(caOp, { region: "nl-ams" });
+		expect(http).toHaveBeenCalledTimes(1);
+		expect(http.mock.calls[0][0].url).toBe(
+			"https://api.scaleway.com/containers/v1/regions/nl-ams/private-endpoint-ca",
+		);
+		expect(Buffer.from(parsed(result).content, "base64")).toEqual(pem);
+	});
+
+	it("preserves CRLF PEM and quoted media type parameters", async () => {
+		const file = {
+			name: "Autorité régionale.pem",
+			content_type: 'application/x-pem-file; name="Regional CA.pem"',
+			content: Buffer.from(pem.toString().replaceAll("\n", "\r\n")).toString("base64"),
+		};
+		http.mockResolvedValueOnce(Response.json(file));
+		expect(parsed(await invoke(caOp, {}))).toEqual(file);
+	});
+
+	it.each([
+		{},
+		{ ...caFile, name: " " },
+		{ ...caFile, name: `ca.pem\0${SECRET}` },
+		{ ...caFile, name: "ca\n.pem" },
+		{ ...caFile, name: "ca\u007f.pem" },
+		{ ...caFile, content_type: "not a media type" },
+		{ ...caFile, content_type: "application/" },
+		{ ...caFile, content_type: "application/pkix-cert; charset" },
+		{ ...caFile, content_type: 'application/pkix-cert; charset="open' },
+		{ ...caFile, content_type: null },
+		{ ...caFile, content: "" },
+		{ ...caFile, content: 42 },
+		{ ...caFile, content: `${caFile.content}!` },
+		{ ...caFile, content: "AB==" },
+		{ ...caFile, content: Buffer.from(SECRET).toString("base64") },
+		{ ...caFile, unexpected: SECRET },
+	])("rejects malformed file %# without exposing response data", async (file) => {
+		http.mockResolvedValueOnce(Response.json(file));
+		const result = await invoke(caOp, {});
+		expect(result.isError).toBe(true);
+		expect(parsed(result).error).toMatchObject({ type: "server_error", statusCode: 502 });
+		expect(JSON.stringify(result)).not.toContain(SECRET);
+		expect(JSON.stringify(result)).not.toContain(caFile.content);
+	});
+
+	it.each([
+		["spaces before the PEM header", Buffer.concat([Buffer.from("  "), pem])],
+		["a blank line between PEM rows", Buffer.from(pem.toString().replace(/\n(.+)\n/, "\n$1\n\n"))],
+		["noncanonical PEM padding", Buffer.from(pem.toString().replace("=\n", "==\n"))],
+		["truncated second PEM block", Buffer.concat([pem, pem.subarray(0, 60)])],
+		["second certificate", Buffer.concat([pem, pem])],
+		["trailing DER byte", Buffer.concat([der, Buffer.from([0])])],
+		["trailing PEM data", Buffer.concat([pem, Buffer.from(SECRET)])],
+		["non-CA certificate", leaf],
+	])("rejects a file with %s on both MCP surfaces", async (_, bytes) => {
+		const server = createServer({ mode: "both", filters: { tools: [caId] } });
+		const client = new Client({ name: "regional-ca", version: "1" });
+		const [ct, st] = InMemoryTransport.createLinkedPair();
+		try {
+			await Promise.all([client.connect(ct), server.connect(st)]);
+			const file = { ...caFile, name: SECRET, content: bytes.toString("base64") };
+			for (const request of [
+				{ name: "scaleway_read", arguments: { op: caId, params: {} } },
+				{ name: caTool, arguments: {} },
+			]) {
+				http.mockResolvedValueOnce(Response.json(file));
+				const result = await client.callTool(request);
+				expect(result.isError).toBe(true);
+				expect(JSON.parse((result.content as Result["content"])[0].text).error).toEqual({
+					type: "server_error",
+					statusCode: 502,
+					message:
+						"Invalid upstream response (invalid_body). Scaleway returned an invalid private endpoint CA file.",
+				});
+				expect(JSON.stringify(result)).not.toContain(SECRET);
+				expect(JSON.stringify(result)).not.toContain(file.content);
+			}
+			expect(http).toHaveBeenCalledTimes(2);
+		} finally {
+			await client.close();
+			await server.close();
+		}
+	});
+
+	it.each([
+		[403, "Check Scaleway credentials and IAM permissions for the private endpoint CA."],
+		[429, "Private endpoint CA rate limit exceeded. Back off before retrying."],
+		[502, "Could not retrieve the private endpoint CA."],
+	])("gives safe guidance for HTTP %s", async (status, message) => {
+		http.mockResolvedValueOnce(Response.json({ message: SECRET }, { status }));
+		const result = await invoke(caOp, {});
+		expect(parsed(result).error).toMatchObject({ statusCode: status, message });
+		expect(JSON.stringify(result)).not.toContain(SECRET);
+	});
+
+	it.each([{ namespaceId: ID }, { containerId: ID }])(
+		"rejects resource IDs in the registered handler",
+		async (params) => {
+			await expect(invoke(caOp, params)).rejects.toThrow();
+			expect(http).not.toHaveBeenCalled();
+		},
+	);
+
+	it("sanitizes transport exceptions", async () => {
+		http.mockRejectedValueOnce(new Error(SECRET));
+		const result = await invoke(caOp, {});
+		expect(parsed(result).error.statusCode).toBe(500);
+		expect(JSON.stringify(result)).not.toContain(SECRET);
+	});
+
+	it.each([false, true])(
+		"applies read-only discovery and execution with exclusion %s",
+		async (excluded) => {
+			const server = createServer({
+				mode: "both",
+				filters: {
+					toolsets: ["serverless"],
+					tools: [caId, "containers_create_container", "containers_get_container"],
+					readOnly: true,
+					excludeTools: excluded ? [caTool] : undefined,
+				},
+			});
+			const client = new Client({ name: "regional-ca", version: "1" });
+			const [ct, st] = InMemoryTransport.createLinkedPair();
+			try {
+				await Promise.all([client.connect(ct), server.connect(st)]);
+				const { tools } = await client.listTools();
+				expect(tools.map((tool) => tool.name)).not.toContain(
+					"scaleway_containers_create_container",
+				);
+				const flat = tools.find((tool) => tool.name === caTool);
+				const search = await client.callTool({
+					name: "scaleway_search",
+					arguments: { area: "containers" },
+				});
+				const describe = await client.callTool({
+					name: "scaleway_describe",
+					arguments: { ops: [caId] },
+				});
+				const read = () =>
+					client.callTool({ name: "scaleway_read", arguments: { op: caId, params: {} } });
+				if (excluded) {
+					expect(flat).toBeUndefined();
+					expect(JSON.stringify(search)).not.toContain(caId);
+					expect(describe.isError).toBe(true);
+					expect((await read()).isError).toBe(true);
+					expect((await client.callTool({ name: caTool, arguments: {} })).isError).toBe(true);
+					expect(http).not.toHaveBeenCalled();
+					return;
+				}
+				expect(flat).toMatchObject({
+					annotations: { readOnlyHint: true, destructiveHint: false },
+					inputSchema: { properties: { region: expect.any(Object) } },
+				});
+				expect(search.structuredContent).toMatchObject({
+					data: {
+						operations: expect.arrayContaining([
+							expect.objectContaining({
+								op: caId,
+								readOnly: true,
+								required: [],
+								optional: ["region"],
+							}),
+						]),
+					},
+				});
+				expect(describe.structuredContent).toMatchObject({
+					data: {
+						operations: [
+							{
+								tool: caTool,
+								readOnly: true,
+								api: "GET /containers/v1/regions/{region}/private-endpoint-ca",
+							},
+						],
+					},
+				});
+				const invalid = await client.callTool({
+					name: "scaleway_read",
+					arguments: { op: caId, params: { region: "invalid" } },
+				});
+				expect(invalid.isError).toBe(true);
+				expect(http).not.toHaveBeenCalled();
+				const file = {
+					name: "Regional CA.der",
+					content_type: 'Application/pkix-cert; version="1.0"; format=DER',
+					content: der.toString("base64"),
+				};
+				http.mockResolvedValueOnce(Response.json(file)).mockResolvedValueOnce(Response.json(file));
+				const gatewayResult = await read();
+				const flatResult = await client.callTool({ name: caTool, arguments: {} });
+				expect(gatewayResult.structuredContent).toEqual({ format: "json", data: file });
+				expect(flatResult.structuredContent).toEqual(gatewayResult.structuredContent);
+				expect(flatResult.content).toEqual(gatewayResult.content);
+				expect(
+					Buffer.from(
+						JSON.parse((gatewayResult.content as Result["content"])[0].text).content,
+						"base64",
+					),
+				).toEqual(der);
+				expect(http).toHaveBeenCalledTimes(2);
+			} finally {
+				await client.close();
+				await server.close();
+			}
+		},
+	);
+});
+
 describe("removed tools at the MCP protocol boundary", () => {
-	it("lists only the 17 supported tools and rejects removed names without auth or HTTP", async () => {
+	it("lists only the 18 supported tools and rejects removed names without auth or HTTP", async () => {
 		const server = new McpServer({ name: "containers-contract", version: "0.0.1" });
 		const client = new Client({ name: "containers-test", version: "0.0.1" });
 		const [clientTransport, serverTransport] = InMemoryTransport.createLinkedPair();
@@ -458,7 +700,7 @@ describe("removed tools at the MCP protocol boundary", () => {
 			await client.connect(clientTransport);
 			const { tools } = await client.listTools();
 			const names = tools.map(({ name }) => name);
-			expect(names).toHaveLength(17);
+			expect(names).toHaveLength(18);
 			expect(names.sort()).toEqual(cases.map(({ op }) => `scaleway_containers_${op}`).sort());
 			for (const op of ["deploy_container", "create_token", "delete_token", "redeploy_container"]) {
 				const name = `scaleway_containers_${op}`;
@@ -482,13 +724,13 @@ describe("removed tools at the MCP protocol boundary", () => {
 });
 
 describe("containers v1 matrix endpoint traceability", () => {
-	it("maps exactly the 17 supported registered tools to real v1 endpoints and contract cases", () => {
+	it("maps exactly the 18 supported registered tools to real v1 endpoints and contract cases", () => {
 		const matrix = JSON.parse(
 			readFileSync(new URL("../../parity-matrix.json", import.meta.url), "utf8"),
 		).containers;
 		const covered = cases.map(({ op }) => `scaleway_containers_${op}`);
-		expect(cases).toHaveLength(17);
-		expect(new Set(covered).size).toBe(17);
+		expect(cases).toHaveLength(18);
+		expect(new Set(covered).size).toBe(18);
 		expect(covered.sort()).toEqual(Object.keys(handlers).sort());
 		expect(Object.keys(matrix).sort()).toEqual(cases.map(({ op }) => op).sort());
 		for (const testCase of cases) {

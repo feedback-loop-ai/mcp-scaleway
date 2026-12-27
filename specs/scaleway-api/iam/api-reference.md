@@ -18,7 +18,7 @@ IAM is a global (non-regional, organization-scoped) product.
 ## MCP Identifier Confinement
 
 Before invoking an IAM handler, the MCP server validates every input field named
-`user_id`, `application_id`, `access_key`, `policy_id`, `group_id`, or `rule_id`
+`user_id`, `application_id`, `access_key`, `policy_id`, `group_id`, `rule_id`, or `scim_token_id`
 with the same safe-path-segment schema. These identifiers must be nonempty and
 contain only ASCII letters, digits, `-`, `_`, `.`, or `~`; the exact values `.`
 and `..` are forbidden. UUIDs, API access keys and simple IDs such as `user-1`
@@ -127,6 +127,27 @@ original endpoints and body text is not restricted or rewritten.
 
 ### Delete API Key
 `DELETE /api-keys/{access_key}` -> 204. Tool: `scaleway_iam_delete_api_key`
+
+## SCIM token metadata
+
+`GET /scim-tokens/{scim_token_id}` — `scaleway_iam_get_scim_token` (read-only).
+
+Send the required IAM identifier as a single path segment with the standard
+`X-Auth-Token` header. This global lookup takes no query, body or pagination.
+HTTP 200 returns a JSON object with string `id`, `scim_id` and `srn`
+(`srn://iam.<scope>/scim-tokens/<id>`), plus nullable RFC 3339 `created_at`
+and `expires_at`. MCP requires all five fields and discards additional fields.
+The returned ID and final SRN segment must match the requested ID. A mismatch
+or invalid metadata produces a sanitized 502. Invalid input, including extra
+scope keys, fails locally. Gateway parameter errors use JSON `invalid_input`.
+Flat validation errors use plain text with MCP code `-32602`. HTTP 401/403
+indicate denied access, 404 a missing token and 429 rate limiting.
+
+The [official Go SDK GetScimToken](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/iam/v1alpha1/iam_sdk.go#L5367)
+and [ScimToken](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/iam/v1alpha1/iam_sdk.go#L1171)
+supply the route and fields. The [December 25 converted mirror](https://github.com/distilled-mirror/spec-mirror-scaleway/tree/648a2877ecbb9b800a749603b1aba2f90f12ce4f/specs)
+provides supporting format evidence. See the [pinned hashes and contract](../../093-iam-scim-token/contracts/get-scim-token.md).
+The offline review leaves live availability unverified.
 
 ## Policies
 
