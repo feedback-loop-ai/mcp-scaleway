@@ -238,6 +238,51 @@ describe("epic #85 response and setup boundaries", () => {
 		await checkUint64(op, { [collection]: [], total_count: "uint64" });
 	});
 
+	const rule = wireValue("audit-trail-sdk", {
+		$ref: "#/components/schemas/CustomAlertRule",
+	}) as Record<string, unknown>;
+	it.each(["", "not-a-uuid", `urn:uuid:${project}`])(
+		"rejects an invalid Audit Trail rule ID %j",
+		async (id) => {
+			await invokeBoth("audit_trail_get_custom_alert_rule", async (invoke) => {
+				http.mockResolvedValueOnce(Response.json({ ...rule, id }));
+				const result = await invoke();
+				expect(result.isError).toBe(true);
+				expect(textJson(result).error).toMatchObject({
+					statusCode: 502,
+					message: expect.stringContaining("invalid_schema"),
+				});
+			});
+		},
+	);
+
+	it.each(["audit_trail_get_trail", "audit_trail_update_trail"])(
+		"requires bare UUIDs and accepts disabled forwarding for %s",
+		async (op) => {
+			const trail = { organization_id: project };
+			await invokeBoth(op, async (invoke) => {
+				for (const body of [trail, { ...trail, cockpit: null }]) {
+					http.mockResolvedValueOnce(Response.json(body));
+					expect(textJson(await invoke())).toEqual(body);
+				}
+				for (const id of ["", "not-a-uuid", `urn:uuid:${project}`]) {
+					for (const body of [
+						{ organization_id: id },
+						{ ...trail, cockpit: { target_project_id: id } },
+					]) {
+						http.mockResolvedValueOnce(Response.json(body));
+						const result = await invoke();
+						expect(result.isError).toBe(true);
+						expect(textJson(result).error).toMatchObject({
+							statusCode: 502,
+							message: expect.stringContaining("invalid_schema"),
+						});
+					}
+				}
+			});
+		},
+	);
+
 	const snapshot = wireValue("file-storage-sdk", {
 		$ref: "#/components/schemas/Snapshot",
 	}) as Record<string, unknown>;

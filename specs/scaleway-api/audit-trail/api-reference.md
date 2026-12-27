@@ -235,7 +235,7 @@ Each field has a CEL `name`, a `type` (field_type_string, field_type_int or unkn
 ### Get custom alert rule
 
 `GET /custom-alert-rules/{custom_alert_rule_id}` — `scaleway_audit_trail_get_custom_alert_rule`.
-Use the rule UUID in the path. CustomAlertRule returns string fields `id`, `srn`, `name`, `query` (CEL) and `region`, nullable `description`, nullable duration `evaluation_window`, uint32 `occurrences`, nullable RFC3339 `created_at` and `updated_at`, plus these enums.
+Use the rule UUID in the path. CustomAlertRule returns a bare UUID in `id`, string fields `srn`, `name`, `query` (CEL) and `region`, nullable `description`, nullable duration `evaluation_window`, uint32 `occurrences`, nullable RFC3339 `created_at` and `updated_at`, plus these enums.
 
 - `status` allows unknown_status, enabled, disabled, enabling or disabling.
 - `severity` allows unknown_severity, info, error, warning or critical.
@@ -243,14 +243,14 @@ Use the rule UUID in the path. CustomAlertRule returns string fields `id`, `srn`
 ### Get trail
 
 `GET /trails/{organization_id}` — `scaleway_audit_trail_get_trail`.
-Use the organization UUID in the path. Trail returns `{ organization_id: string, cockpit: { target_project_id: string } | null }`. A null or absent destination indicates disabled forwarding.
+Use the organization UUID in the path. Trail returns `{ organization_id: string, cockpit: { target_project_id: string } | null }`. Both IDs must be bare UUIDs. A null or absent destination indicates disabled forwarding.
 
 ### Update trail
 
 `PATCH /trails/{organization_id}` — `scaleway_audit_trail_update_trail`.
 Use the organization UUID in the path and send JSON. Setting forwarding sends `{"cockpit":{"target_project_id":"<project UUID>"}}`. Clearing sends `{"cockpit":null}`. The SDK also disables forwarding when `cockpit` is omitted, so the MCP tool requires an explicit action. The response is the updated Trail.
 
-Contract proof lives in `tests/contract/transport/current-capabilities.transport.test.ts` and the generated catalog tests.
+The [transport tests](../../tests/contract/transport/guarded-json.contract.test.ts) verify that malformed IDs produce HTTP 502 with `invalid_schema` on both MCP interfaces.
 
 ## Test custom alert rule — `scaleway_audit_trail_test_custom_alert_rule` (2026-09-19)
 

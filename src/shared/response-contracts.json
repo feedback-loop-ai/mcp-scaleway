@@ -111988,7 +111988,9 @@
 						"type": "object",
 						"properties": {
 							"target_project_id": {
-								"type": "string"
+								"type": "string",
+								"format": "uuid",
+								"maxLength": 36
 							}
 						},
 						"required": ["target_project_id"]
@@ -111997,7 +111999,9 @@
 						"type": "object",
 						"properties": {
 							"organization_id": {
-								"type": "string"
+								"type": "string",
+								"format": "uuid",
+								"maxLength": 36
 							},
 							"cockpit": {
 								"anyOf": [
@@ -112032,7 +112036,9 @@
 						"type": "object",
 						"properties": {
 							"id": {
-								"type": "string"
+								"type": "string",
+								"format": "uuid",
+								"maxLength": 36
 							},
 							"srn": {
 								"type": "string"
@@ -118462,7 +118468,8 @@
 						"properties": {
 							"lb_id": {
 								"type": "string",
-								"minLength": 1
+								"format": "uuid",
+								"maxLength": 36
 							},
 							"lb_zone": {
 								"type": "string",
@@ -118479,7 +118486,8 @@
 						"properties": {
 							"ipam_id": {
 								"type": "string",
-								"minLength": 1
+								"format": "uuid",
+								"maxLength": 36
 							},
 							"lbs": {
 								"type": "array",

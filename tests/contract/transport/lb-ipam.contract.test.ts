@@ -92,6 +92,43 @@ describe("zoned LB IPAM transport", () => {
 		});
 	});
 
+	it.each([false, true])(
+		"moves a listed IPAM address to its listed peer with flat=%s",
+		async (flat) => {
+			http.mockResolvedValueOnce(Response.json({ failover_groups: [group], total_count: 1 }));
+			const { ipam_id, lbs } = textJson(await invoke(list, {}, flat)).items[0];
+			const { lb_id, lb_zone } = lbs[0];
+			http.mockResolvedValueOnce(new Response(null, { status: 204 }));
+			expect(textJson(await invoke(move, { zone: lb_zone, lb_id, ipam_id }, flat))).toEqual({
+				success: true,
+			});
+			expect(http).toHaveBeenCalledTimes(2);
+			const req = new Request(...http.mock.calls[1]);
+			expect(req.method).toBe("POST");
+			expect(req.url).toBe(`${base}/lbs/${target.lb_id}/move-regional-ipam-ip`);
+			expect(await req.json()).toEqual({ ipam_id: ipam });
+		},
+	);
+
+	it.each([
+		{ ...group, ipam_id: "ip-1" },
+		{ ...group, ipam_id: `urn:uuid:${ipam}` },
+		{ ...group, lbs: [{ ...group.lbs[0], lb_id: "lb-1" }] },
+		{ ...group, lbs: [{ ...group.lbs[0], lb_id: `urn:uuid:${target.lb_id}` }] },
+	])("rejects unusable failover group identifiers %j", async (invalid) => {
+		for (const flat of [false, true]) {
+			http.mockResolvedValueOnce(
+				Response.json({ failover_groups: [group, invalid], total_count: 2 }),
+			);
+			const result = await invoke(list, {}, flat);
+			expect(result.isError).toBe(true);
+			expect(textJson(result).error).toMatchObject({
+				statusCode: 502,
+				message: expect.stringContaining("invalid_schema"),
+			});
+		}
+	});
+
 	it.each([false, true])("sends the maximum uint32 page with flat=%s", async (flat) => {
 		const page = 2 ** 32 - 1;
 		http.mockResolvedValueOnce(Response.json({ failover_groups: [], total_count: 7 }));

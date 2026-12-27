@@ -160,7 +160,9 @@
 					"type": "object",
 					"properties": {
 						"target_project_id": {
-							"type": "string"
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
 						}
 					},
 					"required": ["target_project_id"]
@@ -169,7 +171,9 @@
 					"type": "object",
 					"properties": {
 						"organization_id": {
-							"type": "string"
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
 						},
 						"cockpit": {
 							"anyOf": [
@@ -204,7 +208,9 @@
 					"type": "object",
 					"properties": {
 						"id": {
-							"type": "string"
+							"type": "string",
+							"format": "uuid",
+							"maxLength": 36
 						},
 						"srn": {
 							"type": "string"

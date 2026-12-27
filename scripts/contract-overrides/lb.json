@@ -242,7 +242,8 @@
 					"properties": {
 						"lb_id": {
 							"type": "string",
-							"minLength": 1
+							"format": "uuid",
+							"maxLength": 36
 						},
 						"lb_zone": {
 							"type": "string",
@@ -259,7 +260,8 @@
 					"properties": {
 						"ipam_id": {
 							"type": "string",
-							"minLength": 1
+							"format": "uuid",
+							"maxLength": 36
 						},
 						"lbs": {
 							"type": "array",
