@@ -31,9 +31,9 @@ suite through [the contract evidence index](../../tests/contract-evidence.json).
 [Boundary methodology](../064-remaining-remediation/contracts/wire-evidence.md) explains
 request constraints, pagination, authentication, error handling and limitations.
 
-Historical provenance classifications in individual references remain audit history;
-current route findings and explicit verification blockers are reconciled in
-[feature 064](../064-remaining-remediation/endpoints.md). In particular, Serverless SQL
-has a pinned official Go SDK contract despite lacking a public OpenAPI schema. Six
-unverified legacy Cockpit/Inference IDs remain locally unavailable and are never counted
-as validated wire endpoints.
+The [December review](../scaleway-service-review.md) updates the route findings in
+[feature 064](../064-remaining-remediation/endpoints.md). The runtime retains the
+September OpenAPI projections and adds [reviewed SDK fields and enum values](../../scripts/contract-additions.json).
+Serverless SQL uses a pinned official Go SDK contract. Its new public API reference
+also covers all nine operations. Six legacy Cockpit and Inference IDs remain
+unavailable locally and are excluded from the validated endpoints.

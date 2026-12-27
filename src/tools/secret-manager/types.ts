@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { PaginationParams, ScalewayRegion } from "../../shared/types.js";
+import { PaginationParams, SdkRegion } from "../../shared/types.js";
+
+const SecretRegion = SdkRegion.extract(["fr-par", "nl-ams", "pl-waw"]);
 
 // ── Enums ──────────────────────────────────────────────────────────────────
 
@@ -59,7 +61,7 @@ export const EphemeralPolicyInput = z.object({
 // ── Tool Input Schemas ─────────────────────────────────────────────────────
 
 export const ListSecretsInput = PaginationParams.extend({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	organizationId: z.string().uuid().optional().describe("Organization ID"),
 	projectId: z.string().uuid().optional().describe("Project ID"),
 	orderBy: ListSecretsOrderBy.optional().describe("Order results by field"),
@@ -71,12 +73,12 @@ export const ListSecretsInput = PaginationParams.extend({
 });
 
 export const GetSecretInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 });
 
 export const CreateSecretInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	projectId: z.string().uuid().optional().describe("Project ID"),
 	name: z.string().min(1).describe("Name of the secret"),
 	tags: z.array(z.string()).optional().describe("Tags for the secret"),
@@ -94,7 +96,7 @@ export const CreateSecretInput = z.object({
 });
 
 export const UpdateSecretInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	name: z.string().optional().describe("Updated name"),
 	tags: z.array(z.string()).optional().describe("Updated tags"),
@@ -104,12 +106,12 @@ export const UpdateSecretInput = z.object({
 });
 
 export const DeleteSecretInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 });
 
 export const ListSecretVersionsInput = PaginationParams.extend({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	status: z.array(SecretVersionStatus).optional().describe("Filter by version status"),
 });
@@ -120,13 +122,13 @@ const SecretRevision = z
 	.describe("Revision number, latest, or latest_enabled");
 
 export const GetSecretVersionInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	revision: SecretRevision,
 });
 
 export const CreateSecretVersionInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	data: z.string().min(1).describe("Base64-encoded secret payload"),
 	description: z.string().optional().describe("Description of the version"),
@@ -135,46 +137,46 @@ export const CreateSecretVersionInput = z.object({
 });
 
 export const AccessSecretVersionInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	revision: SecretRevision,
 });
 
 export const DisableSecretVersionInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	revision: SecretRevision,
 });
 
 export const EnableSecretVersionInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	revision: SecretRevision,
 });
 
 export const DestroySecretVersionInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	revision: SecretRevision,
 });
 
 export const ProtectSecretInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 });
 
 export const UnprotectSecretInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 });
 
 export const ListTagsInput = PaginationParams.extend({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	projectId: z.string().uuid().optional().describe("Project ID"),
 });
 
 export const AddSecretOwnerInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: SecretRegion.optional().describe("Region to target (e.g. fr-par)"),
 	secretId: z.string().uuid().describe("ID of the secret"),
 	product: Product.optional().describe("Scaleway product to grant access to"),
 });

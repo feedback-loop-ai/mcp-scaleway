@@ -52,7 +52,7 @@ Path prefix used by handlers: `/ipam/v1/regions/{region}` (`src/tools/ipam/handl
 ### IP object
 `{ id, address, project_id, is_ipv6, created_at, updated_at, source: { zonal, private_network_id, subnet_id }, resource: { type, id, mac_address, name }, tags: string[], reverses: [{ hostname, address }], region, zone }`
 
-- `resource.type` enum: `unknown_type, custom, instance_server, instance_ip, instance_private_nic, lb_server, fip_ip, vpc_gateway, vpc_gateway_network, k8s_node, k8s_cluster, rdb_instance, redis_cluster, baremetal_server, baremetal_private_nic, llm_deployment, mgdb_instance, apple_silicon_server, apple_silicon_private_nic`.
+- `resource.type` enum: `unknown_type, custom, instance_server, instance_ip, instance_private_nic, lb_server, lb_ip, fip_ip, vpc_gateway, vpc_gateway_network, k8s_node, k8s_cluster, rdb_instance, redis_cluster, baremetal_server, baremetal_private_nic, llm_deployment, mgdb_instance, apple_silicon_server, apple_silicon_private_nic, serverless_container, serverless_function, serverless_job, vpn_gateway, ddl_datalab, kafka_cluster, bgp_endpoint, scbl_sedb_cluster, dtwh_deployment, sedb_cluster, msgq_cluster, edge_vpc_endpoint, dviz_cluster, nats_cluster, kvdb_instance`.
 
 ## Endpoints present in the official API but NOT exposed as tools
 - `POST /ipam/v1/regions/{region}/ips/{ip_id}/attach`

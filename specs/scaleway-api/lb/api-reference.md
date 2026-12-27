@@ -83,6 +83,9 @@ Base URL: `https://api.scaleway.com/lb/v1/zones/{zone}`
 | `scaleway_lb_get_lb_stats` | `GET /lb/v1/zones/{zone}/lbs/{lb_id}/stats` — query `backend_id?` |
 | `scaleway_lb_list_lb_types` | `GET /lb/v1/zones/{zone}/lb-types` — query `page`, `page_size` |
 
+Scaleway [deprecated GetLBStats](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/lb/v1/lb_sdk.go#L6160-L6182).
+[Monitor load balancer metrics in Cockpit](https://www.scaleway.com/en/docs/load-balancer/how-to/monitor-lb-cockpit/).
+
 ## Endpoints present in the official API but NOT exposed as tools
 - ACL sub-resource (`/frontends/{frontend_id}/acls`), IP flexible-IP list/attach/detach, private-network attach/detach, alert-subscribers, TLS/SSL-compat listing.
 

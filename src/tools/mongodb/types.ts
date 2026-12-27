@@ -84,7 +84,7 @@ export const CreateInstanceParams = z.object({
 	region: ScalewayRegion.optional().describe("Region (e.g., fr-par)"),
 	project_id: z.string().uuid().optional().describe("Project ID"),
 	name: z.string().min(1).describe("Instance name"),
-	version: z.string().min(1).describe("MongoDB version (e.g., 7.0.12)"),
+	version: z.string().min(1).describe("MongoDB version in major.minor format (e.g., 7.0)"),
 	node_type: z.string().min(1).describe("Node type (e.g., MGDB-PLAY2-NANO)"),
 	node_amount: z.number().int().min(1).describe("Number of nodes"),
 	user_name: z.string().min(1).describe("Initial admin username"),
@@ -207,6 +207,6 @@ export type ListNodeTypesParams = z.input<typeof ListNodeTypesParams>;
 
 export const ListVersionsParams = PaginationParams.extend({
 	region: ScalewayRegion.optional().describe("Region (e.g., fr-par)"),
-	version: z.string().optional().describe("Filter by version string"),
+	version: z.string().optional().describe("Filter by version in major.minor format (e.g., 7.0)"),
 });
 export type ListVersionsParams = z.input<typeof ListVersionsParams>;

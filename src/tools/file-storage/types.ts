@@ -9,6 +9,7 @@ export const FileSystemStatus = z.enum([
 	"error",
 	"creating",
 	"updating",
+	"snapshotting",
 ]);
 export type FileSystemStatus = z.infer<typeof FileSystemStatus>;
 

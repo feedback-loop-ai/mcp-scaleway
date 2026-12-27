@@ -10,6 +10,7 @@ Base URL: `https://api.scaleway.com/key-manager/v1alpha1/regions/{region}`
 
 Key Manager (KMS) manages cryptographic keys and performs encrypt/decrypt/data-key operations. Paths below are
 authoritative from `@scaleway/sdk-key-manager` v1alpha1 (`KeyManagerv1alpha1.API`), which every tool uses.
+Explicit regions are limited to `fr-par`, `nl-ams` and `pl-waw`. Omitting the region selects the configured default.
 
 ## Authentication
 - Header: `X-Auth-Token: <secret_key>`
@@ -22,7 +23,9 @@ authoritative from `@scaleway/sdk-key-manager` v1alpha1 (`KeyManagerv1alpha1.API
 - Query: `organization_id`, `project_id`, `order_by`, `tags` (repeatable), `name`, `usage`, `scheduled_for_deletion`
   (bool), `page` (int), `page_size` (int)
 - `order_by` enum: `name_asc`, `name_desc`, `created_at_asc`, `created_at_desc`, `updated_at_asc`, `updated_at_desc`
-- `usage` enum: `unknown_usage`, `symmetric_encryption`, `asymmetric_encryption`, `asymmetric_signing`
+- The `usage` filter accepts `unknown_usage`, `symmetric_encryption`, `asymmetric_encryption`,
+  `asymmetric_signing` and `key_encapsulation`. The latter is supported by
+  `ListKeysRequestUsage` in `@scaleway/sdk-key-manager@2.25.0`.
 - Response 200: `{ keys: Key[], total_count: number }`
 - Tool: `scaleway_key_manager_list_keys` → `handleListKeys`
 

@@ -6,12 +6,12 @@
       "name": "mcp-scaleway",
       "dependencies": {
         "@modelcontextprotocol/sdk": "^1.30.0",
-        "@scaleway/sdk-account": "^2.11.1",
-        "@scaleway/sdk-client": "^2.10.0",
-        "@scaleway/sdk-edge-services": "^2.23.1",
-        "@scaleway/sdk-key-manager": "^2.16.1",
-        "@scaleway/sdk-mnq": "^2.12.1",
-        "@scaleway/sdk-secret": "^2.12.1",
+        "@scaleway/sdk-account": "2.18.2",
+        "@scaleway/sdk-client": "2.19.0",
+        "@scaleway/sdk-edge-services": "2.30.0",
+        "@scaleway/sdk-key-manager": "2.25.0",
+        "@scaleway/sdk-mnq": "2.18.2",
+        "@scaleway/sdk-secret": "2.20.0",
         "ajv": "^8.20.0",
         "ajv-formats": "^3.0.1",
         "fast-xml-parser": "^5.11.1",
@@ -183,19 +183,19 @@
 
     "@scaleway/random-name": ["@scaleway/random-name@6.0.2", "", {}, "sha512-fhR2aCzxoZlOZcCM42srbALdpdqMy79LwOK5mVf4sGG1uknn095mr5PQ/0/zwfk/FX2KycZwbKJzr4zP6CG3Zg=="],
 
-    "@scaleway/sdk-account": ["@scaleway/sdk-account@2.11.1", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.8.2" }, "peerDependencies": { "@scaleway/sdk-client": "^2.10.0" } }, "sha512-HdMmza8DrmoghCRtGHOOLhTmUnbVL5lVZEPWW1RqDkGJVrwZkqHomMx+d0VrgeDclm/NpeArid2HToZ31xNkbQ=="],
+    "@scaleway/sdk-account": ["@scaleway/sdk-account@2.18.2", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.9.8" }, "peerDependencies": { "@scaleway/sdk-client": "^2.19.0" } }, "sha512-KHuRz9kdX+n1fDQ2wsm58Q0G3JU8ySJB1B2YksEGd0PPq/mi9SZ/KL1iUVmpFqMkvaFKH3mB/G718FekXujoow=="],
 
-    "@scaleway/sdk-client": ["@scaleway/sdk-client@2.10.0", "", {}, "sha512-gOvTleBSftmXllx12lbRkE5Sl6siBoj2u5LPv4FRYFKtbS+obAKH67iAlw5rqOyHtU4UR4eBL3AWUiRI/LZtcw=="],
+    "@scaleway/sdk-client": ["@scaleway/sdk-client@2.19.0", "", {}, "sha512-O/Nqp5wlGDJokGY1IeBs7agoBqFBW2t9qSKDYQxReHkdtRADWQApu0nOP6OKKSrKsed1zKfkYVQ2B34lAe/Ukg=="],
 
-    "@scaleway/sdk-edge-services": ["@scaleway/sdk-edge-services@2.23.1", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.8.2" }, "peerDependencies": { "@scaleway/sdk-client": "^2.10.0" } }, "sha512-tkD2pUMYBbKdsB+W4U5QyoWT6QR0fdzFDH9e1vfl5uG6X1ksZPq2VXxsNuMKpY1WsgyDAHll4BHCFMYtldSckg=="],
+    "@scaleway/sdk-edge-services": ["@scaleway/sdk-edge-services@2.30.0", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.9.8" }, "peerDependencies": { "@scaleway/sdk-client": "^2.19.0" } }, "sha512-Y7qJlWiCH8u13FoNCn6Soe5z8BMl8j95NtJxr1frL/LaRGwveha9UGQ0Gg/QHv6Lj+CR4uNRPW45/nMsDaXAew=="],
 
-    "@scaleway/sdk-key-manager": ["@scaleway/sdk-key-manager@2.16.1", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.8.2" }, "peerDependencies": { "@scaleway/sdk-client": "^2.10.0" } }, "sha512-A4Koq4RbdKIbu3AL7UhXZhBGqqwTM6JWna1ExywjERf96mQR3wvfRSWzlQljxYpnZDngmWTnzIJLVJjB/Jvn7Q=="],
+    "@scaleway/sdk-key-manager": ["@scaleway/sdk-key-manager@2.25.0", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.9.8" }, "peerDependencies": { "@scaleway/sdk-client": "^2.19.0" } }, "sha512-m3oBtDNUO/TacGDC51mxejE8mfsPMT260lXMdrKubNis2G0F32l9D4fswGI4lxLxpgkR5UIutJURfst41TBM1g=="],
 
-    "@scaleway/sdk-mnq": ["@scaleway/sdk-mnq@2.12.1", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.8.2" }, "peerDependencies": { "@scaleway/sdk-client": "^2.10.0" } }, "sha512-BfWdmnpjUec8TC+miYwQhdr7ilbsxte1Ly7k8VaPOFWWYtKz85tIRB3+/V/aZ6mde3PuYDQo9YTl/4s6adK+xA=="],
+    "@scaleway/sdk-mnq": ["@scaleway/sdk-mnq@2.18.2", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.9.8" }, "peerDependencies": { "@scaleway/sdk-client": "^2.19.0" } }, "sha512-VpPl+f+s/vBT6SyDBxz/KhIycTPSHmjSsyslbzzO0yeIvlEbl4K1nsI+qLBbP7Ydke2FM2BGkZB5T7nZHJOGTQ=="],
 
-    "@scaleway/sdk-secret": ["@scaleway/sdk-secret@2.12.1", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.8.2" }, "peerDependencies": { "@scaleway/sdk-client": "^2.10.0" } }, "sha512-1HavGRtmQyDcJejyIuneykvgCaTkJ7VToGTZcoiM83RmT5CSFcJjWdmg+L9hV+f0CxpPWInNGD0ydvW/MOEzWw=="],
+    "@scaleway/sdk-secret": ["@scaleway/sdk-secret@2.20.0", "", { "dependencies": { "@scaleway/random-name": "6.0.2", "@scaleway/sdk-std": "2.9.8" }, "peerDependencies": { "@scaleway/sdk-client": "^2.19.0" } }, "sha512-PGGB9Gwsoyt/VvCoa2qEgpLebWcf8ZNYeKOrck+CzgctNl47QtVVtbQBzLroCecUW7GNLeOy8hpXRFXjdSPH5w=="],
 
-    "@scaleway/sdk-std": ["@scaleway/sdk-std@2.8.2", "", { "peerDependencies": { "@scaleway/sdk-client": "2.10.0" } }, "sha512-XF1CXIq+lUBQSK94lEtNQxn85oU+tILDKcC9FUVeERnJD/EFFuY+RwmaWaZ7u699DlmSqHoz9nvS4M2SpjW6jQ=="],
+    "@scaleway/sdk-std": ["@scaleway/sdk-std@2.9.8", "", { "peerDependencies": { "@scaleway/sdk-client": "2.19.0" } }, "sha512-nk9q+y4GQvgFCZAisb/XiPg4lAQQyk1ng8UHB2er70c0bbVSW68u12GJxsmfU0wJL8rkjqbuthW6zkkk6X6xCw=="],
 
     "@types/bun": ["@types/bun@1.3.10", "", { "dependencies": { "bun-types": "1.3.10" } }, "sha512-0+rlrUrOrTSskibryHbvQkDOWRJwJZqZlxrUs1u4oOoTln8+WIXBPmAuCF35SWB2z4Zl3E84Nl/D0P7803nigQ=="],
 

@@ -284,7 +284,7 @@ export function registerLbTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_lb_get_lb_stats",
-		"Get statistics for a load balancer",
+		"Get statistics for a load balancer (deprecated upstream). Monitor load balancer metrics in Cockpit.",
 		GetLbStatsParams.shape,
 		handleGetLbStats,
 	);

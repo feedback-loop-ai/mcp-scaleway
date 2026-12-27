@@ -80,6 +80,15 @@ for (const op of ["iam_create_rule", "iam_update_rule", "iam_delete_rule"] as co
 				{ rules: [{ ...completeRule, permission_set_names: undefined }], total_count: 1 },
 			],
 			["missing condition", { rules: [{ ...completeRule, condition: undefined }], total_count: 1 }],
+			["invalid deny flag", { rules: [{ ...completeRule, deny: "false" }], total_count: 1 }],
+			[
+				"conflicting scopes",
+				{ rules: [{ ...completeRule, organization_id: UUID }], total_count: 1 },
+			],
+			[
+				"ambiguous null scopes",
+				{ rules: [{ ...completeRule, project_ids: null }], total_count: 1 },
+			],
 			[
 				"missing scope",
 				{
@@ -109,11 +118,12 @@ for (const op of ["iam_create_rule", "iam_update_rule", "iam_delete_rule"] as co
 				expect((http.mock.calls[0][0] as Request).method).toBe("GET");
 			});
 		}
-		it("preserves complete existing permissions, conditions and explicit nullable scopes", async () => {
+		it("preserves permissions and conditions and sends only the selected organization scope", async () => {
 			const params = examples[`scaleway_${op}`];
 			const preserved = {
 				...completeRule,
 				id: "preserved",
+				deny: true,
 				permission_set_names: null,
 				project_ids: null,
 				organization_id: UUID,
@@ -128,25 +138,82 @@ for (const op of ["iam_create_rule", "iam_update_rule", "iam_delete_rule"] as co
 			expect((await put.json()).rules[0]).toEqual({
 				permission_set_names: null,
 				condition: "",
-				project_ids: null,
+				deny: true,
 				organization_id: UUID,
 			});
 		});
 	});
 }
 
-it("allows adding the first rule to an explicitly empty policy", async () => {
+it("allows adding a deny rule to an explicitly empty policy", async () => {
 	readReply({ rules: [], total_count: 0 });
 	const result = await executeOperation(
 		registry,
 		{
 			op: "iam_create_rule",
-			params: examples.scaleway_iam_create_rule,
+			params: { ...examples.scaleway_iam_create_rule, project_ids: [UUID], deny: true },
 		},
 		extra,
 		false,
 	);
 	expect(result.isError).not.toBe(true);
 	expect(http).toHaveBeenCalledTimes(2);
-	expect((await (http.mock.calls[1][0] as Request).json()).rules).toHaveLength(1);
+	expect((await (http.mock.calls[1][0] as Request).json()).rules).toEqual([
+		expect.objectContaining({ deny: true, project_ids: [UUID] }),
+	]);
+});
+
+it.each([
+	{ previous: true, patch: {}, expected: true },
+	{ previous: false, patch: {}, expected: false },
+	{ previous: true, patch: { deny: false }, expected: false },
+	{ previous: false, patch: { deny: true }, expected: true },
+])("updates a rule without losing its deny setting (%j)", async ({ previous, patch, expected }) => {
+	readReply({ rules: [{ ...completeRule, deny: previous }], total_count: 1 });
+	const params = { policy_id: UUID, rule_id: UUID, condition: "example", ...patch };
+	const result = await executeOperation(registry, { op: "iam_update_rule", params }, extra, false);
+	expect(result.isError).not.toBe(true);
+	const body = await (http.mock.calls[1][0] as Request).json();
+	expect(body.rules[0]).toMatchObject({ condition: "example", deny: expected });
+	expect(body.rules[0]).not.toHaveProperty("organization_id");
+});
+
+it("sends the condition and explicit deny flag in initial policy rules", async () => {
+	http.mockResolvedValueOnce(Response.json({}));
+	const rule = {
+		project_ids: [UUID],
+		permission_set_names: ["InstanceReadOnly"],
+		condition: "example",
+		deny: true,
+	};
+	const params = { name: "example", application_id: UUID, rules: [rule] };
+	const result = await executeOperation(
+		registry,
+		{ op: "iam_create_policy", params },
+		extra,
+		false,
+	);
+	expect(result.isError).not.toBe(true);
+	expect((await (http.mock.calls[0][0] as Request).json()).rules).toEqual([rule]);
+});
+
+it("rejects ambiguous scope changes and unscoped initial rules before HTTP", async () => {
+	for (const [op, params] of [
+		[
+			"iam_update_rule",
+			{ policy_id: UUID, rule_id: UUID, project_ids: [UUID], organization_id: UUID },
+		],
+		[
+			"iam_create_policy",
+			{
+				name: "example",
+				no_principal: true,
+				rules: [{ permission_set_names: ["InstanceReadOnly"] }],
+			},
+		],
+	] as const) {
+		const result = await executeOperation(registry, { op, params }, extra, false);
+		expect(result.isError).toBe(true);
+		expect(http).not.toHaveBeenCalled();
+	}
 });

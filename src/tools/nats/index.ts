@@ -25,7 +25,7 @@ import {
 export function registerNatsTools(server: McpServer): void {
 	server.tool(
 		"scaleway_nats_list_accounts",
-		"List NATS accounts in a Scaleway region with optional filtering by project or name",
+		"List NATS accounts in a Scaleway region with optional project filtering and name sorting",
 		ListNatsAccountsParams.shape,
 		async (params) => handleListNatsAccounts(ListNatsAccountsParams.parse(params)),
 	);

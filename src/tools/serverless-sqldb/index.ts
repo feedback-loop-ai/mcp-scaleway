@@ -25,7 +25,7 @@ import {
 export function registerServerlessSqldbTools(server: McpServer): void {
 	server.tool(
 		"scaleway_serverless_sqldb_list_databases",
-		"List Serverless SQL Databases in a region. Supports filtering by project, name, and pagination.",
+		"List Serverless SQL Databases for a project and region. Supports name filtering and pagination.",
 		ListDatabasesInput.shape,
 		async (params) => handleListDatabases(ListDatabasesInput.parse(params)),
 	);
@@ -39,7 +39,7 @@ export function registerServerlessSqldbTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_serverless_sqldb_create_database",
-		"Create a new Serverless SQL Database with auto-scaling CPU limits.",
+		"Create a Serverless SQL Database with auto-scaling CPU limits and an optional PostgreSQL major version.",
 		CreateDatabaseInput.shape,
 		async (params) => handleCreateDatabase(CreateDatabaseInput.parse(params)),
 	);

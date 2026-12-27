@@ -43,7 +43,7 @@ An MCP (Model Context Protocol) server that gives AI assistants like Claude full
 **Why use this?**
 
 - **Natural language cloud management** - Ask your AI assistant to "create a Kubernetes cluster with 3 nodes" instead of writing API calls
-- **Compact default discovery** - four tools exposing 727 supported operations across 50 services; legacy flat mode remains available
+- **Compact default discovery** - four tools covering 50 services, with 721 callable operations and six unavailable legacy IDs
 - **Zero state** - Pure proxy to Scaleway APIs; no data stored, no side effects beyond what you request
 - **Type-safe** - Every input validated with Zod schemas before reaching Scaleway
 
@@ -134,8 +134,11 @@ The server authenticates with Scaleway using environment variables. You can gene
 | `fr-par` | Paris, France |
 | `nl-ams` | Amsterdam, Netherlands |
 | `pl-waw` | Warsaw, Poland |
+| `it-mil` | Milan, Italy |
 
-Each region has multiple zones (e.g., `fr-par-1`, `fr-par-2`, `fr-par-3`).
+The SDK accepts these four default regions and zone suffixes `-1`, `-2` and `-3`.
+Availability varies by service. Object Storage includes Milan. The Key Manager and
+Secret Manager SDKs list Paris, Amsterdam and Warsaw. SNS lists Paris and Amsterdam.
 
 ## Configuration
 
@@ -362,7 +365,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_autoscaling_create_instance_group` | Create an autoscaling group from an Instance template with an embedded scaling policy |
 | `scaleway_autoscaling_update_instance_group` | Update an autoscaling group (name, tags, template, scaling policy, LB config) |
 | `scaleway_autoscaling_delete_instance_group` | Delete an autoscaling group and its managed Instances |
-| `scaleway_autoscaling_list_instance_group_events` | List scaling logs of an autoscaling group, optionally within a time window |
+| `scaleway_autoscaling_list_instance_group_events` | List group logs (deprecated upstream). Use Cockpit for logs. |
 | `scaleway_autoscaling_list_instance_group_servers` | List the Instances currently managed by an autoscaling group |
 | `scaleway_autoscaling_list_instance_group_alerts` | List active and historical alerts for a group or a whole project |
 | `scaleway_autoscaling_list_instance_templates` | List Instance templates (Instance API v2alpha1) usable by autoscaling groups |
@@ -519,9 +522,9 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 
 | Tool | Description |
 |------|-------------|
-| `scaleway_serverless_sqldb_list_databases` | List Serverless SQL Databases |
+| `scaleway_serverless_sqldb_list_databases` | List databases in the supplied or default project |
 | `scaleway_serverless_sqldb_get_database` | Get details of a database |
-| `scaleway_serverless_sqldb_create_database` | Create a new database with auto-scaling CPU |
+| `scaleway_serverless_sqldb_create_database` | Create an autoscaling database with an optional PostgreSQL major version |
 | `scaleway_serverless_sqldb_update_database` | Update CPU scaling limits |
 | `scaleway_serverless_sqldb_delete_database` | Delete a database |
 | `scaleway_serverless_sqldb_list_database_backups` | List backups |
@@ -635,7 +638,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_lb_create_certificate` | Create a certificate |
 | `scaleway_lb_update_certificate` | Update a certificate |
 | `scaleway_lb_delete_certificate` | Delete a certificate |
-| `scaleway_lb_get_lb_stats` | Get load balancer statistics |
+| `scaleway_lb_get_lb_stats` | Get load balancer statistics (deprecated upstream). Use Cockpit for metrics. |
 | `scaleway_lb_list_lb_types` | List available load balancer types |
 
 </details>
@@ -882,7 +885,7 @@ The tables below show legacy flat-mode names. In gateway mode use the same name 
 | `scaleway_functions_list_domains` | List custom domains |
 | `scaleway_functions_create_domain` | Attach a custom domain |
 | `scaleway_functions_delete_domain` | Remove a custom domain |
-| `scaleway_functions_create_token` | Create an access token |
+| `scaleway_functions_create_token` | Create a legacy JWT (deprecated upstream). Use IAM for private functions. |
 | `scaleway_functions_delete_token` | Delete an access token |
 
 </details>
@@ -1044,8 +1047,8 @@ Availability of other settings depends on the model.
 | `scaleway_iam_update_policy` | Update a policy |
 | `scaleway_iam_delete_policy` | Delete a policy |
 | `scaleway_iam_list_rules` | List rules for a policy |
-| `scaleway_iam_create_rule` | Create a new rule |
-| `scaleway_iam_update_rule` | Update a rule |
+| `scaleway_iam_create_rule` | Create an allow or deny rule for one project or organization scope |
+| `scaleway_iam_update_rule` | Update a rule while preserving omitted conditions and deny settings |
 | `scaleway_iam_delete_rule` | Delete a rule |
 | `scaleway_iam_list_groups` | List groups |
 | `scaleway_iam_get_group` | Get group details |
@@ -1285,7 +1288,7 @@ Availability of other settings depends on the model.
 | `scaleway_iot_get_device_certificate` | Get device certificate |
 | `scaleway_iot_renew_device_certificate` | Renew device certificate |
 | `scaleway_iot_set_device_certificate` | Set custom device certificate |
-| `scaleway_iot_get_device_metrics` | Get device metrics |
+| `scaleway_iot_get_device_metrics` | Get device metrics (deprecated upstream). Use the Scaleway console for metrics. |
 | `scaleway_iot_list_routes` | List routes |
 | `scaleway_iot_get_route` | Get route details |
 | `scaleway_iot_create_route` | Create a route (S3, database, or REST) |
@@ -1484,6 +1487,13 @@ information returns `null` for creation date, total size and total object count 
 these cannot be established by its requests. Full migration evidence is in the
 [remediation record](specs/064-remaining-remediation/endpoints.md) and
 [request reconciliation](specs/064-remaining-remediation/contracts/request-reconciliation.md).
+
+The [December service review](specs/scaleway-service-review.md) covers SDK pins,
+route checks and remaining gaps across all 50 services. IAM creation requires exactly
+one applicable identity or scope. Use `no_principal: true` for an unattached policy.
+Block Storage volume creation requires one of `fromEmpty` and `fromSnapshot`.
+Kubernetes cluster creation and Serverless SQL database listing use the configured
+default project when the request omits `project_id`.
 
 `bun run gen:contracts` regenerates the wire catalog and operation evidence offline.
 `bun run gen:contracts --refresh` fetches the recorded public schema URLs for review;
@@ -1690,6 +1700,9 @@ bun run test -- --coverage.enabled
 
 # Compare current public schemas against reviewed provenance and contract baselines
 bun run fetch:schemas
+
+# Compare local converted schemas by structure only
+bun run fetch:schemas --snapshot-dir path/to/specs --output .forge/reports/snapshot
 
 # Evaluate operation discovery locally
 bun run eval:routing

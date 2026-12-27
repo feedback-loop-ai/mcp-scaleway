@@ -88,13 +88,14 @@ export async function handleGetCluster(input: GetClusterInput) {
 
 export async function handleCreateCluster(input: CreateClusterInput) {
 	try {
-		const client = getClient();
-		const { region, ...body } = input;
+		const config = loadAuthConfig();
+		const client = createScalewayClient(config);
+		const { region, project_id = config.defaultProjectId, ...body } = input;
 		const response = await client.fetch<unknown>({
 			method: "POST",
 			path: buildPath(region, "/clusters"),
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify(body),
+			body: JSON.stringify({ ...body, project_id }),
 		});
 		return formatSuccess(response);
 	} catch (error) {

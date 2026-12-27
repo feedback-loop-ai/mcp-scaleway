@@ -1,9 +1,9 @@
 {
 	"source": {
 		"id": "serverless-sqldb-sdk",
-		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/25895fc5ce562db9b94242f507ffbb553347a73f/api/serverless_sqldb/v1alpha1/serverless_sqldb_sdk.go",
-		"sha256": "a697404c3ed617a34b7ca1f75fbc20309d0cdf456f1d8b9ab911a166dd2df895",
-		"fetchedAt": "2026-09-19T21:03:40.961360+00:00",
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/serverless_sqldb/v1alpha1/serverless_sqldb_sdk.go",
+		"sha256": "e897da6d40fee323cabcbad0da2a1f20be5ece03b1fc5364333e9809b0fc0c64",
+		"fetchedAt": "2026-12-27T12:28:12Z",
 		"kind": "official-go-sdk-projection"
 	},
 	"document": {
@@ -31,7 +31,7 @@
 						{
 							"in": "query",
 							"name": "project_id",
-							"required": false,
+							"required": true,
 							"schema": {
 								"type": "string"
 							}
@@ -409,12 +409,24 @@
 		},
 		"components": {
 			"schemas": {
+				"Version": {
+					"type": "object",
+					"properties": {
+						"name": { "type": "string" },
+						"srn": { "type": "string" },
+						"end_of_life_at": {
+							"anyOf": [{ "type": "string", "format": "date-time" }, { "type": "null" }]
+						},
+						"region": { "type": "string" }
+					}
+				},
 				"Database": {
 					"type": "object",
 					"properties": {
 						"id": {
 							"type": "string"
 						},
+						"srn": { "type": "string" },
 						"name": {
 							"type": "string"
 						},
@@ -470,7 +482,11 @@
 						},
 						"engine_major_version": {
 							"type": "integer",
-							"minimum": 0
+							"minimum": 0,
+							"deprecated": true
+						},
+						"version": {
+							"anyOf": [{ "$ref": "#/components/schemas/Version" }, { "type": "null" }]
 						}
 					}
 				},
@@ -480,6 +496,7 @@
 						"id": {
 							"type": "string"
 						},
+						"srn": { "type": "string" },
 						"status": {
 							"type": "string",
 							"enum": ["unknown_status", "error", "ready", "locked"]
@@ -624,6 +641,7 @@
 							"type": "integer",
 							"minimum": 0
 						},
+						"version": { "type": "string" },
 						"from_backup_id": {
 							"anyOf": [
 								{

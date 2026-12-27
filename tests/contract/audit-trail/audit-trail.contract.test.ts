@@ -73,6 +73,10 @@ const validExportJob = {
  * Spec: specs/scaleway-api/audit-trail/api-reference.md#list-events
  */
 describe("contract: ListEvents", () => {
+	it("retains the current resource type when the deprecated type is absent", () => {
+		const resource = { id: VALID_UUID, resource_type: "k8s_cluster" };
+		expect(AuditTrailResource.parse(resource)).toEqual(resource);
+	});
 	it("validates the events response shape", () => {
 		const response = { events: [validEvent], next_page_token: "cursor" };
 		expect(() => ListEventsResponse.parse(response)).not.toThrow();
@@ -210,6 +214,16 @@ describe("contract: ListProducts", () => {
  * Spec: specs/scaleway-api/audit-trail/api-reference.md#list-export-jobs
  */
 describe("contract: ListExportJobs", () => {
+	it.each(["name_asc", "name_desc"])("accepts sorting by %s", (orderBy) => {
+		expect(
+			ListAuditTrailExportJobsParams.parse({
+				region: VALID_REGION,
+				organizationId: VALID_UUID,
+				orderBy,
+			}).orderBy,
+		).toBe(orderBy);
+	});
+
 	it("validates the export jobs response shape", () => {
 		const response = { export_jobs: [validExportJob], total_count: 1 };
 		expect(() => ListExportJobsResponse.parse(response)).not.toThrow();

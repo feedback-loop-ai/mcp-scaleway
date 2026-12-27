@@ -98,6 +98,8 @@ configured default region.
 
 ### Get Device Metrics
 `GET /devices/{device_id}/metrics`
+- Scaleway [deprecated GetDeviceMetrics](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/iot/v1/iot_sdk.go#L2517-L2539).
+  [View device metrics in the Scaleway console](https://www.scaleway.com/en/docs/iot-hub/how-to/view-metrics/).
 - Query: `start_date?` (RFC 3339)
 - Tool: `scaleway_iot_get_device_metrics`
 

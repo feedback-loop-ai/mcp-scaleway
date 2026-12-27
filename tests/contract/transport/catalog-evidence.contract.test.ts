@@ -319,7 +319,8 @@ beforeAll(() => {
 			const rule = wireValue(route.area, arraySchema.items as Schema) as Record<string, unknown>;
 			rule.id = examples[active.tool].rule_id ?? "00000000-0000-4000-8000-000000000001";
 			rule.account_root_user_id = null;
-			rule.project_ids = ["00000000-0000-4000-8000-000000000001"];
+			// Use a different project from the generated update example.
+			rule.project_ids = ["00000000-0000-4000-8000-000000000004"];
 			rule.organization_id = null;
 			const body = { ...JSON.parse(fixture.body), rules: [rule], total_count: 1 };
 			validateSchema(route.area, fixture.schema as Schema, body);
@@ -546,6 +547,53 @@ describe("every applicable operation: pagination reaches the documented query", 
 		});
 });
 
+// A synthetic request must replace the example's selected alternative when
+// exercising a different member of the same upstream oneOf.
+// Use realistic samples where upstream constrains formerly free-form inputs.
+const constrainedSamples: Record<string, string> = {
+	"audit_trail_list_events.methodName": "CreateServer",
+	"audit_trail_list_events.serviceName": "scaleway.instance.v1.API",
+	"data_warehouse_create_deployment.version": "v1",
+	"data_warehouse_list_versions.version": "v1",
+	"kafka_list_versions.version": "3.9.0",
+	"mongodb_list_versions.version": "7.0",
+};
+
+const alternatives: Record<string, string[]> = {
+	block_storage_create_volume: ["fromEmpty", "fromSnapshot"],
+	iam_add_group_member: ["user_id", "application_id"],
+	iam_remove_group_member: ["user_id", "application_id"],
+	iam_create_api_key: ["user_id", "application_id"],
+	iam_create_policy: ["user_id", "application_id", "group_id", "no_principal"],
+	iam_create_rule: ["organization_id", "project_ids"],
+	rabbitmq_upgrade_deployment: ["node_count", "volume_size_bytes"],
+};
+
+describe("mutually exclusive request fields", () => {
+	for (const [name, choices] of Object.entries(alternatives)) {
+		if (name === "rabbitmq_upgrade_deployment") continue;
+		const op = registry.get(`scaleway_${name}`);
+		if (!op) throw new Error(`Missing operation: ${name}`);
+		it(`${name} rejects missing and conflicting choices before HTTP`, async () => {
+			const missing = { ...examples[op.tool] };
+			for (const field of choices) delete missing[field];
+			const conflict = { ...missing };
+			for (const field of choices.slice(0, 2)) {
+				const schema = op.shape[field] as z.ZodOptional<z.ZodTypeAny>;
+				conflict[field] = sampleInput(schema.unwrap(), field);
+			}
+			for (const params of [missing, conflict]) {
+				expect(op.schema.safeParse(params).success).toBe(true);
+				const result = await invoke(op, params);
+				expect(seen).toHaveLength(0);
+				expect(resultBody(result)).toMatchObject({
+					error: { type: "invalid_input", statusCode: 400 },
+				});
+			}
+		});
+	}
+});
+
 describe("each optional input: serialize a nondefault value against the independent contract", () => {
 	for (const op of supported) {
 		for (const [field, wrapped] of Object.entries(op.shape)) {
@@ -603,6 +651,8 @@ describe("each optional input: serialize a nondefault value against the independ
 			}
 			const baseline = { ...examples[op.tool] };
 			delete baseline[field];
+			const choices = alternatives[op.op];
+			if (choices?.includes(field)) for (const key of choices) delete baseline[key];
 			// SDKs and cron creation synthesize names; hold them stable while varying another input.
 			if (field !== "name" && op.shape.name?.safeParse("contract-stable-example").success)
 				baseline.name = "contract-stable-example";
@@ -627,10 +677,14 @@ describe("each optional input: serialize a nondefault value against the independ
 				candidates.find(
 					(candidate) => candidate !== omittedValue && schema.safeParse(candidate).success,
 				) ?? value;
-			const params = { ...baseline, [field]: value };
-			// Upgrade selects exactly one target; removing an omitted alternative makes the fixture valid.
-			if (op.op === "rabbitmq_upgrade_deployment" && field === "volume_size_bytes")
-				params.node_count = undefined;
+			const params = { ...baseline, [field]: constrainedSamples[`${op.op}.${field}`] ?? value };
+			if (op.op === "iam_create_policy" && field === "rules")
+				params.rules = [
+					{
+						permission_set_names: ["InstanceReadOnly"],
+						project_ids: ["00000000-0000-4000-8000-000000000001"],
+					},
+				];
 			if (!op.schema.safeParse(params).success)
 				throw new Error(`Invalid optional-input fixture ${op.op}.${field}`);
 			it(`${op.op}.${field}`, async () => {

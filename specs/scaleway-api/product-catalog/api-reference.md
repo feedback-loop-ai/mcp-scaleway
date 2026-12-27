@@ -59,7 +59,11 @@ Query parameters (all optional):
 `product_types` enum values:
 `unknown_product_type`, `instance`, `apple_silicon`, `elastic_metal`, `dedibox`,
 `block_storage`, `object_storage`, `managed_inference`, `generative_apis`,
-`load_balancer`, `secret_manager`, `key_manager`, `managed_redis_database`.
+`load_balancer`, `secret_manager`, `key_manager`, `managed_redis_database`,
+`kubernetes`, `managed_relational_database`, `managed_mongodb`, `serverless_functions`,
+`serverless_containers`, `serverless_jobs`, `apache_kafka`, `open_search`,
+`instance_local_ssd_snapshot`, `instance_local_ssd_storage`, `file_storage`,
+`serverless_sql_database`, `cockpit`, `support_plan`.
 
 `status` enum values:
 `unknown_status`, `public_beta`, `preview`, `general_availability`,

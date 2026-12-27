@@ -4,7 +4,10 @@ Base URL: `https://api.scaleway.com/serverless-sqldb/v1alpha1/regions/{region}`
 
 Regions: `fr-par` (PostgreSQL). API version: `v1alpha1`.
 
-Official reference: https://www.scaleway.com/en/developers/api/serverless-sql-databases/
+The [official Serverless SQL API reference](https://www.scaleway.com/en/developers/api/serverless-databases/)
+and [Scaleway Go SDK](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/serverless_sqldb/v1alpha1/serverless_sqldb_sdk.go)
+document the API used by these tools. The executable contract in
+`scripts/contract-overrides/serverless-sqldb.json` covers the nine exposed operations.
 
 ## Authentication
 
@@ -19,13 +22,18 @@ return `{ <collection>: T[], total_count: number }`.
 
 ## Databases
 
+Listing and creating databases require `project_id` on the wire. The tools use
+`SCW_DEFAULT_PROJECT_ID` when you omit this input.
+
 ### List Databases
 `GET /databases`
-- Query: `page`, `page_size`, `project_id`, `organization_id`, `name`, `order_by`
+- Query: `page`, `page_size`, `project_id` (required), `organization_id`, `name`, `order_by`
   (`created_at_asc|created_at_desc|name_asc|name_desc`, default `created_at_asc`)
 - Response: `{ databases: Database[], total_count: number }`
-- Database: `{ id (uuid), name, status, endpoint, organization_id, project_id,
-  region, created_at, cpu_min, cpu_max, cpu_current, started, engine_major_version }`
+- Database: `{ id (uuid), srn?, name, status, endpoint, organization_id, project_id,
+  region, created_at, cpu_min, cpu_max, cpu_current, started, version?, engine_major_version? }`
+- The `version` object includes `name`, `srn`, `region`, and nullable `end_of_life_at`.
+  The older numeric `engine_major_version` field is deprecated.
 
 ### Get Database
 `GET /databases/{database_id}`
@@ -33,7 +41,9 @@ return `{ <collection>: T[], total_count: number }`.
 
 ### Create Database
 `POST /databases`
-- Body: `{ name, cpu_min, cpu_max, project_id?, from_backup_id? }`
+- Body: `{ name, cpu_min, cpu_max, project_id, from_backup_id?, version? }`
+- Pass the PostgreSQL major version as a string, such as `"16"`. Omit `version` to
+  use Scaleway's default.
 - Response: Database object
 
 ### Update Database
@@ -55,10 +65,10 @@ return `{ <collection>: T[], total_count: number }`.
 ### List Database Backups
 `GET /backups`
 - Query: `page`, `page_size`, `database_id` (required), `project_id`,
-  `organization_id`, `order_by` (`created_at_asc|created_at_desc`, default
-  `created_at_asc`)
+  `organization_id`, `order_by` (`created_at_asc|created_at_desc`).
+  The tool keeps its oldest-first default. Use `created_at_desc` to match the API default.
 - Response: `{ backups: DatabaseBackup[], total_count: number }`
-- DatabaseBackup: `{ id (uuid), status, organization_id, project_id, database_id,
+- DatabaseBackup: `{ id (uuid), srn?, status, organization_id, project_id, database_id,
   created_at, region, expires_at?, size?, db_size?, download_url?,
   download_url_expires_at? }`
 

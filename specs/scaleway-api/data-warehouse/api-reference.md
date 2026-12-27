@@ -44,6 +44,8 @@ Standard Scaleway HTTP status codes: 400 invalid_input, 401/403 permission_denie
 ### Create Deployment — `scaleway_data_warehouse_create_deployment`
 `POST /deployments`
 - Body: `{ project_id?, name, tags?, version?, replica_count?, shard_count?, password?, cpu_min?, cpu_max?, endpoints?, ram_per_cpu?, move_factor? }`
+- Use a `version` returned by `scaleway_data_warehouse_list_versions`. The API expects `v<number>` (`^v[0-9]+$`).
+- The API also accepts `kms_key_id` at creation to encrypt data at rest. The MCP tool does not expose this field. The key cannot be added or changed after creation.
 - `endpoints`: array of EndpointSpec `{ public: {} } | { private_network: { private_network_id } }`
 - Response: Deployment object
 
@@ -71,8 +73,9 @@ Standard Scaleway HTTP status codes: 400 invalid_input, 401/403 permission_denie
 - Response: File object `{ name, content_type, content }`
 
 ### Deployment object
-`{ id, name, organization_id, project_id, status, tags[], created_at?, updated_at?, version?, replica_count?, shard_count?, cpu_min?, cpu_max?, endpoints[]?, ram_per_cpu?, move_factor?, region }`
-- `status` enum: `unknown_status`, `ready`, `creating`, `configuring`, `deleting`, `error`, `locked`, `locking`, `unlocking`, `deploying`, `stopping`, `starting`, `stopped`
+`{ id, name, organization_id, project_id, status, tags[], created_at?, updated_at?, version?, replica_count?, shard_count?, cpu_min?, cpu_max?, endpoints[]?, ram_per_cpu?, move_factor?, kms_key_id?, region }`
+- `status` enum: `unknown_status`, `ready`, `creating`, `configuring`, `deleting`, `error`, `locked`, `locking`, `unlocking`, `deploying`, `stopping`, `starting`, `stopped`, `encryption_key_error`
+- `kms_key_id` identifies the Key Manager key used for encryption at rest and may be null.
 - `move_factor`: double in [0,1] — tiered-storage threshold for moving data from hot (Block Storage) to cold (Object Storage) volume.
 
 ### Endpoint object
@@ -142,6 +145,6 @@ Standard Scaleway HTTP status codes: 400 invalid_input, 401/403 permission_denie
 
 ### List Versions — `scaleway_data_warehouse_list_versions`
 `GET /versions`
-- Query: `version` (string), `page`, `page_size`
+- Query: `version` (optional string matching `^v[0-9]+$`), `page`, `page_size`
 - Response: `{ versions: Version[], total_count: number }`
 - Version: `{ version, end_of_life_at? }`

@@ -736,6 +736,18 @@ describe("sqs handlers", () => {
 			expect(result.content[0].text).toContain("new-name");
 		});
 
+		it("sends an explicit false without changing omitted permission flags", async () => {
+			mockFetch.mockResolvedValue(mockJsonResponse({ id: "cred-1" }));
+			await handleUpdateSqsCredentials(
+				UpdateSqsCredentialsInput.parse({
+					credential_id: "33333333-3333-3333-3333-333333333333",
+					permissions: { can_publish: false },
+				}),
+			);
+			const body = JSON.parse((mockFetch.mock.calls[0][0] as { body: string }).body);
+			expect(body.permissions).toEqual({ can_publish: false });
+		});
+
 		it("updates credentials permissions", async () => {
 			mockFetch.mockResolvedValue(mockJsonResponse({ id: "cred-1" }));
 

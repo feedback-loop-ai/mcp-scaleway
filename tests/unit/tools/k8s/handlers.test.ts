@@ -168,6 +168,7 @@ describe("k8s handlers", () => {
 				name: "test-cluster",
 				version: "1.30.2",
 				cni: "cilium",
+				project_id: MOCK_CONFIG.defaultProjectId,
 			});
 		});
 
@@ -182,7 +183,7 @@ describe("k8s handlers", () => {
 				description: "My cluster",
 				tags: ["env:prod"],
 				type: "kapsule",
-				project_id: MOCK_CONFIG.defaultProjectId,
+				project_id: "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",
 			});
 
 			const call = mockFetch.mock.calls[0][0];
@@ -190,7 +191,7 @@ describe("k8s handlers", () => {
 			expect(body.description).toBe("My cluster");
 			expect(body.tags).toEqual(["env:prod"]);
 			expect(body.type).toBe("kapsule");
-			expect(body.project_id).toBe(MOCK_CONFIG.defaultProjectId);
+			expect(body.project_id).toBe("aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa");
 		});
 
 		it("handles validation errors", async () => {

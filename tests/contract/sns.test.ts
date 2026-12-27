@@ -16,6 +16,7 @@
  *   PATCH  /mnq/v1beta1/regions/{region}/sns-credentials/{id} -> scaleway_sns_update_credentials
  *   DELETE /mnq/v1beta1/regions/{region}/sns-credentials/{id} -> scaleway_sns_delete_credentials
  */
+import { Mnqv1beta1 } from "@scaleway/sdk-mnq";
 import { describe, expect, it, vi } from "vitest";
 import { handleListSnsCredentials } from "../../src/tools/sns/handlers.js";
 import {
@@ -185,7 +186,12 @@ describe("SNS contract tests", () => {
 			expect(result.projectId).toBeUndefined();
 		});
 
-		it("validates region format", () => {
+		it("limits explicit regions to those supported by the Topics and Events API", () => {
+			expect(Mnqv1beta1.SnsAPI.LOCALITY).toEqual({
+				type: "region",
+				regions: ActivateSnsSchema.shape.region.unwrap().options,
+			});
+			expect(() => ActivateSnsSchema.parse({ region: "pl-waw" })).toThrow();
 			expect(() => ActivateSnsSchema.parse({ region: "invalid" })).toThrow();
 		});
 	});

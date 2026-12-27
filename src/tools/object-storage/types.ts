@@ -2,7 +2,7 @@ import { z } from "zod";
 
 // --- Shared schemas ---
 
-export const S3_REGIONS = ["fr-par", "nl-ams", "pl-waw"] as const;
+export const S3_REGIONS = ["fr-par", "nl-ams", "pl-waw", "it-mil"] as const;
 
 export const S3Region = z
 	.enum(S3_REGIONS)

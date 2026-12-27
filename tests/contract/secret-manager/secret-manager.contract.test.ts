@@ -9,6 +9,7 @@
  * plus the documented response shapes (Secret, SecretVersion, AccessSecretVersionResponse,
  * ListSecrets/ListSecretVersions/ListTags responses) taken from the SDK type definitions.
  */
+import { Secretv1beta1 } from "@scaleway/sdk-secret";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import {
@@ -761,9 +762,14 @@ describe("contract: region targeting", () => {
 		expect(() => ListTagsInput.parse({})).not.toThrow();
 	});
 
-	it("validates region format when supplied (xx-xxx)", () => {
+	it("accepts only supported Secret Manager regions when supplied", () => {
+		expect(Secretv1beta1.API.LOCALITY).toEqual({
+			type: "region",
+			regions: GetSecretInput.shape.region.unwrap().options,
+		});
 		expect(() => GetSecretInput.parse({ region: "nl-ams", secretId: VALID_UUID })).not.toThrow();
 		expect(() => GetSecretInput.parse({ region: "pl-waw", secretId: VALID_UUID })).not.toThrow();
+		expect(() => GetSecretInput.parse({ region: "it-mil", secretId: VALID_UUID })).toThrow();
 		expect(() => GetSecretInput.parse({ region: "not-a-region", secretId: VALID_UUID })).toThrow();
 	});
 });

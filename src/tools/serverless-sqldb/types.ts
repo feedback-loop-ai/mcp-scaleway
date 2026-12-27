@@ -31,6 +31,7 @@ export const ListDatabaseBackupsOrderBy = z
 // ── Database entity ─────────────────────────────────────────────────────────
 export const Database = z.object({
 	id: z.string().uuid(),
+	srn: z.string().optional(),
 	name: z.string(),
 	status: DatabaseStatus,
 	endpoint: z.string(),
@@ -42,13 +43,22 @@ export const Database = z.object({
 	cpu_max: z.number().int(),
 	cpu_current: z.number().int(),
 	started: z.boolean(),
-	engine_major_version: z.number().int(),
+	engine_major_version: z.number().int().optional(),
+	version: z
+		.object({
+			name: z.string(),
+			srn: z.string(),
+			end_of_life_at: z.string().nullable(),
+			region: z.string(),
+		})
+		.nullish(),
 });
 export type Database = z.infer<typeof Database>;
 
 // ── Database backup entity ──────────────────────────────────────────────────
 export const DatabaseBackup = z.object({
 	id: z.string().uuid(),
+	srn: z.string().optional(),
 	status: DatabaseBackupStatus,
 	organization_id: z.string().uuid(),
 	project_id: z.string().uuid(),
@@ -65,9 +75,15 @@ export type DatabaseBackup = z.infer<typeof DatabaseBackup>;
 
 // ── Tool input schemas ──────────────────────────────────────────────────────
 
+const ProjectId = z
+	.string()
+	.uuid()
+	.optional()
+	.describe("Project ID (defaults to SCW_DEFAULT_PROJECT_ID)");
+
 export const ListDatabasesInput = PaginationParams.extend({
 	region: ScalewayRegion.optional().describe("Region (e.g., fr-par)"),
-	project_id: z.string().uuid().optional().describe("Filter by project ID"),
+	project_id: ProjectId,
 	organization_id: z.string().uuid().optional().describe("Filter by organization ID"),
 	name: z.string().optional().describe("Filter by database name"),
 	order_by: ListDatabasesOrderBy.describe(
@@ -84,11 +100,12 @@ export type GetDatabaseInput = z.infer<typeof GetDatabaseInput>;
 
 export const CreateDatabaseInput = z.object({
 	region: ScalewayRegion.optional().describe("Region (e.g., fr-par)"),
-	project_id: z.string().uuid().optional().describe("Project ID"),
+	project_id: ProjectId,
 	name: z.string().min(1).describe("Database name"),
 	cpu_min: z.number().int().min(0).describe("Minimum vCPU allocation"),
 	cpu_max: z.number().int().min(0).describe("Maximum vCPU allocation"),
 	from_backup_id: z.string().uuid().optional().describe("Backup ID to restore from on creation"),
+	version: z.string().min(1).optional().describe("PostgreSQL major version (e.g., 16)"),
 });
 export type CreateDatabaseInput = z.infer<typeof CreateDatabaseInput>;
 

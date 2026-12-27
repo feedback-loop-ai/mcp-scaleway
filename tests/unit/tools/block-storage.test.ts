@@ -650,6 +650,7 @@ describe("block-storage handlers", () => {
 
 			await handlers.createVolume({
 				name: "full-vol",
+				fromEmpty: { size: 10000000000 },
 				zone: "fr-par-1",
 				projectId: "22222222-2222-2222-2222-222222222222",
 				perfIops: 5000,

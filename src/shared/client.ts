@@ -6,6 +6,7 @@ import {
 	withResponseRequest,
 } from "./response-validation.js";
 import { assertScwPathAllowed, currentOperation } from "./route-guard.js";
+import { SdkRegion, SdkZone } from "./types.js";
 
 let clientInstance: Client | null = null;
 
@@ -19,8 +20,8 @@ export function createScalewayClient(config: ScalewayConfig): Client {
 		secretKey: config.secretKey,
 		defaultProjectId: config.defaultProjectId,
 		defaultOrganizationId: config.defaultOrganizationId,
-		defaultRegion: config.defaultRegion,
-		defaultZone: config.defaultZone,
+		defaultRegion: SdkRegion.parse(config.defaultRegion),
+		defaultZone: SdkZone.parse(config.defaultZone),
 		interceptors: [{ response: ({ response }) => validateSdkResponse(response) }],
 	});
 

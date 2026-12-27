@@ -710,14 +710,14 @@ describe("object-storage handlers", () => {
 			expect(data.buckets[0].name).toBe("b1");
 		});
 
-		it("uses custom region", async () => {
+		it.each(["nl-ams", "it-mil"])("uses the %s bucket endpoint", async (region) => {
 			const fetchMock = mockFetch({
 				ok: true,
 				text: "<ListAllMyBucketsResult><Buckets></Buckets></ListAllMyBucketsResult>",
 			});
 
-			await handleListBuckets({ region: "nl-ams" });
-			expect(fetchMock).toHaveBeenCalledWith("https://s3.nl-ams.scw.cloud", expect.anything());
+			await handleListBuckets(ListBucketsInput.parse({ region }));
+			expect(fetchMock).toHaveBeenCalledWith(`https://s3.${region}.scw.cloud`, expect.anything());
 		});
 
 		it("returns error on fetch failure", async () => {

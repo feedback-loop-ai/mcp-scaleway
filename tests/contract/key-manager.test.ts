@@ -10,6 +10,7 @@
  */
 
 import type { Client } from "@scaleway/sdk-client";
+import { KeyManagerv1alpha1 } from "@scaleway/sdk-key-manager";
 import { describe, expect, it, vi } from "vitest";
 import { handleListKeys } from "../../src/tools/key-manager/handlers.js";
 import {
@@ -118,7 +119,8 @@ describe("contract: Key Manager enums", () => {
 		expect(values).toContain("symmetric_encryption");
 		expect(values).toContain("asymmetric_encryption");
 		expect(values).toContain("asymmetric_signing");
-		expect(values).toHaveLength(4);
+		expect(values).toContain("key_encapsulation");
+		expect(values).toHaveLength(5);
 	});
 });
 
@@ -170,7 +172,7 @@ describe("contract: RotationPolicy shape", () => {
 
 // ── ListKeys contract ────────────────────────────────────────────────────
 
-describe("contract: POST /key-manager/v1alpha1/regions/{region}/keys (ListKeys)", () => {
+describe("contract: GET /key-manager/v1alpha1/regions/{region}/keys (ListKeys)", () => {
 	// Endpoint: GET /key-manager/v1alpha1/regions/{region}/keys
 	// Spec: ListKeysRequest -> ListKeysResponse
 
@@ -197,6 +199,13 @@ describe("contract: POST /key-manager/v1alpha1/regions/{region}/keys (ListKeys)"
 		expect(input.page).toBe(1);
 		expect(input.pageSize).toBe(50);
 		expect(input.scheduledForDeletion).toBe(false);
+	});
+
+	it("offers the same regions as the Key Manager SDK", () => {
+		expect(KeyManagerv1alpha1.API.LOCALITY).toEqual({
+			type: "region",
+			regions: ListKeysInput.shape.region.unwrap().options,
+		});
 	});
 
 	it("request shape: rejects invalid region", () => {

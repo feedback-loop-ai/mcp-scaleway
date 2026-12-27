@@ -410,9 +410,9 @@
 			"baseSha256": "8dad963a38e682428c29c658a7f12e44b0bb7689b707a498fec6badb5d143e50"
 		},
 		"key-manager-sdk": {
-			"url": "https://unpkg.com/@scaleway/sdk-key-manager@2.16.1/dist/v1alpha1/marshalling.gen.js",
-			"sha256": "bc2acb1ee62c47d94519fef796e26a3fb661882fc44d78dd38b5a8b62dc38fae",
-			"fetchedAt": "2026-09-19T21:20:35.010Z",
+			"url": "https://unpkg.com/@scaleway/sdk-key-manager@2.25.0/dist/v1alpha1/marshalling.gen.js",
+			"sha256": "e6b2751b345f8eca6f8c9b7cb147bf499e659ba8dc1413dcafac0a2f421ea1af",
+			"fetchedAt": "2026-12-27T12:30:35.985Z",
 			"kind": "official-js-sdk-augmented-openapi",
 			"baseSource": "key-manager",
 			"baseSha256": "9d7759d25ad3a46a9b2792faf3fb9d728cfcdb6768b977db54352c64739337e0",
@@ -435,21 +435,21 @@
 			"baseSha256": "ca5996e44fb0df431c6c4edb5a9b63551794f2d7efc65a12833794d461f0a3f1"
 		},
 		"s3": {
-			"url": "https://raw.githubusercontent.com/scaleway/docs-content/main/pages/object-storage/api-cli/using-api-call-list.mdx",
-			"sha256": "3f528928dc5f12782793af9c83ae3921c7802c72fb36543bb3a331efdef91090",
-			"fetchedAt": "2026-09-19T21:04:24.957527+00:00",
+			"url": "https://raw.githubusercontent.com/scaleway/docs-content/60f95bd66c851c18bfd55b1c461410c17be28c35/pages/object-storage/api-clients/s3-api-support.mdx",
+			"sha256": "8b226675dabe8e3610478c8395a8e3bf94bdba6126076086ef0efb296624cea3",
+			"fetchedAt": "2026-12-27T12:28:34Z",
 			"kind": "s3-protocol"
 		},
 		"secret-tags-go-sdk": {
-			"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/25895fc5ce562db9b94242f507ffbb553347a73f/api/secret/v1beta1/secret_sdk.go",
-			"sha256": "c9cb1c311da43aabf7cefa8b98a606a788ee3351e4fad53da1fc72fc95eaec06",
-			"fetchedAt": "2026-09-19T21:02:03.439Z",
+			"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/secret/v1beta1/secret_sdk.go",
+			"sha256": "5017b8e3bdcd0cb9b8e2b8274ac84ed8a374c69a0d3e1cf30ca98a577c3c2651",
+			"fetchedAt": "2026-12-27T12:54:06Z",
 			"kind": "official-sdk-projection"
 		},
 		"serverless-sqldb-sdk": {
-			"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/25895fc5ce562db9b94242f507ffbb553347a73f/api/serverless_sqldb/v1alpha1/serverless_sqldb_sdk.go",
-			"sha256": "a697404c3ed617a34b7ca1f75fbc20309d0cdf456f1d8b9ab911a166dd2df895",
-			"fetchedAt": "2026-09-19T21:03:40.961360+00:00",
+			"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/serverless_sqldb/v1alpha1/serverless_sqldb_sdk.go",
+			"sha256": "e897da6d40fee323cabcbad0da2a1f20be5ece03b1fc5364333e9809b0fc0c64",
+			"fetchedAt": "2026-12-27T12:28:12Z",
 			"kind": "official-go-sdk-projection"
 		}
 	},
@@ -6636,7 +6636,177 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.audit_trail.v1alpha1.Action": {
+					"default": "unknown_action",
+					"enum": ["unknown_action", "create", "update", "delete", "attach", "detach"],
+					"type": "string"
+				},
+				"scaleway.audit_trail.v1alpha1.AuthenticationEvent.FailureReason": {
+					"default": "unknown_failure_reason",
+					"enum": [
+						"unknown_failure_reason",
+						"invalid_mfa",
+						"invalid_password",
+						"invalid_captcha",
+						"invalid_authentication_code",
+						"invalid_passkey",
+						"passkey_uv_not_met",
+						"passkey_uv_not_verified",
+						"expired_session",
+						"authentication_code_required",
+						"mfa_required",
+						"invalid_magic_link"
+					],
+					"type": "string"
+				},
+				"scaleway.audit_trail.v1alpha1.AuthenticationEvent.Method": {
+					"default": "unknown_method",
+					"enum": [
+						"unknown_method",
+						"password",
+						"authentication_code",
+						"oauth2",
+						"saml",
+						"passkey",
+						"magic_link"
+					],
+					"type": "string"
+				},
+				"scaleway.audit_trail.v1alpha1.ResourceType": {
+					"default": "unknown_type",
+					"enum": [
+						"unknown_type",
+						"secm_secret",
+						"secm_secret_version",
+						"kube_cluster",
+						"kube_pool",
+						"kube_node",
+						"kube_acl",
+						"keym_key",
+						"iam_user",
+						"iam_application",
+						"iam_group",
+						"iam_policy",
+						"iam_api_key",
+						"iam_ssh_key",
+						"iam_rule",
+						"iam_saml",
+						"iam_saml_certificate",
+						"iam_scim",
+						"iam_scim_token",
+						"secret_manager_secret",
+						"secret_manager_version",
+						"key_manager_key",
+						"account_user",
+						"account_organization",
+						"account_project",
+						"account_contract_signature",
+						"instance_server",
+						"instance_placement_group",
+						"instance_security_group",
+						"instance_volume",
+						"instance_snapshot",
+						"instance_image",
+						"instance_template",
+						"instance_private_network_interface",
+						"apple_silicon_server",
+						"baremetal_server",
+						"baremetal_setting",
+						"ipam_ip",
+						"sbs_volume",
+						"sbs_snapshot",
+						"load_balancer_lb",
+						"load_balancer_ip",
+						"load_balancer_frontend",
+						"load_balancer_backend",
+						"load_balancer_route",
+						"load_balancer_acl",
+						"load_balancer_certificate",
+						"sfs_filesystem",
+						"vpc_private_network",
+						"vpc_vpc",
+						"vpc_subnet",
+						"vpc_route",
+						"vpc_acl",
+						"vpc_connector",
+						"vpc_ingress_rule",
+						"edge_services_plan",
+						"edge_services_pipeline",
+						"edge_services_vpc_endpoint",
+						"edge_services_dns_stage",
+						"edge_services_tls_stage",
+						"edge_services_cache_stage",
+						"edge_services_route_stage",
+						"edge_services_route_rules",
+						"edge_services_waf_stage",
+						"edge_services_backend_stage",
+						"s2s_vpn_gateway",
+						"s2s_customer_gateway",
+						"s2s_routing_policy",
+						"s2s_connection",
+						"vpc_gw_gateway",
+						"vpc_gw_gateway_network",
+						"vpc_gw_dhcp",
+						"vpc_gw_dhcp_entry",
+						"vpc_gw_pat_rule",
+						"vpc_gw_ip",
+						"audit_trail_export_job",
+						"rdb_instance",
+						"rdb_instance_backup",
+						"rdb_instance_endpoint",
+						"rdb_instance_logs",
+						"rdb_instance_read_replica",
+						"rdb_instance_snapshot",
+						"mongodb_instance",
+						"mongodb_instance_snapshot",
+						"mongodb_instance_endpoint",
+						"mongodb_instance_maintenance",
+						"apple_silicon_runner",
+						"audit_trail_alert_rule",
+						"audit_trail_custom_alert_rule",
+						"dtwh_deployment",
+						"dtwh_deployment_endpoint",
+						"dtwh_deployment_database",
+						"dtwh_deployment_user",
+						"ssdb_database",
+						"ssdb_database_backup",
+						"observability_datasource",
+						"observability_token",
+						"observability_exporter",
+						"ili_partner",
+						"ili_connection",
+						"ili_link",
+						"ili_routing_policy",
+						"autoscaling_group",
+						"gapi_dedicated_deployment",
+						"gapi_dedicated_model",
+						"serverless_containers_namespace",
+						"serverless_containers_container",
+						"serverless_containers_domain",
+						"serverless_containers_trigger",
+						"serverless_functions_namespace",
+						"serverless_functions_function",
+						"serverless_functions_domain",
+						"serverless_functions_cron",
+						"serverless_functions_trigger",
+						"wofl_workflow_definition",
+						"wofl_workflow_run",
+						"instance_dedicated_pool",
+						"wofl_workflow_version",
+						"annotations_key",
+						"annotations_value",
+						"annotations_binding",
+						"serverless_jobs_job_definition",
+						"serverless_jobs_job_run",
+						"serverless_jobs_secret",
+						"serverless_jobs_trigger",
+						"kafka_cluster"
+					],
+					"type": "string"
+				}
+			}
 		},
 		"cockpit": {
 			"components": {
@@ -16496,7 +16666,29 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.datawarehouse.v1beta1.Deployment.Status": {
+					"default": "unknown_status",
+					"enum": [
+						"unknown_status",
+						"ready",
+						"creating",
+						"configuring",
+						"deleting",
+						"error",
+						"locked",
+						"locking",
+						"unlocking",
+						"deploying",
+						"stopping",
+						"starting",
+						"stopped",
+						"encryption_key_error"
+					],
+					"type": "string"
+				}
+			}
 		},
 		"dedibox": {
 			"components": {
@@ -31624,7 +31816,24 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.edge_services.v1beta1.ScalewayLbBackendConfig": {
+					"properties": {
+						"lbs": {
+							"items": {
+								"$ref": "#/components/schemas/scaleway.edge_services.v1beta1.ScalewayLb"
+							},
+							"type": "array"
+						},
+						"health_check_mode": {
+							"type": "string",
+							"enum": ["unknown_healthcheck", "tcp", "http"]
+						}
+					},
+					"type": "object"
+				}
+			}
 		},
 		"generative-apis": {
 			"components": {
@@ -34179,7 +34388,14 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.file.v1alpha1.FileSystem.Status": {
+					"default": "unknown_status",
+					"enum": ["unknown_status", "available", "error", "creating", "updating", "snapshotting"],
+					"type": "string"
+				}
+			}
 		},
 		"functions": {
 			"components": {
@@ -41448,7 +41664,66 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.iam.v1alpha1.PermissionSet.ScopeType": {
+					"default": "unknown_scope_type",
+					"enum": ["unknown_scope_type", "projects", "organization", "account_root_user", "folder"],
+					"type": "string"
+				},
+				"scaleway.iam.v1alpha1.Rule": {
+					"properties": {
+						"account_root_user_id": {
+							"type": ["string", "null"]
+						},
+						"condition": {
+							"type": "string"
+						},
+						"id": {
+							"type": "string"
+						},
+						"organization_id": {
+							"type": ["string", "null"]
+						},
+						"permission_set_names": {
+							"type": ["array", "null"]
+						},
+						"permission_sets_scope_type": {
+							"$ref": "#/components/schemas/scaleway.iam.v1alpha1.PermissionSet.ScopeType"
+						},
+						"project_ids": {
+							"type": ["array", "null"]
+						},
+						"srn": {
+							"type": "string"
+						},
+						"deny": {
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				},
+				"scaleway.iam.v1alpha1.RuleSpecs": {
+					"properties": {
+						"condition": {
+							"type": "string"
+						},
+						"organization_id": {
+							"type": ["string", "null"]
+						},
+						"permission_set_names": {
+							"type": ["array", "null"]
+						},
+						"project_ids": {
+							"type": ["array", "null"]
+						},
+						"deny": {
+							"type": "boolean"
+						}
+					},
+					"type": "object"
+				}
+			}
 		},
 		"inference": {
 			"components": {
@@ -55567,7 +55842,50 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.ipam.v1.Resource.Type": {
+					"default": "unknown_type",
+					"enum": [
+						"unknown_type",
+						"custom",
+						"instance_server",
+						"instance_ip",
+						"instance_private_nic",
+						"lb_server",
+						"fip_ip",
+						"vpc_gateway",
+						"vpc_gateway_network",
+						"k8s_node",
+						"k8s_cluster",
+						"rdb_instance",
+						"redis_cluster",
+						"baremetal_server",
+						"baremetal_private_nic",
+						"llm_deployment",
+						"mgdb_instance",
+						"apple_silicon_server",
+						"apple_silicon_private_nic",
+						"serverless_container",
+						"serverless_function",
+						"vpn_gateway",
+						"ddl_datalab",
+						"kafka_cluster",
+						"bgp_endpoint",
+						"scbl_sedb_cluster",
+						"dtwh_deployment",
+						"sedb_cluster",
+						"msgq_cluster",
+						"edge_vpc_endpoint",
+						"dviz_cluster",
+						"nats_cluster",
+						"lb_ip",
+						"serverless_job",
+						"kvdb_instance"
+					],
+					"type": "string"
+				}
+			}
 		},
 		"jobs": {
 			"components": {
@@ -60245,7 +60563,20 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.key_manager.v1alpha1.ListKeysRequest.Usage": {
+					"default": "unknown_usage",
+					"enum": [
+						"unknown_usage",
+						"symmetric_encryption",
+						"asymmetric_encryption",
+						"asymmetric_signing",
+						"key_encapsulation"
+					],
+					"type": "string"
+				}
+			}
 		},
 		"k8s": {
 			"components": {
@@ -72312,7 +72643,14 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.mongodb.v1.Maintenance.Status": {
+					"default": "unknown_status",
+					"enum": ["unknown_status", "planned", "done", "cancelled", "ongoing", "error"],
+					"type": "string"
+				}
+			}
 		},
 		"product-catalog": {
 			"components": {
@@ -73871,7 +74209,56 @@
 				{
 					"url": "https://api.scaleway.com"
 				}
-			]
+			],
+			"sdkSchemas": {
+				"scaleway.product_catalog.v2alpha1.ListPublicCatalogProductsRequest.ProductType": {
+					"default": "unknown_product_type",
+					"enum": [
+						"unknown_product_type",
+						"instance",
+						"apple_silicon",
+						"elastic_metal",
+						"dedibox",
+						"block_storage",
+						"object_storage",
+						"managed_inference",
+						"generative_apis",
+						"load_balancer",
+						"secret_manager",
+						"key_manager",
+						"managed_redis_database",
+						"kubernetes",
+						"managed_relational_database",
+						"managed_mongodb",
+						"serverless_functions",
+						"serverless_containers",
+						"serverless_jobs",
+						"apache_kafka",
+						"open_search",
+						"instance_local_ssd_snapshot",
+						"instance_local_ssd_storage",
+						"file_storage",
+						"serverless_sql_database",
+						"cockpit",
+						"support_plan"
+					],
+					"type": "string"
+				},
+				"scaleway.product_catalog.v2alpha1.PublicCatalogProduct.Properties.GenerativeApis.Task": {
+					"default": "unknown_task",
+					"enum": [
+						"unknown_task",
+						"chat",
+						"embeddings",
+						"vision",
+						"audio_transcription",
+						"code",
+						"ocr",
+						"decision"
+					],
+					"type": "string"
+				}
+			}
 		},
 		"nats": {
 			"components": {
@@ -114009,13 +114396,56 @@
 						"type": "object"
 					}
 				}
+			},
+			"sdkSchemas": {
+				"scaleway.ipam.v1.Resource.Type": {
+					"default": "unknown_type",
+					"enum": [
+						"unknown_type",
+						"custom",
+						"instance_server",
+						"instance_ip",
+						"instance_private_nic",
+						"lb_server",
+						"fip_ip",
+						"vpc_gateway",
+						"vpc_gateway_network",
+						"k8s_node",
+						"k8s_cluster",
+						"rdb_instance",
+						"redis_cluster",
+						"baremetal_server",
+						"baremetal_private_nic",
+						"llm_deployment",
+						"mgdb_instance",
+						"apple_silicon_server",
+						"apple_silicon_private_nic",
+						"serverless_container",
+						"serverless_function",
+						"vpn_gateway",
+						"ddl_datalab",
+						"kafka_cluster",
+						"bgp_endpoint",
+						"scbl_sedb_cluster",
+						"dtwh_deployment",
+						"sedb_cluster",
+						"msgq_cluster",
+						"edge_vpc_endpoint",
+						"dviz_cluster",
+						"nats_cluster",
+						"lb_ip",
+						"serverless_job",
+						"kvdb_instance"
+					],
+					"type": "string"
+				}
 			}
 		},
 		"key-manager-sdk": {
 			"openapi": "3.1.0",
 			"info": {
 				"title": "Key Manager encrypt/decrypt ProtoJSON BytesValue correction",
-				"version": "@scaleway/sdk-key-manager@2.16.1",
+				"version": "@scaleway/sdk-key-manager@2.25.0",
 				"description": "Only these two operations are projected. Request/response structures retain the public OpenAPI; associated_data uses the JSON string representation emitted by the pinned official SDK and specified for protobuf BytesValue. Optional remains optional; no object wrapping or credential transformation is introduced."
 			},
 			"paths": {
@@ -115893,6 +116323,55 @@
 						"type": "string"
 					}
 				}
+			},
+			"sdkSchemas": {
+				"scaleway.product_catalog.v2alpha1.ListPublicCatalogProductsRequest.ProductType": {
+					"default": "unknown_product_type",
+					"enum": [
+						"unknown_product_type",
+						"instance",
+						"apple_silicon",
+						"elastic_metal",
+						"dedibox",
+						"block_storage",
+						"object_storage",
+						"managed_inference",
+						"generative_apis",
+						"load_balancer",
+						"secret_manager",
+						"key_manager",
+						"managed_redis_database",
+						"kubernetes",
+						"managed_relational_database",
+						"managed_mongodb",
+						"serverless_functions",
+						"serverless_containers",
+						"serverless_jobs",
+						"apache_kafka",
+						"open_search",
+						"instance_local_ssd_snapshot",
+						"instance_local_ssd_storage",
+						"file_storage",
+						"serverless_sql_database",
+						"cockpit",
+						"support_plan"
+					],
+					"type": "string"
+				},
+				"scaleway.product_catalog.v2alpha1.PublicCatalogProduct.Properties.GenerativeApis.Task": {
+					"default": "unknown_task",
+					"enum": [
+						"unknown_task",
+						"chat",
+						"embeddings",
+						"vision",
+						"audio_transcription",
+						"code",
+						"ocr",
+						"decision"
+					],
+					"type": "string"
+				}
 			}
 		},
 		"s3": {
@@ -115918,7 +116397,7 @@
 			"openapi": "3.1.0",
 			"info": {
 				"title": "Secret Manager ListTags — official Go SDK projection",
-				"version": "25895fc5ce562db9b94242f507ffbb553347a73f",
+				"version": "38737a87b19ff8b28890d249267979fbbcd2b663",
 				"description": "Manual projection of ListTagsRequest, ListTagsResponse and API.ListTags. The operation is omitted from the public OpenAPI but present in the current official Go and installed JavaScript SDKs. No inferred response fields."
 			},
 			"servers": [
@@ -116031,7 +116510,7 @@
 							{
 								"in": "query",
 								"name": "project_id",
-								"required": false,
+								"required": true,
 								"schema": {
 									"type": "string"
 								}
@@ -116409,10 +116888,38 @@
 			},
 			"components": {
 				"schemas": {
+					"Version": {
+						"type": "object",
+						"properties": {
+							"name": {
+								"type": "string"
+							},
+							"srn": {
+								"type": "string"
+							},
+							"end_of_life_at": {
+								"anyOf": [
+									{
+										"type": "string",
+										"format": "date-time"
+									},
+									{
+										"type": "null"
+									}
+								]
+							},
+							"region": {
+								"type": "string"
+							}
+						}
+					},
 					"Database": {
 						"type": "object",
 						"properties": {
 							"id": {
+								"type": "string"
+							},
+							"srn": {
 								"type": "string"
 							},
 							"name": {
@@ -116470,7 +116977,18 @@
 							},
 							"engine_major_version": {
 								"type": "integer",
-								"minimum": 0
+								"minimum": 0,
+								"deprecated": true
+							},
+							"version": {
+								"anyOf": [
+									{
+										"$ref": "#/components/schemas/Version"
+									},
+									{
+										"type": "null"
+									}
+								]
 							}
 						}
 					},
@@ -116478,6 +116996,9 @@
 						"type": "object",
 						"properties": {
 							"id": {
+								"type": "string"
+							},
+							"srn": {
 								"type": "string"
 							},
 							"status": {
@@ -116623,6 +117144,9 @@
 							"cpu_max": {
 								"type": "integer",
 								"minimum": 0
+							},
+							"version": {
+								"type": "string"
 							},
 							"from_backup_id": {
 								"anyOf": [

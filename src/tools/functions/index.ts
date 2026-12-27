@@ -191,7 +191,7 @@ export function registerFunctionsTools(server: McpServer): void {
 
 	server.tool(
 		"scaleway_functions_create_token",
-		"Create an access token for a function",
+		"Create a legacy JWT access token for a function (deprecated upstream). Use IAM authentication for private functions.",
 		CreateTokenInput.shape,
 		async (params) => handleCreateToken(getClient(), CreateTokenInput.parse(params)),
 	);

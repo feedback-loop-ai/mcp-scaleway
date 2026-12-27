@@ -1,5 +1,7 @@
 import { z } from "zod";
-import { PaginationParams, ScalewayRegion } from "../../shared/types.js";
+import { PaginationParams, SdkRegion } from "../../shared/types.js";
+
+const KeyRegion = SdkRegion.extract(["fr-par", "nl-ams", "pl-waw"]);
 
 // ── Enums ──────────────────────────────────────────────────────────────────
 
@@ -56,6 +58,7 @@ export const ListKeysUsage = z.enum([
 	"symmetric_encryption",
 	"asymmetric_encryption",
 	"asymmetric_signing",
+	"key_encapsulation",
 ]);
 
 // ── Nested schemas ─────────────────────────────────────────────────────────
@@ -85,7 +88,7 @@ export const RotationPolicySchema = z.object({
 // ── Tool input schemas ─────────────────────────────────────────────────────
 
 export const ListKeyRotationsInput = PaginationParams.extend({
-	region: ScalewayRegion.optional().describe("Region containing the key"),
+	region: KeyRegion.optional().describe("Region containing the key"),
 	keyId: z.string().uuid().describe("ID of the key whose rotations to list"),
 	orderBy: z.enum(["created_at_asc", "created_at_desc"]).optional(),
 	status: z
@@ -95,7 +98,7 @@ export const ListKeyRotationsInput = PaginationParams.extend({
 });
 
 export const DeleteKeyMaterialInput = z.object({
-	region: ScalewayRegion.optional().describe("Region containing the key"),
+	region: KeyRegion.optional().describe("Region containing the key"),
 	keyId: z.string().uuid().describe("ID of an external-origin key"),
 	keyRotationIndex: z
 		.number()
@@ -107,7 +110,7 @@ export const DeleteKeyMaterialInput = z.object({
 });
 
 export const ListKeysInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	organizationId: z.string().uuid().optional().describe("Filter by Organization ID"),
 	projectId: z.string().uuid().optional().describe("Filter by Project ID"),
 	orderBy: ListKeysOrderBy.optional().describe("Sort order for the list"),
@@ -124,12 +127,12 @@ export const ListKeysInput = z.object({
 });
 
 export const GetKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to retrieve"),
 });
 
 export const CreateKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	projectId: z.string().uuid().optional().describe("ID of the Project containing the key"),
 	name: z.string().optional().describe("Name of the key"),
 	usage: KeyUsageSchema.optional().describe("Key usage configuration"),
@@ -145,7 +148,7 @@ export const CreateKeyInput = z.object({
 });
 
 export const UpdateKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to update"),
 	name: z.string().optional().describe("Updated name of the key"),
 	description: z.string().optional().describe("Updated description of the key"),
@@ -154,37 +157,37 @@ export const UpdateKeyInput = z.object({
 });
 
 export const DeleteKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to delete"),
 });
 
 export const RotateKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to rotate"),
 });
 
 export const ProtectKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to protect"),
 });
 
 export const UnprotectKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to unprotect"),
 });
 
 export const EnableKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to enable"),
 });
 
 export const DisableKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to disable"),
 });
 
 export const EncryptInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to use for encryption"),
 	plaintext: z.string().min(1).describe("Base64-encoded data to encrypt (max 65535 bytes)"),
 	associatedData: z
@@ -194,7 +197,7 @@ export const EncryptInput = z.object({
 });
 
 export const DecryptInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to use for decryption"),
 	ciphertext: z.string().min(1).describe("Base64-encoded ciphertext to decrypt"),
 	associatedData: z
@@ -204,7 +207,7 @@ export const DecryptInput = z.object({
 });
 
 export const GenerateDataKeyInput = z.object({
-	region: ScalewayRegion.optional().describe("Region to target (e.g. fr-par)"),
+	region: KeyRegion.optional().describe("Region to target (e.g. fr-par)"),
 	keyId: z.string().uuid().describe("ID of the key to generate a data key from"),
 	algorithm: DataKeyAlgorithmSymmetricEncryption.optional().describe(
 		"Symmetric encryption algorithm for the data key",

@@ -1,0 +1,122 @@
+{
+	"audit-trail": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/audit_trail/v1alpha1/audit_trail_sdk.go",
+		"sha256": "bf8bd92bbab5dca5646f4402035d650fb2d3e374276dc01353f08bfcafb70b0b",
+		"baseSha256": "63d5703441b95b29bf9e9cd2087ad609e77357a37fe4a18eac3d962ed3efc5bf",
+		"documents": ["audit-trail"],
+		"enums": {
+			"scaleway.audit_trail.v1alpha1.Action": ["attach", "detach"],
+			"scaleway.audit_trail.v1alpha1.AuthenticationEvent.FailureReason": ["invalid_magic_link"],
+			"scaleway.audit_trail.v1alpha1.AuthenticationEvent.Method": ["magic_link"],
+			"scaleway.audit_trail.v1alpha1.ResourceType": [
+				"instance_dedicated_pool",
+				"wofl_workflow_version",
+				"annotations_key",
+				"annotations_value",
+				"annotations_binding",
+				"serverless_jobs_job_definition",
+				"serverless_jobs_job_run",
+				"serverless_jobs_secret",
+				"serverless_jobs_trigger",
+				"kafka_cluster"
+			]
+		}
+	},
+	"data-warehouse": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/datawarehouse/v1beta1/datawarehouse_sdk.go",
+		"sha256": "2881cf7e5f8d2180398350968ffabc9a575d3bbec8cde9afa3edcb48d4b2f593",
+		"baseSha256": "be61f786338aef79cfcd229bf9fc05f89ff11095a9192a5fd2baf710ed86e68c",
+		"documents": ["data-warehouse"],
+		"enums": {
+			"scaleway.datawarehouse.v1beta1.Deployment.Status": ["encryption_key_error"]
+		}
+	},
+	"edge-services": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/edge_services/v1beta1/edge_services_sdk.go",
+		"sha256": "7c0009d173133fe7c295d1b1e68292a56b9b4c8eb262578666e84713ec76d0e0",
+		"baseSha256": "37837af6b658980dbbcd0026644cc2eda859576740ec074ecd4768021f59c6bc",
+		"documents": ["edge-services"],
+		"enums": {},
+		"properties": {
+			"scaleway.edge_services.v1beta1.ScalewayLbBackendConfig": {
+				"health_check_mode": {
+					"type": "string",
+					"enum": ["unknown_healthcheck", "tcp", "http"]
+				}
+			}
+		}
+	},
+	"file-storage": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/file/v1alpha1/file_sdk.go",
+		"sha256": "1232a84d866a0b5305f7182599542396bc53b28accf0e4d54ec68aa9f5384a89",
+		"baseSha256": "2a12e2dfa6e17e740316e2def16a6f08b9491dcbeaba6d4f20cb6f474d216d2c",
+		"documents": ["file-storage"],
+		"enums": {
+			"scaleway.file.v1alpha1.FileSystem.Status": ["snapshotting"]
+		}
+	},
+	"iam": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/iam/v1alpha1/iam_sdk.go",
+		"sha256": "92fb8cd78e3517756d632225f0ac2248b71171ad432f6f33a01dfb9881c5a1f5",
+		"baseSha256": "8c580a07030db0a67c3f07eabdfe19e60abc564346a7673a1664f14f5d35c00d",
+		"documents": ["iam"],
+		"enums": {
+			"scaleway.iam.v1alpha1.PermissionSet.ScopeType": ["folder"]
+		},
+		"properties": {
+			"scaleway.iam.v1alpha1.Rule": {
+				"deny": {
+					"type": "boolean"
+				}
+			},
+			"scaleway.iam.v1alpha1.RuleSpecs": {
+				"deny": {
+					"type": "boolean"
+				}
+			}
+		}
+	},
+	"ipam": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/ipam/v1/ipam_sdk.go",
+		"sha256": "d1198976f65ad4af1d804d46ce4e0b66c7c00fdda3d0ed678d93d59a1815ee0c",
+		"baseSha256": "8dad963a38e682428c29c658a7f12e44b0bb7689b707a498fec6badb5d143e50",
+		"documents": ["ipam", "ipam-sdk"],
+		"enums": {
+			"scaleway.ipam.v1.Resource.Type": ["lb_ip", "serverless_job", "kvdb_instance"]
+		}
+	},
+	"key-manager": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/key_manager/v1alpha1/key_manager_sdk.go",
+		"sha256": "c23a61370101fcba9bae1645e468a91293d7e249d3feabbadc4839c5128057ef",
+		"baseSha256": "9d7759d25ad3a46a9b2792faf3fb9d728cfcdb6768b977db54352c64739337e0",
+		"documents": ["key-manager"],
+		"enums": {
+			"scaleway.key_manager.v1alpha1.ListKeysRequest.Usage": ["key_encapsulation"]
+		}
+	},
+	"mongodb": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/mongodb/v1/mongodb_sdk.go",
+		"sha256": "5d789b317d44fc3e29c327d7da8c43f06a431d6e985eca67226d3cb0f421939e",
+		"baseSha256": "410038b539a20ca2e93ea3ffd2a3bf42c81850c5e7829beda87d7e61202ea698",
+		"documents": ["mongodb"],
+		"enums": {
+			"scaleway.mongodb.v1.Maintenance.Status": ["error"]
+		}
+	},
+	"product-catalog": {
+		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/product_catalog/v2alpha1/product_catalog_sdk.go",
+		"sha256": "c79358b3ab7466fd01846d42a3bd013997a9d0c7eb388fddf36348e62d030223",
+		"baseSha256": "ca5996e44fb0df431c6c4edb5a9b63551794f2d7efc65a12833794d461f0a3f1",
+		"documents": ["product-catalog", "product-catalog-sdk"],
+		"enums": {
+			"scaleway.product_catalog.v2alpha1.ListPublicCatalogProductsRequest.ProductType": [
+				"cockpit",
+				"support_plan"
+			],
+			"scaleway.product_catalog.v2alpha1.PublicCatalogProduct.Properties.GenerativeApis.Task": [
+				"ocr",
+				"decision"
+			]
+		}
+	}
+}

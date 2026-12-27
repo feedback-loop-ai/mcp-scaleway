@@ -50,6 +50,10 @@ SQS-compatible protocol endpoint. Regions: `fr-par`, `nl-ams`.
 - Response 200: `{ "sqs_credentials": [SqsCredentials], "total_count": int }`
 
 ### Update SQS Credentials
+
+The MCP tool forwards only supplied permission flags on PATCH. Pass `false` explicitly
+to revoke a permission. Creation still defaults omitted flags in a supplied set to `false`.
+
 - **PATCH** `/sqs-credentials/{credential_id}`
 - Body: `{ "name": "string", "permissions": { "can_publish": bool, "can_receive": bool, "can_manage": bool } }`
 - Response 200: `SqsCredentials`

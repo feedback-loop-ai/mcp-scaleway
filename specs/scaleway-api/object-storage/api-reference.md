@@ -2,10 +2,13 @@
 
 Endpoint format: `https://s3.{region}.scw.cloud`
 
-Regions: `fr-par`, `nl-ams`, `pl-waw`
+Scaleway publishes [regional Object Storage endpoints](https://www.scaleway.com/en/docs/object-storage/api-clients/cli-tools-and-clients/)
+for `fr-par`, `nl-ams`, `pl-waw`, and `it-mil`. For example, Milan uses
+`https://s3.it-mil.scw.cloud`. When you omit `region`, the tools use
+`SCW_DEFAULT_REGION` or `fr-par` if unset.
 
 Official references:
-- https://www.scaleway.com/en/docs/object-storage/api-cli/using-api-call-list/
+- [Scaleway's supported S3 API calls](https://www.scaleway.com/en/docs/object-storage/api-clients/s3-api-support/)
 - S3 API operations follow the AWS S3 REST API specification (Scaleway is
   S3-compatible).
 
