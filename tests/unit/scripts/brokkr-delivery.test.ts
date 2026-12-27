@@ -73,11 +73,28 @@ describe("Codex-only Brokkr delivery", () => {
 		const output = join(root, "result.json");
 		const cwd = join(root, "checkout");
 		const ledger = join(cwd, ".brokkr/state/ledger");
-		const confirm = () => spawnSync("bash", [script, prompt], { cwd, encoding: "utf8" });
+		// Isolate all Git calls, including those made by the delivery script, from the host checkout.
+		const options = {
+			cwd,
+			env: {
+				PATH: process.env.PATH,
+				HOME: root,
+				GIT_CONFIG_NOSYSTEM: "1",
+				GIT_CONFIG_GLOBAL: "/dev/null",
+				GIT_TERMINAL_PROMPT: "0",
+			},
+			encoding: "utf8" as const,
+			timeout: 10_000,
+		};
+		const confirm = (expectedStatus: number) => {
+			const result = spawnSync("bash", [script, prompt], options);
+			if (result.error) throw result.error;
+			expect(result.status).toBe(expectedStatus);
+			return result.stderr;
+		};
 		try {
 			mkdirSync(ledger, { recursive: true });
-			const git = (...args: string[]) =>
-				execFileSync("git", args, { cwd, encoding: "utf8" }).trim();
+			const git = (...args: string[]) => execFileSync("git", args, options).trim();
 			git("init", "--quiet");
 			writeFileSync(join(cwd, ".gitignore"), ".brokkr/state/\n");
 			git("add", ".gitignore");
@@ -97,20 +114,20 @@ describe("Codex-only Brokkr delivery", () => {
 				prompt,
 				["```json", JSON.stringify(context, null, 2), "```", output, ""].join("\n"),
 			);
-			expect(confirm().stderr).toContain("missing ledger");
+			expect(confirm(2)).toContain("missing ledger");
 			const record = (head: string) =>
 				writeFileSync(join(ledger, "fixture.md"), `Repository head: \`${head}\`\n`);
 			record("stale");
-			expect(confirm().stderr).toContain("does not match HEAD");
+			expect(confirm(2)).toContain("does not match HEAD");
 			record(git("rev-parse", "HEAD"));
 			writeFileSync(join(cwd, "dirty"), "changed");
-			expect(confirm().stderr).toContain("worktree is dirty");
+			expect(confirm(2)).toContain("worktree is dirty");
 			expect(existsSync(output)).toBe(false);
 			rmSync(join(cwd, "dirty"));
-			expect(confirm().status).toBe(0);
+			confirm(0);
 			expect(JSON.parse(readFileSync(output, "utf8")).result).toBe("shipped");
 		} finally {
 			rmSync(root, { recursive: true, force: true });
 		}
-	});
+	}, 30_000);
 });

@@ -250,7 +250,7 @@ Use the organization UUID in the path. Trail returns `{ organization_id: string,
 `PATCH /trails/{organization_id}` — `scaleway_audit_trail_update_trail`.
 Use the organization UUID in the path and send JSON. Setting forwarding sends `{"cockpit":{"target_project_id":"<project UUID>"}}`. Clearing sends `{"cockpit":null}`. The SDK also disables forwarding when `cockpit` is omitted, so the MCP tool requires an explicit action. The response is the updated Trail.
 
-The [transport tests](../../tests/contract/transport/guarded-json.contract.test.ts) verify that malformed IDs produce HTTP 502 with `invalid_schema` on both MCP interfaces.
+The [transport tests](../../../tests/contract/transport/guarded-json.contract.test.ts) verify that malformed IDs produce HTTP 502 with `invalid_schema` on both MCP interfaces.
 
 ## Test custom alert rule — `scaleway_audit_trail_test_custom_alert_rule` (2026-09-19)
 
