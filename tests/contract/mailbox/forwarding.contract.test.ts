@@ -253,6 +253,33 @@ describe("Mailbox forwarding HTTP contracts", () => {
 		});
 
 		it.each([
+			["mailbox_list_forwardings", {}, page, 206],
+			["mailbox_get_forwarding", { forwardingId }, forwarding, 206],
+			["mailbox_get_mailbox_forwarding", { mailboxId }, mailboxForwarding, 206],
+			["mailbox_create_forwarding", { mailboxId, email: forwarding.email }, forwarding, 202],
+			["mailbox_update_forwarding", { forwardingId, email: forwarding.email }, forwarding, 202],
+			["mailbox_delete_forwarding", { forwardingId }, forwarding, 202],
+			["mailbox_update_mailbox_forwarding", { mailboxId, enabled: false }, mailboxForwarding, 202],
+		] as const)(
+			"rejects a valid %s body with an unexpected HTTP status",
+			async (op, params, response, status) => {
+				await connect();
+				http.mockResolvedValueOnce(Response.json(response, { status }));
+				const result =
+					surface === "flat"
+						? await call(`scaleway_${op}`, params)
+						: await call(status === 206 ? "scaleway_read" : "scaleway_call", { op, params });
+				expect(result.error).toBe(true);
+				expect(result.body.error).toEqual({
+					type: "server_error",
+					statusCode: 502,
+					message: "Invalid upstream response (unexpected_status)",
+				});
+				expect(http).toHaveBeenCalledTimes(1);
+			},
+		);
+
+		it.each([
 			["mailbox_create_forwarding", { mailboxId, email: forwarding.email, dryRun: true }],
 			["mailbox_update_forwarding", { forwardingId }],
 			["mailbox_update_forwarding", { forwardingId, email: forwarding.email, mailboxId }],

@@ -131,7 +131,17 @@ describe("dedicated pools over mocked HTTP", () => {
 		"distinguishes validation failures from a provider 502 for %s on both surfaces",
 		async (op, params) => {
 			const privateValue = "private-response-value";
+			const valid = {
+				[list]: { dedicated_pools: [summary] },
+				[get]: pool,
+				[types]: { server_types: [] },
+				[update]: { ...pool, tags: [] },
+			};
 			const failures = [
+				[
+					"unexpected_status",
+					() => Response.json(valid[op], { status: op === update ? 202 : 206 }),
+				],
 				[
 					"invalid_json",
 					() => new Response(privateValue, { headers: { "Content-Type": "application/json" } }),

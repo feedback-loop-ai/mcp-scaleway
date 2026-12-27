@@ -126,6 +126,8 @@ The [pinned Scaleway Go SDK](https://github.com/scaleway/scaleway-sdk-go/blob/38
 
 All paths are relative to the base URL above. Use UUIDs for IDs and JSON for POST and PATCH. Each mailbox supports up to five rules. Its own address is prohibited as a destination.
 
+These routes require HTTP 200 for success. Other 2xx responses yield `502 unexpected_status`.
+
 ### Create Forwarding — `scaleway_mailbox_create_forwarding`
 
 [`POST /forwardings`](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/mailbox/v1alpha1/mailbox_sdk.go#L1845)

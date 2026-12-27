@@ -32,7 +32,7 @@
 						}
 					},
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -110,7 +110,7 @@
 					],
 					"description": "Exactly one of project_id and organization_id is required.",
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -135,7 +135,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -174,7 +174,7 @@
 						}
 					},
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -197,7 +197,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -222,7 +222,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -264,7 +264,7 @@
 						}
 					},
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {

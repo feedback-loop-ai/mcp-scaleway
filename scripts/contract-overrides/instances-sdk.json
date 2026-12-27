@@ -57,7 +57,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -90,7 +90,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -121,7 +121,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {
@@ -181,7 +181,7 @@
 						}
 					],
 					"responses": {
-						"2XX": {
+						"200": {
 							"content": {
 								"application/json": {
 									"schema": {

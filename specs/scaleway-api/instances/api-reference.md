@@ -168,6 +168,8 @@ are UUIDs in the MCP inputs. Both lists accept optional `page_size` (positive ui
 A null or omitted token ends the list. An empty string yields `502 invalid_schema`.
 Responses preserve upstream snake_case fields.
 
+These routes require HTTP 200 for success. Other 2xx responses yield `502 unexpected_status`.
+
 ### List dedicated pools
 
 `GET /instance/v2alpha1/zones/{zone}/dedicated-pools`
