@@ -65,11 +65,14 @@ export function registerInstancesTools(server: McpServer): void {
 		async (params) => handleListDedicatedPools(ListDedicatedPoolsInput.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_instances_get_dedicated_pool",
-		"Get a dedicated pool and its physical hosts by dedicated_pool_id and zone, e.g. fr-par-1.",
-		GetDedicatedPoolInput.shape,
-		async (params) => handleGetDedicatedPool(GetDedicatedPoolInput.parse(params)),
+		{
+			description:
+				"Get a dedicated pool and its physical hosts by dedicated_pool_id and zone, e.g. fr-par-1.",
+			inputSchema: GetDedicatedPoolInput,
+		},
+		handleGetDedicatedPool,
 	);
 
 	server.registerTool(

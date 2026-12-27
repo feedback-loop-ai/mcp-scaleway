@@ -85,6 +85,9 @@ interface Result {
 type Handler = (params: Record<string, unknown>) => Promise<Result>;
 const handlers: Record<string, Handler> = {};
 registerContainersTools({
+	registerTool: (name: string, _config: unknown, handler: Handler) => {
+		handlers[name] = handler;
+	},
 	tool: (name: string, _description: string, _schema: unknown, handler: Handler) => {
 		handlers[name] = handler;
 	},

@@ -41,10 +41,13 @@ import {
 } from "./types.js";
 
 export function registerContainersTools(server: McpServer): void {
-	server.tool(
+	server.registerTool(
 		"scaleway_containers_get_private_endpoint_ca",
-		"Retrieve the regional CA certificate for private container HTTPS endpoints as a base64 file. Example: {region: 'fr-par'}",
-		GetPrivateEndpointCaParams.shape,
+		{
+			description:
+				"Retrieve the regional CA certificate for private container HTTPS endpoints as a base64 file. Example: {region: 'fr-par'}",
+			inputSchema: GetPrivateEndpointCaParams,
+		},
 		async (params) => handleGetPrivateEndpointCa(GetPrivateEndpointCaParams.parse(params)),
 	);
 

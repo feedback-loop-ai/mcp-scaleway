@@ -40,10 +40,9 @@ success response yields a 502 with a validation reason and omits the provider pa
 
 ## Shared safeguards
 
-Gateway and flat registration use strict Zod objects for all 16 new writes and
-the six list reads for invoice lines, discount lines, snapshots, forwardings,
-dedicated pools and pool server types. A misspelled filter or an unsupported
-option such as `dryRun` fails before HTTP.
+All 32 new operations reject undeclared arguments in both gateway and flat
+modes. A misspelled filter or an unsupported option such as `dryRun`
+fails before HTTP. Existing operations retain their original parsing behavior.
 
 Missing required credentials or invalid SDK configuration produce a sanitized
 500 with setup guidance before dispatch for Mailbox forwarding, Audit Trail

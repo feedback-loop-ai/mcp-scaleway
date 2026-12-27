@@ -187,11 +187,13 @@ export function registerMailboxTools(server: McpServer): void {
 		async (params) => handleListForwardings(ListForwardingsParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_get_forwarding",
-		"Get a forwarding destination by forwarding ID",
-		GetForwardingParams.shape,
-		async (params) => handleGetForwarding(GetForwardingParams.parse(params)),
+		{
+			description: "Get a forwarding destination by forwarding ID",
+			inputSchema: GetForwardingParams,
+		},
+		handleGetForwarding,
 	);
 
 	server.registerTool(
@@ -212,11 +214,13 @@ export function registerMailboxTools(server: McpServer): void {
 		handleDeleteForwarding,
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_get_mailbox_forwarding",
-		"Get forwarding and local copy settings for a mailbox",
-		GetMailboxForwardingParams.shape,
-		async (params) => handleGetMailboxForwarding(GetMailboxForwardingParams.parse(params)),
+		{
+			description: "Get forwarding and local copy settings for a mailbox",
+			inputSchema: GetMailboxForwardingParams,
+		},
+		handleGetMailboxForwarding,
 	);
 
 	server.registerTool(

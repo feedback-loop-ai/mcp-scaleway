@@ -396,9 +396,11 @@ export const ListForwardingsParams = PaginationParams.extend({
 }).strict();
 export type ListForwardingsParams = z.infer<typeof ListForwardingsParams>;
 
-export const GetForwardingParams = z.object({
-	forwardingId: z.string().uuid().describe("ID of the forwarding rule"),
-});
+export const GetForwardingParams = z
+	.object({
+		forwardingId: z.string().uuid().describe("ID of the forwarding rule"),
+	})
+	.strict();
 export type GetForwardingParams = z.infer<typeof GetForwardingParams>;
 
 export const UpdateForwardingParams = GetForwardingParams.extend({
@@ -409,9 +411,11 @@ export type UpdateForwardingParams = z.infer<typeof UpdateForwardingParams>;
 export const DeleteForwardingParams = GetForwardingParams.strict();
 export type DeleteForwardingParams = z.infer<typeof DeleteForwardingParams>;
 
-export const GetMailboxForwardingParams = z.object({
-	mailboxId: z.string().uuid().describe("ID of the mailbox whose forwarding settings apply"),
-});
+export const GetMailboxForwardingParams = z
+	.object({
+		mailboxId: z.string().uuid().describe("ID of the mailbox whose forwarding settings apply"),
+	})
+	.strict();
 export type GetMailboxForwardingParams = z.infer<typeof GetMailboxForwardingParams>;
 
 export const UpdateMailboxForwardingParams = GetMailboxForwardingParams.extend({

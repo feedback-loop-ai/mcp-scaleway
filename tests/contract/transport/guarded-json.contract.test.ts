@@ -149,7 +149,12 @@ describe("epic #85 response and setup boundaries", () => {
 		["instances_list_dedicated_pool_server_types", { pageToken: "next" }],
 		["billing_list_invoice_lines", { page_size: 10 }],
 		["billing_list_discount_lines", { page_size: 10 }],
-	] as const)("rejects unknown filters before dispatch for %s", async (op, extra) => {
+		["containers_get_private_endpoint_ca", { region_id: "fr-par" }],
+		["file_storage_get_snapshot", { snapshot_id: project }],
+		["instances_get_dedicated_pool", { dedicatedPoolId: project }],
+		["mailbox_get_forwarding", { forwarding_id: project }],
+		["mailbox_get_mailbox_forwarding", { mailbox_id: project }],
+	] as const)("rejects undeclared read arguments before dispatch for %s", async (op, extra) => {
 		await invokeBoth(
 			op,
 			async (invoke) => {

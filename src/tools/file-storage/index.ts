@@ -87,11 +87,13 @@ export function registerFileStorageTools(server: McpServer): void {
 		async (params) => handleDeleteSnapshot(DeleteSnapshotParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_file_storage_get_snapshot",
-		"Get a regional File Storage snapshot by ID",
-		GetSnapshotParams.shape,
-		async (params) => handleGetSnapshot(GetSnapshotParams.parse(params)),
+		{
+			description: "Get a regional File Storage snapshot by ID",
+			inputSchema: GetSnapshotParams,
+		},
+		handleGetSnapshot,
 	);
 
 	server.registerTool(

@@ -21,10 +21,12 @@ export const ListDedicatedPoolsInput = z
 	.strict();
 export type ListDedicatedPoolsInput = z.infer<typeof ListDedicatedPoolsInput>;
 
-export const GetDedicatedPoolInput = z.object({
-	zone: ScalewayZone,
-	dedicated_pool_id: z.string().uuid().describe("Dedicated pool UUID"),
-});
+export const GetDedicatedPoolInput = z
+	.object({
+		zone: ScalewayZone,
+		dedicated_pool_id: z.string().uuid().describe("Dedicated pool UUID"),
+	})
+	.strict();
 export type GetDedicatedPoolInput = z.infer<typeof GetDedicatedPoolInput>;
 
 export const ListDedicatedPoolServerTypesInput =

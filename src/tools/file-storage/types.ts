@@ -180,10 +180,12 @@ export const ListSnapshotsParams = PaginationParams.extend({
 }).strict();
 export type ListSnapshotsParams = z.infer<typeof ListSnapshotsParams>;
 
-export const GetSnapshotParams = z.object({
-	region: SnapshotRegion,
-	snapshotId: z.string().uuid().describe("ID of the snapshot"),
-});
+export const GetSnapshotParams = z
+	.object({
+		region: SnapshotRegion,
+		snapshotId: z.string().uuid().describe("ID of the snapshot"),
+	})
+	.strict();
 export type GetSnapshotParams = z.infer<typeof GetSnapshotParams>;
 
 export const CreateSnapshotParams = GetFileSystemParams.extend({
