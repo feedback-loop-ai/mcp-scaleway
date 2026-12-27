@@ -206,8 +206,10 @@ Memory, GPU memory and the bandwidth and storage limits must fit in the safe int
 
 ### Response types
 
-The MCP response validator requires the collection for each list and a top-level
-`id` for GET and PATCH. The Go SDK declares these fields without `omitempty`.
+The MCP response validator requires the collection for each list. Each pool summary
+and each GET or PATCH response must include a bare 36-character UUID in `id`.
+Clients can reuse it as `dedicated_pool_id`. Missing or malformed pool IDs yield
+`502 invalid_schema`. The Go SDK declares these fields without `omitempty`.
 The converted mirror leaves required fields unspecified. The validator accepts
 additional fields and permits omission of other response fields.
 

@@ -226,6 +226,39 @@ describe("dedicated pools over mocked HTTP", () => {
 		expect(end).toEqual({ ...start, page_token: first.next_page_token });
 	});
 
+	it.each([false, true])("reuses a listed pool ID in GET with flat=%s", async (flat) => {
+		http
+			.mockResolvedValueOnce(Response.json({ dedicated_pools: [summary] }))
+			.mockResolvedValueOnce(Response.json(pool));
+		const page = textJson(await call(list, listInput, flat ? `scaleway_${list}` : "scaleway_read"));
+		const params = { zone, dedicated_pool_id: page.dedicated_pools[0].id };
+		const result = await call(get, params, flat ? `scaleway_${get}` : "scaleway_read");
+		expect(textJson(result)).toEqual(pool);
+		expect(http.mock.calls[1][0].url).toBe(detail);
+	});
+
+	it.each([undefined, "", "pool-1", `urn:uuid:${dedicated_pool_id}`])(
+		"rejects unusable pool ID %j on both surfaces",
+		async (id) => {
+			for (const [op, params, response] of [
+				[list, listInput, { dedicated_pools: [{ ...summary, id }] }],
+				[get, poolInput, { ...pool, id }],
+				[update, { ...poolInput, tags: [] }, { ...pool, id }],
+			] as const) {
+				const gateway = op === update ? "scaleway_call" : "scaleway_read";
+				for (const name of [gateway, `scaleway_${op}`]) {
+					http.mockResolvedValueOnce(Response.json(response));
+					const result = await call(op, params, name);
+					expect(result.isError).toBe(true);
+					expect(textJson(result).error).toMatchObject({
+						statusCode: 502,
+						message: expect.stringContaining("invalid_schema"),
+					});
+				}
+			}
+		},
+	);
+
 	it("gets a bare pool with its physical hosts", async () => {
 		http.mockResolvedValueOnce(Response.json(pool));
 		expect(textJson(await call(get, poolInput))).toEqual(pool);

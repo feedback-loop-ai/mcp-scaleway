@@ -117309,9 +117309,13 @@
 					},
 					"DedicatedPoolSummary": {
 						"type": "object",
+						"required": ["id"],
 						"properties": {
 							"id": {
-								"type": "string"
+								"type": "string",
+								"format": "uuid",
+								"minLength": 36,
+								"maxLength": 36
 							},
 							"srn": {
 								"type": "string"
@@ -117348,7 +117352,10 @@
 						"required": ["id"],
 						"properties": {
 							"id": {
-								"type": "string"
+								"type": "string",
+								"format": "uuid",
+								"minLength": 36,
+								"maxLength": 36
 							},
 							"srn": {
 								"type": "string"

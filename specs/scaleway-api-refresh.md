@@ -62,7 +62,9 @@ domain counts. Larger values yield `502 invalid_schema` to prevent rounding.
 Snapshot IDs, including the parent filesystem, project and organization IDs,
 must be bare 36-character UUIDs in both single and list responses.
 
-Both dedicated pool lists require a nonempty string for a continuation token.
+Dedicated pool summaries and GET and PATCH responses require a bare UUID in `id`
+for reuse as `dedicated_pool_id`. Both dedicated pool lists require a nonempty
+string for a continuation token.
 An omitted or null token ends pagination. An empty string yields `502 invalid_schema`.
 
 The new RFC 3339 fields accept lowercase `t` and `z`. Numeric offsets require a
