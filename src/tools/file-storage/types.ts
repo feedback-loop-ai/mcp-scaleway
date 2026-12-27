@@ -190,14 +190,14 @@ export const CreateSnapshotParams = GetFileSystemParams.extend({
 		.optional()
 		.describe("Project of the file system (uses default if omitted)"),
 	tags: z.array(z.string()).optional().describe("Tags to apply to the snapshot"),
-});
+}).strict();
 export type CreateSnapshotParams = z.infer<typeof CreateSnapshotParams>;
 
 export const UpdateSnapshotParams = GetSnapshotParams.extend({
 	name: z.string().min(1).optional().describe("New name of the snapshot"),
 	tags: z.array(z.string()).optional().describe("Replacement tags (empty array clears all tags)"),
-});
+}).strict();
 export type UpdateSnapshotParams = z.infer<typeof UpdateSnapshotParams>;
 
-export const DeleteSnapshotParams = GetSnapshotParams;
+export const DeleteSnapshotParams = GetSnapshotParams.strict();
 export type DeleteSnapshotParams = z.infer<typeof DeleteSnapshotParams>;

@@ -2,7 +2,7 @@ import type { Client } from "@scaleway/sdk-client";
 import { z } from "zod";
 import { formatErrorResponse, mapScalewayError } from "../../shared/errors.js";
 import { requireExactlyOne, requiredOrganizationId } from "../../shared/request-defaults.js";
-import { upstreamFailureMessage } from "../../shared/response-validation.js";
+import { UpstreamResponseError, upstreamFailureMessage } from "../../shared/response-validation.js";
 import { IamScimToken } from "./types.js";
 import type {
 	AddGroupMemberInput,
@@ -306,11 +306,7 @@ export async function handleGetScimToken(client: Client, input: GetScimTokenInpu
 			token.data.id !== input.scim_token_id ||
 			!token.data.srn.endsWith(`/scim-tokens/${input.scim_token_id}`)
 		) {
-			return formatErrorResponse({
-				type: "server_error",
-				statusCode: 502,
-				message: "Invalid IAM SCIM token metadata.",
-			});
+			throw new UpstreamResponseError("invalid_schema");
 		}
 		return jsonResponse(token.data);
 	} catch (error) {

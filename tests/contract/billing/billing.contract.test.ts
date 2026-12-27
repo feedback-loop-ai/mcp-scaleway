@@ -549,6 +549,44 @@ describe("invoice reconciliation over the SDK HTTP transport", () => {
 
 	describe.each(cases)("$op", (testCase) => {
 		const { op, route, collection, otherCollection, amount, line } = testCase;
+		it.each(["gateway", "flat"] as const)(
+			"returns a sanitized setup error before HTTP for missing or invalid credentials (%s)",
+			async (mode) => {
+				const client = await connect(createServer({ mode, filters: { tools: [op] } }));
+				const params = { invoice_id };
+				const calls =
+					mode === "flat"
+						? [{ name: `scaleway_${op}`, arguments: params }]
+						: ["scaleway_read", "scaleway_call"].map((name) => ({
+								name,
+								arguments: { op, params },
+							}));
+				const expected = {
+					error: {
+						type: "server_error",
+						statusCode: 500,
+						message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+					},
+				};
+				const malformed = "synthetic-malformed-secret";
+				try {
+					for (const value of ["", malformed]) {
+						vi.stubEnv("SCW_SECRET_KEY", value);
+						for (const call of calls) {
+							const result = await client.callTool(call);
+							expect(result.isError).toBe(true);
+							expect(textJson(result)).toEqual(expected);
+							expect(result.structuredContent).toEqual({ format: "json", data: expected });
+							expect(JSON.stringify(result)).not.toContain(malformed);
+						}
+					}
+					expect(http).not.toHaveBeenCalled();
+				} finally {
+					await client.close();
+				}
+			},
+		);
+
 		it("uses global authenticated GETs and preserves both the empty and later page", async () => {
 			const client = await connect(
 				createServer({ mode: "both", filters: { tools: [op], readOnly: true } }),

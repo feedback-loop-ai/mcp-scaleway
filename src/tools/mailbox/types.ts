@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PaginationParams } from "../../shared/types.js";
+import { PaginationParams, Rfc3339Timestamp } from "../../shared/types.js";
 
 // ---------------------------------------------------------------------------
 // Scaleway Mailbox API (v1alpha1, global scope) — request & response schemas.
@@ -331,8 +331,8 @@ export type ListForwardingsOrderBy = z.infer<typeof ListForwardingsOrderBy>;
 
 const forwardingFields = {
 	mailbox_id: z.string().uuid(),
-	created_at: z.string().datetime({ offset: true }).nullable(),
-	updated_at: z.string().datetime({ offset: true }).nullable(),
+	created_at: Rfc3339Timestamp.nullable(),
+	updated_at: Rfc3339Timestamp.nullable(),
 };
 
 export const Forwarding = z.object({
@@ -361,10 +361,12 @@ const destinationEmail = z
 	.email()
 	.describe("Destination email, distinct from the mailbox address");
 
-export const CreateForwardingParams = z.object({
-	mailboxId: z.string().uuid().describe("ID of the mailbox to forward from"),
-	email: destinationEmail,
-});
+export const CreateForwardingParams = z
+	.object({
+		mailboxId: z.string().uuid().describe("ID of the mailbox to forward from"),
+		email: destinationEmail,
+	})
+	.strict();
 export type CreateForwardingParams = z.infer<typeof CreateForwardingParams>;
 
 export const ListForwardingsParams = PaginationParams.extend({
@@ -401,10 +403,10 @@ export type GetForwardingParams = z.infer<typeof GetForwardingParams>;
 
 export const UpdateForwardingParams = GetForwardingParams.extend({
 	email: destinationEmail,
-});
+}).strict();
 export type UpdateForwardingParams = z.infer<typeof UpdateForwardingParams>;
 
-export const DeleteForwardingParams = GetForwardingParams;
+export const DeleteForwardingParams = GetForwardingParams.strict();
 export type DeleteForwardingParams = z.infer<typeof DeleteForwardingParams>;
 
 export const GetMailboxForwardingParams = z.object({
@@ -415,5 +417,5 @@ export type GetMailboxForwardingParams = z.infer<typeof GetMailboxForwardingPara
 export const UpdateMailboxForwardingParams = GetMailboxForwardingParams.extend({
 	enabled: z.boolean().optional().describe("Enable or disable forwarding to all destinations"),
 	keepCopy: z.boolean().optional().describe("Keep a local copy of forwarded messages"),
-});
+}).strict();
 export type UpdateMailboxForwardingParams = z.infer<typeof UpdateMailboxForwardingParams>;

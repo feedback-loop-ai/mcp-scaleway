@@ -196,6 +196,7 @@ A null or omitted token ends the list. Responses preserve upstream snake_case fi
 `PATCH /instance/v2alpha1/zones/{zone}/dedicated-pools/{dedicated_pool_id}`
 
 - Tool `scaleway_instances_update_dedicated_pool` requires write access.
+- Both flat and gateway calls reject unknown update arguments, including `dry_run`, before sending a PATCH.
 - JSON body contains one or both of `name` (string) and `tags` (string array).
   Omit a field to preserve it. Send `{"tags":[]}` to clear all tags.
 - Response is a bare `DedicatedPool`.

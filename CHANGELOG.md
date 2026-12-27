@@ -16,7 +16,11 @@
 - SDK initialization failures return a fixed configuration message to avoid
   exposing private configuration values.
 - Both gateway execution tools reject unexpected arguments alongside `op`
-  and `params`. Put operation arguments inside `params`.
+  and `params`. Put operation arguments inside `params`. All 16 new writes
+  reject undeclared parameters in both gateway and flat modes.
+- The new operations reject redirects and keep request and response bodies
+  out of Scaleway SDK debug logs. Contact lookup and listing also use this
+  transport.
 - Updated all six direct Scaleway SDK packages to a compatible set and pinned
   their versions. The [service review](specs/scaleway-service-review.md) records
   the peer dependency constraint and results for all 50 services.

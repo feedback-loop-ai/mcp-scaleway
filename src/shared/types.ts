@@ -4,6 +4,14 @@ import { z } from "zod";
 export const Locality = z.enum(["zoned", "regional", "global"]);
 export type Locality = z.infer<typeof Locality>;
 
+// Zod checks calendar dates and clock ranges. RFC 3339 also requires seconds
+// and a colon in numeric offsets, and permits lowercase t and z.
+const dateTime = z.string().datetime({ offset: true });
+export const Rfc3339Timestamp = z
+	.string()
+	.regex(/T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$/i)
+	.refine((value) => dateTime.safeParse(value.toUpperCase()).success);
+
 export const PaginationParams = z.object({
 	page: z.number().int().positive().optional().default(1).describe("Page number (1-indexed)"),
 	pageSize: z.number().int().min(1).max(100).optional().default(50).describe("Items per page"),

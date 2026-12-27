@@ -147,7 +147,12 @@ describe("Mailbox forwarding HTTP contracts", () => {
 				params: { forwardingId },
 				method: "DELETE",
 				path: rule,
-				response: { ...forwarding, status: "deleting" },
+				response: {
+					...forwarding,
+					status: "deleting",
+					created_at: "2027-01-02t03:04:05z",
+					updated_at: "2027-01-03T03:04:05.123456789+05:30",
+				},
 			},
 			{
 				op: "mailbox_get_mailbox_forwarding",
@@ -162,7 +167,11 @@ describe("Mailbox forwarding HTTP contracts", () => {
 				method: "PATCH",
 				path: settings,
 				body: { enabled: false },
-				response: mailboxForwarding,
+				response: {
+					...mailboxForwarding,
+					created_at: "2027-01-01T03:04:05.123-05:30",
+					updated_at: "2027-01-02t03:04:05z",
+				},
 			},
 			{
 				op: "mailbox_update_mailbox_forwarding",
@@ -244,11 +253,16 @@ describe("Mailbox forwarding HTTP contracts", () => {
 		});
 
 		it.each([
+			["mailbox_create_forwarding", { mailboxId, email: forwarding.email, dryRun: true }],
 			["mailbox_update_forwarding", { forwardingId }],
+			["mailbox_update_forwarding", { forwardingId, email: forwarding.email, mailboxId }],
+			["mailbox_delete_forwarding", { forwardingId, dryRun: true }],
 			["mailbox_update_mailbox_forwarding", { mailboxId }],
 			["mailbox_update_mailbox_forwarding", { mailboxId, keep_copy: false }],
+			["mailbox_update_mailbox_forwarding", { mailboxId, enabled: true, keep_copy: false }],
+			["mailbox_update_mailbox_forwarding", { mailboxId, keepCopy: true, keep_copy: false }],
 			["mailbox_list_forwardings", { projectId, organizationId }],
-		])("rejects ambiguous or empty %s requests before HTTP", async (op, params) => {
+		])("rejects invalid %s arguments %j before HTTP", async (op, params) => {
 			await connect();
 			const result =
 				surface === "flat"
@@ -256,6 +270,30 @@ describe("Mailbox forwarding HTTP contracts", () => {
 					: await client.callTool({ name: "scaleway_call", arguments: { op, params } });
 			expect(result.isError).toBe(true);
 			expect(http).not.toHaveBeenCalled();
+		});
+
+		it.each([
+			["mailbox_delete_forwarding", { forwardingId }, forwarding],
+			["mailbox_update_forwarding", { forwardingId, email: forwarding.email }, forwarding],
+			["mailbox_update_mailbox_forwarding", { mailboxId, enabled: false }, mailboxForwarding],
+		])("rejects unseparated numeric offsets in %s timestamps", async (op, params, response) => {
+			await connect();
+			for (const field of ["created_at", "updated_at"]) {
+				http.mockResolvedValueOnce(
+					Response.json({ ...response, [field]: "2027-01-02T03:04:05+0530" }),
+				);
+				const result =
+					surface === "flat"
+						? await call(`scaleway_${op}`, params)
+						: await call("scaleway_call", { op, params });
+				expect(result.error).toBe(true);
+				expect(result.body.error).toEqual({
+					type: "server_error",
+					statusCode: 502,
+					message: "Invalid upstream response (invalid_schema)",
+				});
+			}
+			expect(http).toHaveBeenCalledTimes(2);
 		});
 
 		it.each([
@@ -317,6 +355,19 @@ describe("Mailbox forwarding HTTP contracts", () => {
 		expect(
 			ListForwardingsResponse.safeParse({ ...page, forwardings: [mailboxForwarding] }).success,
 		).toBe(false);
+	});
+
+	it.each([
+		"2027-01-02T03:04Z",
+		"2027-01-02T03:04:05+24:00",
+		"2027-01-02T03:04:05-05:60",
+		"2027-02-29t03:04:05z",
+		"2027-01-02t24:00:00z",
+	])("rejects invalid dates, times and offsets in both forwarding models (%s)", (value) => {
+		expect(Forwarding.safeParse({ ...forwarding, created_at: value }).success).toBe(false);
+		expect(MailboxForwarding.safeParse({ ...mailboxForwarding, updated_at: value }).success).toBe(
+			false,
+		);
 	});
 
 	it.each([

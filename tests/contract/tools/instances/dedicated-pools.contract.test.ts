@@ -253,6 +253,16 @@ describe("dedicated pools over mocked HTTP", () => {
 		},
 	);
 
+	it("rejects unknown update parameters on both surfaces before HTTP", async () => {
+		const params = { ...poolInput, tags: [], dry_run: true };
+		const flat = await call(update, params, `scaleway_${update}`);
+		const gateway = await call(update, params, "scaleway_call");
+		expect(http).not.toHaveBeenCalled();
+		expect(flat.isError).toBe(true);
+		expect(gateway.isError).toBe(true);
+		expect(textJson(gateway).error.type).toBe("invalid_input");
+	});
+
 	it("rejects empty updates, invalid filters and malformed identifiers before HTTP", async () => {
 		for (const [op, params] of [
 			[update, poolInput],

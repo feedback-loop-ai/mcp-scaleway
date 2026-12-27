@@ -28,6 +28,26 @@ interface ResponseCatalog {
 	routes: Record<string, ResponseRoute[]>;
 }
 const catalog = catalogJson as unknown as ResponseCatalog;
+// These single-request JSON contracts can carry private values in either direction.
+// Select by the recorded wire document so gateway and flat calls use the same policy.
+const guardedJsonDocuments = new Set([
+	"audit-trail-sdk",
+	"autoscaling-refresh-go",
+	"billing-lines-sdk",
+	"containers-sdk",
+	"domain-registrar-sdk",
+	"elastic-metal-commitments-go-sdk",
+	"file-storage-sdk",
+	"iam-scim-go-sdk",
+	"instances-sdk",
+	"lb-sdk",
+	"mailbox-sdk",
+]);
+
+export function usesGuardedJson(operation: string): boolean {
+	return catalog.routes[operation]?.some((route) => guardedJsonDocuments.has(route.area)) ?? false;
+}
+
 const unavailable = unavailableJson as Record<string, unknown>;
 const ajv = new Ajv({ strict: false, logger: false, allowUnionTypes: true });
 for (const [name, format] of Object.entries(fullFormats)) ajv.addFormat(name, format);

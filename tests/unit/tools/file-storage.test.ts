@@ -60,10 +60,10 @@ describe("file-storage module", () => {
 	it("registers all 11 file-storage tools", () => {
 		const server = new McpServer({ name: "test", version: "0.0.1" });
 		const toolSpy = vi.spyOn(server, "tool");
+		const registerSpy = vi.spyOn(server, "registerTool");
 		registerFileStorageTools(server);
-		expect(toolSpy).toHaveBeenCalledTimes(11);
-
-		const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+		const toolNames = [...toolSpy.mock.calls, ...registerSpy.mock.calls].map((call) => call[0]);
+		expect(toolNames).toHaveLength(11);
 		expect(toolNames).toContain("scaleway_file_storage_list_filesystems");
 		expect(toolNames).toContain("scaleway_file_storage_get_filesystem");
 		expect(toolNames).toContain("scaleway_file_storage_create_filesystem");

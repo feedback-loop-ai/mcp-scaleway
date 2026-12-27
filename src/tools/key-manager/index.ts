@@ -47,11 +47,14 @@ export function registerKeyManagerTools(server: McpServer): void {
 		ListKeyRotationsInput.shape,
 		async (params) => handleListKeyRotations(getClient(), ListKeyRotationsInput.parse(params)),
 	);
-	server.tool(
+	server.registerTool(
 		"scaleway_key_manager_generate_key_material_import_parameters",
-		"Generate a public wrapping key and sensitive import token for a separate import into an existing external-origin key",
-		GenerateKeyMaterialImportParametersInput.shape,
-		async (params) => handleGenerateKeyMaterialImportParameters(params),
+		{
+			description:
+				"Generate a public wrapping key and sensitive import token for a separate import into an existing external-origin key",
+			inputSchema: GenerateKeyMaterialImportParametersInput,
+		},
+		handleGenerateKeyMaterialImportParameters,
 	);
 	server.tool(
 		"scaleway_key_manager_delete_key_material",

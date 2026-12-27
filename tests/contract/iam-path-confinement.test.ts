@@ -210,6 +210,35 @@ describe.each(["gateway", "flat", "both"] as const)("IAM confinement over MCP (%
 		}
 	});
 
+	it.each(["", "malformed-private-value"])(
+		"returns a sanitized SCIM setup error before HTTP for invalid credentials (%#)",
+		async (secret) => {
+			vi.stubEnv("SCW_SECRET_KEY", secret);
+			const instance = createServer({ mode, filters });
+			const client = await connect(instance);
+			const expected = {
+				error: {
+					type: "server_error",
+					statusCode: 500,
+					message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+				},
+			};
+			try {
+				for (const call of calls(mode, "iam_get_scim_token", { scim_token_id: token.id })) {
+					const result = await client.callTool(call);
+					expect(result.isError).toBe(true);
+					expect(textJson(result)).toEqual(expected);
+					expect(result.structuredContent).toEqual({ format: "json", data: expected });
+					expect(JSON.stringify(result)).not.toContain("malformed-private-value");
+				}
+				expect(blockedFetch).not.toHaveBeenCalled();
+			} finally {
+				await client.close();
+				await instance.close();
+			}
+		},
+	);
+
 	it("returns only SCIM metadata and keeps provider credentials private", async () => {
 		const instance = createServer({ mode, filters });
 		const client = await connect(instance);
@@ -256,18 +285,34 @@ describe.each(["gateway", "flat", "both"] as const)("IAM confinement over MCP (%
 					reply({ ...token, ...malformed, secret: privateValue });
 					const result = await client.callTool(call);
 					expect(result.isError).toBe(true);
-					expect(textJson(result)).toMatchObject({
-						error: { type: "server_error", statusCode: 502 },
+					const data = textJson(result);
+					expect(data).toMatchObject({
+						error: {
+							type: "server_error",
+							statusCode: 502,
+							message: expect.stringContaining("Invalid upstream response (invalid_schema)"),
+						},
 					});
+					expect(result.structuredContent).toEqual({ format: "json", data });
 					expect(JSON.stringify(result)).not.toContain(privateValue);
 				}
-				for (const status of [403, 404]) {
+				for (const [status, type] of [
+					[403, "permission_denied"],
+					[404, "not_found"],
+					[502, "server_error"],
+				] as const) {
 					blockedFetch.mockResolvedValueOnce(Response.json({ message: privateValue }, { status }));
 					const result = await client.callTool(call);
 					expect(result.isError).toBe(true);
-					expect(textJson(result)).toMatchObject({
-						error: { type: status === 403 ? "permission_denied" : "not_found", statusCode: status },
+					const data = textJson(result);
+					expect(data).toMatchObject({
+						error: {
+							type,
+							statusCode: status,
+							message: expect.not.stringContaining("invalid_schema"),
+						},
 					});
+					expect(result.structuredContent).toEqual({ format: "json", data });
 					expect(JSON.stringify(result)).not.toContain(privateValue);
 				}
 			}

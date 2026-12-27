@@ -59,17 +59,23 @@ export function registerElasticMetalTools(server: McpServer): void {
 		handleGetServer,
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_elastic_metal_update_server_commitment",
-		"Enable or disable automatic renewal of an existing Elastic Metal server commitment. Enabling renewal can extend charges beyond the current term.",
-		UpdateServerCommitmentInput.shape,
+		{
+			description:
+				"Enable or disable automatic renewal of an existing Elastic Metal server commitment. Enabling renewal can extend charges beyond the current term.",
+			inputSchema: UpdateServerCommitmentInput,
+		},
 		handleUpdateServerCommitment,
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_elastic_metal_upgrade_server_commitment",
-		"Start or upgrade an Elastic Metal server commitment. This can incur charges for the selected term.",
-		UpgradeServerCommitmentInput.shape,
+		{
+			description:
+				"Start or upgrade an Elastic Metal server commitment. This can incur charges for the selected term.",
+			inputSchema: UpgradeServerCommitmentInput,
+		},
 		handleUpgradeServerCommitment,
 	);
 

@@ -168,11 +168,13 @@ export function registerMailboxTools(server: McpServer): void {
 
 	// --- Forwarding ---
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_create_forwarding",
-		"Create a forwarding destination for a mailbox",
-		CreateForwardingParams.shape,
-		async (params) => handleCreateForwarding(CreateForwardingParams.parse(params)),
+		{
+			description: "Create a forwarding destination for a mailbox",
+			inputSchema: CreateForwardingParams,
+		},
+		handleCreateForwarding,
 	);
 
 	server.tool(
@@ -189,18 +191,22 @@ export function registerMailboxTools(server: McpServer): void {
 		async (params) => handleGetForwarding(GetForwardingParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_update_forwarding",
-		"Update the destination email by forwarding ID",
-		UpdateForwardingParams.shape,
-		async (params) => handleUpdateForwarding(UpdateForwardingParams.parse(params)),
+		{
+			description: "Update the destination email by forwarding ID",
+			inputSchema: UpdateForwardingParams,
+		},
+		handleUpdateForwarding,
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_delete_forwarding",
-		"Remove a forwarding destination by forwarding ID",
-		DeleteForwardingParams.shape,
-		async (params) => handleDeleteForwarding(DeleteForwardingParams.parse(params)),
+		{
+			description: "Remove a forwarding destination by forwarding ID",
+			inputSchema: DeleteForwardingParams,
+		},
+		handleDeleteForwarding,
 	);
 
 	server.tool(
@@ -210,10 +216,13 @@ export function registerMailboxTools(server: McpServer): void {
 		async (params) => handleGetMailboxForwarding(GetMailboxForwardingParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_update_mailbox_forwarding",
-		"Update forwarding and local copy settings for a mailbox. Supply enabled, keepCopy or both.",
-		UpdateMailboxForwardingParams.shape,
-		async (params) => handleUpdateMailboxForwarding(UpdateMailboxForwardingParams.parse(params)),
+		{
+			description:
+				"Update forwarding and local copy settings for a mailbox. Supply enabled, keepCopy or both.",
+			inputSchema: UpdateMailboxForwardingParams,
+		},
+		handleUpdateMailboxForwarding,
 	);
 }

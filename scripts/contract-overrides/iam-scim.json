@@ -3,6 +3,7 @@
 		"id": "iam-scim-go-sdk",
 		"url": "https://raw.githubusercontent.com/scaleway/scaleway-sdk-go/38737a87b19ff8b28890d249267979fbbcd2b663/api/iam/v1alpha1/iam_sdk.go",
 		"sha256": "92fb8cd78e3517756d632225f0ac2248b71171ad432f6f33a01dfb9881c5a1f5",
+		"fetchedAt": "2026-12-27T15:43:09Z",
 		"kind": "official-go-sdk",
 		"baseSource": "iam",
 		"baseSha256": "8c580a07030db0a67c3f07eabdfe19e60abc564346a7673a1664f14f5d35c00d"

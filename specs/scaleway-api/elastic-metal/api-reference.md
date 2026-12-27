@@ -88,9 +88,11 @@ The Bare Metal API exposes **separate** action endpoints (not a single `/action`
 
 ## Server commitments
 
-Both requests require `zone` and `server_id` in the path, the standard `X-Auth-Token` header and a JSON body. There are no query parameters or pagination. Both require write access. Scaleway determines eligibility. The server reports errors using the mappings below, omits provider error details and sends each change once.
+Both requests require `zone` and `server_id` in the path, the standard `X-Auth-Token` header and a JSON body. There are no query parameters or pagination. Both require write access. Scaleway determines eligibility. The server reports errors using the mappings below, omits provider error details and sends each change once. The transport rejects redirects to prevent replaying a paid change.
 
-The supported zones are `fr-par-1`, `fr-par-2`, `nl-ams-1`, `nl-ams-2`, `pl-waw-2` and `pl-waw-3`. Both MCP surfaces reject other zones and calls that supply both `period` and `auto_renewal` before dispatch. [API.Zones](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L2520)
+The supported zones are `fr-par-1`, `fr-par-2`, `nl-ams-1`, `nl-ams-2`, `pl-waw-2` and `pl-waw-3`. [API.Zones](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/baremetal/v1/baremetal_sdk.go#L2520)
+
+Both MCP surfaces reject unsupported zones and extra arguments such as `dryRun` before dispatch. Supplying both `period` and `auto_renewal` also fails validation.
 
 ### Update Server Commitment
 

@@ -69,17 +69,21 @@ export function registerFileStorageTools(server: McpServer): void {
 		async (params) => handleListAttachments(ListAttachmentsParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_file_storage_create_snapshot",
-		"Create a snapshot of an available File Storage file system",
-		CreateSnapshotParams.shape,
+		{
+			description: "Create a snapshot of an available File Storage file system",
+			inputSchema: CreateSnapshotParams,
+		},
 		async (params) => handleCreateSnapshot(CreateSnapshotParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_file_storage_delete_snapshot",
-		"Delete a File Storage snapshot and return its current status",
-		DeleteSnapshotParams.shape,
+		{
+			description: "Delete a File Storage snapshot and return its current status",
+			inputSchema: DeleteSnapshotParams,
+		},
 		async (params) => handleDeleteSnapshot(DeleteSnapshotParams.parse(params)),
 	);
 
@@ -97,10 +101,12 @@ export function registerFileStorageTools(server: McpServer): void {
 		async (params) => handleListSnapshots(ListSnapshotsParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_file_storage_update_snapshot",
-		"Rename a File Storage snapshot, replace its tags, or both",
-		UpdateSnapshotParams.shape,
+		{
+			description: "Rename a File Storage snapshot, replace its tags, or both",
+			inputSchema: UpdateSnapshotParams,
+		},
 		async (params) => handleUpdateSnapshot(UpdateSnapshotParams.parse(params)),
 	);
 }

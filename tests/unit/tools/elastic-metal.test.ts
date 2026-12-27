@@ -2,6 +2,7 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { Errors } from "@scaleway/sdk-client";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { registerElasticMetalTools } from "../../../src/tools/elastic-metal/index.js";
+import { recordTools } from "../../helpers/record-tools.js";
 
 const mockFetch = vi.fn();
 
@@ -63,12 +64,9 @@ const EXPECTED_TOOLS = [
 
 function captureToolCallbacks(): Map<string, ToolCallback> {
 	const callbacks = new Map<string, ToolCallback>();
-	const server = {
-		tool: (name: string, _desc: string, _schema: unknown, callback: ToolCallback) => {
-			callbacks.set(name, callback);
-		},
-	} as unknown as McpServer;
-	registerElasticMetalTools(server);
+	for (const { name, callback } of recordTools(registerElasticMetalTools)) {
+		callbacks.set(name, callback as ToolCallback);
+	}
 	return callbacks;
 }
 

@@ -103,6 +103,8 @@ The five routes use the official [Scaleway Go SDK at 38737a87](https://github.co
 
 All five snapshot paths require `fr-par`, the sole region in [API.Regions()](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/file/v1alpha1/file_sdk.go#L783) and each converted path enum. All calls use the regional base URL and authentication above. The MCP inputs use camelCase. The wire fields below use snake_case. The server passes through snapshot fields verbatim and wraps lists in its own camelCase pagination envelope.
 
+Both flat and gateway calls reject unknown arguments to create, update and delete before sending an HTTP request. For example, passing `dryRun: true` to delete fails validation and leaves the snapshot untouched.
+
 ### Snapshot
 
 The [SDK entity](https://github.com/scaleway/scaleway-sdk-go/blob/38737a87b19ff8b28890d249267979fbbcd2b663/api/file/v1alpha1/file_sdk.go#L394) contains the following fields.

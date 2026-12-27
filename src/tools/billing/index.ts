@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Client } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
+import { formatErrorResponse } from "../../shared/errors.js";
 import {
 	handleDownloadInvoice,
 	handleGetInvoice,
@@ -19,6 +21,23 @@ import {
 	ListInvoiceLinesParams,
 	ListInvoicesParams,
 } from "./types.js";
+
+function invoiceLinesCallback(route: "lines" | "discount-lines") {
+	return async (params: ListInvoiceLinesParams) => {
+		const parsed = ListInvoiceLinesParams.parse(params);
+		let client: Client;
+		try {
+			client = createScalewayClient(loadAuthConfig());
+		} catch {
+			return formatErrorResponse({
+				type: "server_error",
+				statusCode: 500,
+				message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+			});
+		}
+		return handleListInvoiceLines(client, parsed, route);
+	};
+}
 
 export function registerBillingTools(server: McpServer): void {
 	server.tool(
@@ -61,24 +80,14 @@ export function registerBillingTools(server: McpServer): void {
 		"scaleway_billing_list_discount_lines",
 		"List discount lines for one Scaleway invoice. Returns each discount origin and value with the invoice line ID it applies to.",
 		ListInvoiceLinesParams.shape,
-		async (params) => {
-			const config = loadAuthConfig();
-			const client = createScalewayClient(config);
-			const parsed = ListInvoiceLinesParams.parse(params);
-			return handleListInvoiceLines(client, parsed, "discount-lines");
-		},
+		invoiceLinesCallback("discount-lines"),
 	);
 
 	server.tool(
 		"scaleway_billing_list_invoice_lines",
 		"List invoice lines for one Scaleway invoice. Returns product, resource, quantity, unit price and untaxed value for each line.",
 		ListInvoiceLinesParams.shape,
-		async (params) => {
-			const config = loadAuthConfig();
-			const client = createScalewayClient(config);
-			const parsed = ListInvoiceLinesParams.parse(params);
-			return handleListInvoiceLines(client, parsed, "lines");
-		},
+		invoiceLinesCallback("lines"),
 	);
 
 	server.tool(

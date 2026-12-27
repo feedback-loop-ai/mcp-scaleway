@@ -77,10 +77,13 @@ export function registerInstancesTools(server: McpServer): void {
 			handleListDedicatedPoolServerTypes(ListDedicatedPoolServerTypesInput.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_instances_update_dedicated_pool",
-		"Rename a dedicated pool, replace its tags, or both. For example, send tags: [] to clear tags while preserving the name.",
-		UpdateDedicatedPoolInput.shape,
+		{
+			description:
+				"Rename a dedicated pool, replace its tags, or both. For example, send tags: [] to clear tags while preserving the name.",
+			inputSchema: UpdateDedicatedPoolInput,
+		},
 		async (params) => handleUpdateDedicatedPool(UpdateDedicatedPoolInput.parse(params)),
 	);
 

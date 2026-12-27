@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Rfc3339Timestamp } from "../../shared/types.js";
 
 // ── Entity Schemas ──────────────────────────────────────────────────────
 
@@ -38,22 +39,13 @@ export const IamApiKey = z.object({
 });
 export type IamApiKey = z.infer<typeof IamApiKey>;
 
-// Zod checks calendar dates and clock ranges. RFC 3339 also requires seconds
-// and a colon in numeric offsets, and permits lowercase t and z.
-const scimDateTime = z.string().datetime({ offset: true });
-const scimTimestamp = z
-	.string()
-	.regex(/T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$/i)
-	.refine((value) => scimDateTime.safeParse(value.toUpperCase()).success)
-	.nullable();
-
 // Project only metadata, even if the upstream response includes credentials.
 export const IamScimToken = z.object({
 	id: z.string().regex(/\S/),
 	scim_id: z.string().regex(/\S/),
 	srn: z.string().regex(/^srn:\/\/iam\.[^/]+\/scim-tokens\/[^/]+$/),
-	created_at: scimTimestamp,
-	expires_at: scimTimestamp,
+	created_at: Rfc3339Timestamp.nullable(),
+	expires_at: Rfc3339Timestamp.nullable(),
 });
 
 export const IamRule = z.object({

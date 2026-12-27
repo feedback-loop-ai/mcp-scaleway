@@ -38,6 +38,22 @@ Use `scaleway_read` for permitted reads and `scaleway_call` for writes. Both acc
 For an unconfirmed write, inspect the resource before trying again. A malformed
 success response yields a 502 with a validation reason and omits the provider payload.
 
+## Shared safeguards
+
+All 16 new writes keep their full strict Zod objects in gateway and flat
+registration. A misspelled field or an unsupported option such as `dryRun`
+fails before HTTP. The existing raw-shape registrations retain their original
+parsing behavior.
+
+The new JSON operations use the guarded HTTP path for MCP dispatch. It checks
+the declared route, rejects redirects and validates the response before the
+handler can use it. This keeps private fields out of SDK debug logs without
+changing the caller's logger. The contact lookup and list operations share
+the same protection. The [transport tests](../tests/contract/transport/guarded-json.contract.test.ts)
+exercise both input and output handling with the SDK logger enabled.
+
+## Offline checks
+
 The contract suite uses mocked HTTP. Run `bun run test:parity` to check the
 catalog, examples, requests, errors and response schemas. Run `bun run test`
 for the service and gateway tests, including filtering and read-only access.

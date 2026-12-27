@@ -37,12 +37,12 @@ import {
 	ListVolumesInput,
 	ServerActionInput,
 } from "../../../../src/tools/instances/types.js";
+import { recordTools } from "../../../helpers/record-tools.js";
 
 vi.mock("../../../../src/shared/auth.js", () => ({
 	loadAuthConfig: vi.fn(() => ({ defaultRegion: "fr-par" })),
 }));
 vi.mock("../../../../src/shared/client.js", () => ({ createScalewayClient: vi.fn() }));
-import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 
 const VALID_ZONE = "fr-par-1";
 const VALID_UUID = "00000000-0000-0000-0000-000000000001";
@@ -52,14 +52,12 @@ describe("instances contract tests", () => {
 
 	describe("tool registration", () => {
 		it("registers all 24 instance tools on the MCP server", () => {
-			const server = new McpServer({ name: "test", version: "0.0.1" });
-			const toolSpy = vi.spyOn(server, "tool");
-
-			registerInstancesTools(server);
-
-			expect(toolSpy).toHaveBeenCalledTimes(24);
-
-			const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+			const toolNames = recordTools(registerInstancesTools).map((tool) => tool.name);
+			expect(toolNames).toHaveLength(24);
+			expect(toolNames).toContain("scaleway_instances_list_dedicated_pools");
+			expect(toolNames).toContain("scaleway_instances_get_dedicated_pool");
+			expect(toolNames).toContain("scaleway_instances_list_dedicated_pool_server_types");
+			expect(toolNames).toContain("scaleway_instances_update_dedicated_pool");
 			expect(toolNames).toContain("scaleway_instances_list_servers");
 			expect(toolNames).toContain("scaleway_instances_get_server");
 			expect(toolNames).toContain("scaleway_instances_create_server");
@@ -80,8 +78,6 @@ describe("instances contract tests", () => {
 			expect(toolNames).toContain("scaleway_instances_list_snapshots");
 			expect(toolNames).toContain("scaleway_instances_create_snapshot");
 			expect(toolNames).toContain("scaleway_instances_delete_snapshot");
-
-			vi.restoreAllMocks();
 		});
 	});
 

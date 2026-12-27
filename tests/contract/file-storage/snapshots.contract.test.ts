@@ -222,6 +222,19 @@ describe("regional File Storage snapshots", () => {
 		},
 	);
 
+	it.each([
+		{ op: writes[0], params: { region, filesystemId, name: "daily", project_id: organization } },
+		{ op: writes[1], params: { ...target, name: "renamed", tag: "backup" } },
+		{ op: writes[2], params: { ...target, dryRun: true } },
+	])("rejects unknown $op arguments on both surfaces before dispatch", async ({ op, params }) => {
+		await connect();
+		const flat = await client.callTool({ name: `scaleway_${op}`, arguments: params });
+		const gateway = await invoke("scaleway_call", { op, params });
+		expect(fetchMock).not.toHaveBeenCalled();
+		expect(flat.isError).toBe(true);
+		expect(gateway.data).toMatchObject({ error: { type: "invalid_input" } });
+	});
+
 	it("rejects conflicting scopes, bad IDs, invalid pagination and empty patches locally", async () => {
 		await connect();
 		for (const params of [

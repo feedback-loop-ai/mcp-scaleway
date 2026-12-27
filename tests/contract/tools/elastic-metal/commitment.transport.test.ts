@@ -82,8 +82,11 @@ describe("Elastic Metal commitments", () => {
 				expect(flat?.description).toMatch(/charges/);
 				expect(flat?.annotations?.readOnlyHint).toBe(false);
 				expect(flat?.inputSchema).toEqual(described.inputSchema);
+				expect(described.inputSchema.additionalProperties).toBe(false);
 				expect(described.inputSchema.properties.zone.enum).toEqual(zones);
-				expect(flat?.inputSchema.required).toEqual(["zone", "server_id", ...Object.keys(choice)]);
+				const fields = ["zone", "server_id", ...Object.keys(choice)];
+				expect(Object.keys(described.inputSchema.properties)).toEqual(fields);
+				expect(flat?.inputSchema.required).toEqual(fields);
 			}
 			expect(operations[1].inputSchema.properties.period.enum).toEqual(periods);
 		} finally {
@@ -117,7 +120,7 @@ describe("Elastic Metal commitments", () => {
 	});
 
 	it.each(actions)(
-		"sends only the chosen field for $op and returns the Server",
+		"sends only the chosen field for $op once without redirects and returns the Server",
 		async ({ op, path, choice, choices }) => {
 			const client = await connect(createServer({ mode: "both" }));
 			try {
@@ -150,6 +153,10 @@ describe("Elastic Metal commitments", () => {
 				});
 				expect(textJson(flat)).toEqual({ id: target.server_id });
 				expect(await http.mock.calls.at(-1)?.[0].json()).toEqual(choice);
+				expect(http).toHaveBeenCalledTimes(choices.length + 1);
+				for (const [request] of http.mock.calls) {
+					expect(request.redirect).toBe("error");
+				}
 			} finally {
 				await client.close();
 			}
@@ -305,6 +312,7 @@ describe("Elastic Metal commitments", () => {
 				for (const params of [
 					target,
 					{ ...target, period: "one_year", auto_renewal: false },
+					{ ...target, ...choice, dryRun: true },
 					{ ...target, ...choice, zone: "fr-par-3" },
 					...invalid.map((value) => ({ ...target, ...value })),
 					{ ...choice, zone: target.zone },
@@ -317,6 +325,7 @@ describe("Elastic Metal commitments", () => {
 						arguments: { op, params },
 					});
 					expect(result.isError).toBe(true);
+					expect(textJson(result).error.type).toBe("invalid_input");
 					const flat = await client.callTool({ name: `scaleway_${op}`, arguments: params });
 					expect(flat.isError).toBe(true);
 				}

@@ -1,6 +1,8 @@
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
+import type { Client } from "@scaleway/sdk-client";
 import { loadAuthConfig } from "../../shared/auth.js";
 import { createScalewayClient } from "../../shared/client.js";
+import { formatErrorResponse } from "../../shared/errors.js";
 import {
 	handleAddGroupMember,
 	handleCreateApiKey,
@@ -193,7 +195,19 @@ export function registerIamTools(server: McpServer): void {
 			description: "Get an IAM SCIM token's integration ID, SRN and timestamps by token ID",
 			inputSchema: GetScimTokenInput,
 		},
-		async (params) => handleGetScimToken(getClient(), params),
+		async (params) => {
+			let client: Client;
+			try {
+				client = getClient();
+			} catch {
+				return formatErrorResponse({
+					type: "server_error",
+					statusCode: 500,
+					message: "Cannot initialize the Scaleway client. Check the server's SDK configuration.",
+				});
+			}
+			return handleGetScimToken(client, params);
+		},
 	);
 
 	// ── Policies ──────────────────────────────────────────────────────

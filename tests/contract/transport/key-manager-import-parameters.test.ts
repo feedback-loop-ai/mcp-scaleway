@@ -75,6 +75,7 @@ describe("Key Manager import parameters", () => {
 				}),
 			);
 			expect(details.operations[0].inputSchema).toEqual(flat?.inputSchema);
+			expect(flat?.inputSchema.additionalProperties).toBe(false);
 			expect(flat?.inputSchema.properties?.wrappingAlgorithm).toMatchObject({ enum: algorithms });
 			const denied = await client.callTool({ ...gatewayCall, name: "scaleway_read" });
 			expect(textJson(denied).error.type).toBe("permission_denied");
@@ -174,6 +175,8 @@ describe("Key Manager import parameters", () => {
 		{ wrappingAlgorithm: undefined },
 		{ keyId: "invalid" },
 		{ region: "it-mil" },
+		{ dryRun: true },
+		{ wrapping_algorithm: algorithms[2] },
 	])("rejects invalid input %j before transport", async (changes) => {
 		const client = await session();
 		try {

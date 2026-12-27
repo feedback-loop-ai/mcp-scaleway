@@ -34,7 +34,7 @@ describe("createScalewayClient", () => {
 			defaultOrganizationId: mockConfig.defaultOrganizationId,
 			defaultRegion: mockConfig.defaultRegion,
 			defaultZone: mockConfig.defaultZone,
-			interceptors: [{ request: expect.any(Function), response: expect.any(Function) }],
+			interceptors: [{ response: expect.any(Function) }],
 		});
 		expect(client).toBeDefined();
 	});

@@ -31,7 +31,7 @@ export type ListDedicatedPoolServerTypesInput = z.infer<typeof ListDedicatedPool
 export const UpdateDedicatedPoolInput = GetDedicatedPoolInput.extend({
 	name: z.string().min(1).optional().describe("New pool name"),
 	tags: z.array(z.string()).optional().describe("Replacement tags. Use [] to clear all tags."),
-});
+}).strict();
 export type UpdateDedicatedPoolInput = z.infer<typeof UpdateDedicatedPoolInput>;
 
 // ── Server Schemas ──

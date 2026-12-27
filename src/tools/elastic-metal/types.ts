@@ -23,11 +23,9 @@ const CommitmentTarget = GetServerInput.extend({
 	zone: z
 		.enum(["fr-par-1", "fr-par-2", "nl-ams-1", "nl-ams-2", "pl-waw-2", "pl-waw-3"])
 		.describe("Zone of the server"),
-});
+}).strict();
 
-// Both MCP entry points parse the registered shape before invoking the handler.
 export const UpdateServerCommitmentInput = CommitmentTarget.extend({
-	period: z.never().optional().describe("Omit period when changing renewal"),
 	auto_renewal: z
 		.boolean()
 		.describe("Enable or disable automatic renewal of the existing commitment"),
@@ -35,7 +33,6 @@ export const UpdateServerCommitmentInput = CommitmentTarget.extend({
 export type UpdateServerCommitmentInput = z.infer<typeof UpdateServerCommitmentInput>;
 
 export const UpgradeServerCommitmentInput = CommitmentTarget.extend({
-	auto_renewal: z.never().optional().describe("Omit auto_renewal when changing the term"),
 	period: z
 		.enum(["one_month", "six_months", "one_year", "two_years", "three_years"])
 		.describe("Commitment term to start or upgrade to"),
