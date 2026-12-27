@@ -5,6 +5,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createServer } from "../../../src/server.js";
 import { resetClient } from "../../../src/shared/client.js";
+import { IpamZone } from "../../../src/tools/lb/types.js";
 import { connect, textJson } from "../../unit/gateway/fixtures.js";
 
 const http = vi.hoisted(() => {
@@ -92,10 +93,13 @@ describe("zoned LB IPAM transport", () => {
 		});
 	});
 
-	it.each([false, true])(
-		"moves a listed IPAM address to its listed peer with flat=%s",
-		async (flat) => {
-			http.mockResolvedValueOnce(Response.json({ failover_groups: [group], total_count: 1 }));
+	it.each(IpamZone.options.flatMap((zone) => [false, true].map((flat) => ({ zone, flat }))))(
+		"moves a listed IPAM address to its listed peer in $zone with flat=$flat",
+		async ({ zone, flat }) => {
+			const peer = { ...group.lbs[0], lb_zone: zone };
+			http.mockResolvedValueOnce(
+				Response.json({ failover_groups: [{ ...group, lbs: [peer] }], total_count: 1 }),
+			);
 			const { ipam_id, lbs } = textJson(await invoke(list, {}, flat)).items[0];
 			const { lb_id, lb_zone } = lbs[0];
 			http.mockResolvedValueOnce(new Response(null, { status: 204 }));
@@ -105,7 +109,9 @@ describe("zoned LB IPAM transport", () => {
 			expect(http).toHaveBeenCalledTimes(2);
 			const req = new Request(...http.mock.calls[1]);
 			expect(req.method).toBe("POST");
-			expect(req.url).toBe(`${base}/lbs/${target.lb_id}/move-regional-ipam-ip`);
+			expect(req.url).toBe(
+				`https://api.scaleway.com/lb/v1/zones/${zone}/lbs/${target.lb_id}/move-regional-ipam-ip`,
+			);
 			expect(await req.json()).toEqual({ ipam_id: ipam });
 		},
 	);
@@ -115,7 +121,9 @@ describe("zoned LB IPAM transport", () => {
 		{ ...group, ipam_id: `urn:uuid:${ipam}` },
 		{ ...group, lbs: [{ ...group.lbs[0], lb_id: "lb-1" }] },
 		{ ...group, lbs: [{ ...group.lbs[0], lb_id: `urn:uuid:${target.lb_id}` }] },
-	])("rejects unusable failover group identifiers %j", async (invalid) => {
+		{ ...group, lbs: [{ ...group.lbs[0], lb_zone: " " }] },
+		{ ...group, lbs: [{ ...group.lbs[0], lb_zone: "fr-par-3" }] },
+	])("rejects unusable failover group IDs and peer zones %j", async (invalid) => {
 		for (const flat of [false, true]) {
 			http.mockResolvedValueOnce(
 				Response.json({ failover_groups: [group, invalid], total_count: 2 }),
