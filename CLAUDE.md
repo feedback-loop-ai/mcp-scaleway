@@ -39,8 +39,8 @@ bun run test -- --coverage.enabled
 bun run test:parity  # traceability plus independent per-operation HTTP contracts
 
 # Drift alarm (non-blocking, local): reads the matrix's api strings against the
-# fetched OpenAPI documents under .forge/scratch/ and re-hashes their provenance.
-# It reports and exits 0 whatever it finds; it is not a gate. See .forge/reports/DECISIONS.md.
+# fetched OpenAPI documents under .brokkr/state/schema-inputs/ and re-hashes their provenance.
+# It reports and exits 0 whatever it finds; it is not a gate. See .brokkr/state/reports/DECISIONS.md.
 bun run test:drift
 
 # Webhosting HTTP diagnostic (LOCAL ONLY — requires credentials, like tests/api/):
@@ -101,8 +101,8 @@ as `datalab` or `mnq` is a declaration, not a published namespace, and is not a
 defect while the assembled request route matches a published route. The
 parity-matrix `api` field records the published form. Every legitimate alias is
 a row in the checked table below (alias-table markers bound to
-`.forge/reports/governance/declared-namespace-aliases.json`, which stays the
-single source of truth — it lives under the ignored `.forge/` evidence tree, so
+`.brokkr/state/reports/governance/declared-namespace-aliases.json`, which stays the
+single source of truth — it lives under the ignored `.brokkr/state/` evidence tree, so
 the table is inlined at this section; regenerate it from the JSON if the two
 drift). (the 11 mismatched heads are listed today:
 `datalab`, `datawarehouse`, `domain` (dns and domain-registrar), `flexible-ip`,

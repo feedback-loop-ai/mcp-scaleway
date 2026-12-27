@@ -1,0 +1,13 @@
+{
+	"schema": "forge.realms/v3",
+	"journal": "state/forge.db",
+	"realms": [
+		{
+			"name": "mcp-scaleway",
+			"path": "..",
+			"default_branch": "main",
+			"house": "CLAUDE.md",
+			"dialect": "speckit"
+		}
+	]
+}

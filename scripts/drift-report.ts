@@ -6,7 +6,7 @@ import { createHash } from "node:crypto";
  * `bun run test:parity` checks `tests/parity-matrix.json` against itself, so
  * nothing in the loop can observe Scaleway move. This script reads each row's
  * `api` string ("<VERB> /path") directly against the fetched schema document
- * for its area (`.forge/scratch/scw-<area>.yml` — the very documents the
+ * for its area (`.brokkr/state/schema-inputs/scw-<area>.yml` — the very documents the
  * three-way scan resolved against), and re-hashes every document against the
  * digest recorded next to it in the matrix (`meta.schemaFiles: {<area>: {url, sha256}}` block).
  *
@@ -27,16 +27,16 @@ import { createHash } from "node:crypto";
  * A gate that asserts outcomes is not an auditor: it becomes an adversary and
  * gets worked around. This is an alarm.
  *
- * Run: bun scripts/drift-report.ts   (writes .forge/reports/drift-report.md)
+ * Run: bun scripts/drift-report.ts   (writes .brokkr/state/reports/drift-report.md)
  */
-import { readFile, readdir, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { comparePublishedRoute } from "./route-comparison.js";
 
 const ROOT = new URL("..", import.meta.url).pathname.replace(/\/+$/, "");
 const MATRIX = join(ROOT, "tests", "parity-matrix.json");
-const SCRATCH = join(ROOT, ".forge", "scratch");
-const OUT = join(ROOT, ".forge", "reports", "drift-report.md");
+const SCRATCH = join(ROOT, ".brokkr", "state", "schema-inputs");
+const OUT = join(ROOT, ".brokkr", "state", "reports", "drift-report.md");
 const METHODS = new Set(["get", "post", "put", "patch", "delete", "head", "options"]);
 const up = (s: string): string =>
 	s
@@ -116,6 +116,8 @@ const main = async () => {
 		}
 	}
 
+	// A fresh checkout has no local Brokkr state or downloaded schemas yet.
+	await mkdir(SCRATCH, { recursive: true });
 	const onDisk = new Set(await readdir(SCRATCH));
 	const published: Record<string, Set<string> | null> = {};
 	for (const area of Object.keys(matrix)) {
@@ -252,6 +254,7 @@ const main = async () => {
 	L.push("could be written. The day a row here deserves a red build, the operator");
 	L.push("rules it so — by hand, where it stays.");
 	L.push("");
+	await mkdir(dirname(OUT), { recursive: true });
 	await writeFile(OUT, `${L.join("\n")}\n`);
 	console.log(
 		`drift report: ${OUT} — ${resolving}/${resolvable} of ${rows.length} rows resolve, ` +

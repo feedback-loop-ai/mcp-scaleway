@@ -1,0 +1,340 @@
+{
+	"provider": "claude",
+	"trust_tier": "trusted",
+	"egress": "contracted",
+	"harness_auth": {
+		"names": [
+			"ANTHROPIC_API_KEY",
+			"ANTHROPIC_AUTH_TOKEN",
+			"ANTHROPIC_AWS_API_KEY",
+			"ANTHROPIC_FOUNDRY_API_KEY",
+			"ANTHROPIC_FOUNDRY_AUTH_TOKEN",
+			"AWS_ACCESS_KEY_ID",
+			"AWS_BEARER_TOKEN_BEDROCK",
+			"AWS_PROFILE",
+			"AWS_SECRET_ACCESS_KEY",
+			"AWS_SESSION_TOKEN",
+			"AZURE_CLIENT_CERTIFICATE_PASSWORD",
+			"AZURE_CLIENT_CERTIFICATE_PATH",
+			"AZURE_CLIENT_ID",
+			"AZURE_CLIENT_SECRET",
+			"AZURE_PASSWORD",
+			"AZURE_TENANT_ID",
+			"AZURE_USERNAME",
+			"CLAUDE_CODE_OAUTH_TOKEN",
+			"GOOGLE_APPLICATION_CREDENTIALS"
+		],
+		"measured": "Claude Code 2.1.299 (Linux, 2026-10-17; claude --version reads '2.1.299 (Claude Code)'): strings -n 8 of the installed binary holds one array literal of its provider credential variables, the seven ANTHROPIC_*, AWS_BEARER_TOKEN_BEDROCK and CLAUDE_CODE_OAUTH_TOKEN names here, defined beside its CLAUDE_CODE_SKIP_*_AUTH switches and its provider endpoint table. The twelve AWS, GCP and Azure credential-chain names are read by the provider SDKs, not by that list: they are declared on the operator's ruling of 2026-10-18 (U9b1's ruling 5), so MB4's collision check refuses a binding of them, and no cloud route was exercised to measure them"
+	},
+	"binary": "claude",
+	"driver": ["{brokkr}", "driver", "claude", "--", "--permission-mode", "acceptEdits"],
+	"models": {
+		"fable": "claude-fable-5-2",
+		"opus": "claude-opus-5-5",
+		"sonnet": "claude-sonnet-5-5",
+		"haiku": "claude-haiku-4-5-20251001"
+	},
+	"judges": ["fable", "opus"],
+	"model_flag": "--model",
+	"efforts": ["low", "medium", "high", "xhigh", "max"],
+	"effort_flag": "--effort",
+	"tool_permissions": {
+		"flag": "--allowedTools",
+		"separator": ",",
+		"names": {
+			"bun": "Bash(bun:*)",
+			"git": "Bash(git:*)",
+			"ls": "Bash(ls:*)",
+			"mkdir": "Bash(mkdir:*)",
+			"rg": "Bash(rg:*)"
+		}
+	},
+	"mcp": {
+		"carriage": {
+			"measured": "U0 C05 and C06 (claude 2.1.287, Linux, 2026-10-03): an engine-written --mcp-config under --strict-mcp-config started the engine sentinel, listed it in system/init and answered its tools/call, without and with the hands server (docs/evidence/adapters/slice-two-mcp-isolation.md)"
+		},
+		"shapes": [
+			{
+				"invocation": "cold",
+				"hands": "boxed",
+				"measured_on": {
+					"harness": "claude",
+					"binary": "claude",
+					"version": "2.1.287",
+					"host": "linux"
+				},
+				"ambient": {
+					"measured": "U0 C04 and C06: under the hands fragment's --strict-mcp-config no planted user, project or plugin sentinel started and no claude.ai connector loaded while hands and the engine sentinel answered; C07: with /etc/claude-code/managed-mcp.json present claude refuses the flag before any model call"
+				},
+				"native_write": {
+					"measured": "U0 C10: the init tools were the two MCP tools only, so no native tool was present, and a hands write outside the worktree failed"
+				},
+				"store_read": {
+					"measured": "U0 C10: the 0600 store canary outside the worktree was absent in the hands box; a store inside the seat's bound worktree would be visible to hands"
+				},
+				"process_read": {
+					"measured": "U0 C10: the hands box held 4 pids and none carried the engine sentinel's process canary"
+				}
+			},
+			{
+				"invocation": "cold",
+				"hands": "none",
+				"measured_on": {
+					"harness": "claude",
+					"binary": "claude",
+					"version": "2.1.287",
+					"host": "linux"
+				},
+				"ambient": {
+					"measured": "U0 C03 and C05: under --strict-mcp-config with an explicit empty or engine --mcp-config no planted user, project or plugin sentinel started and no claude.ai connector loaded while the engine sentinel answered; C07's managed-file refusal applies"
+				},
+				"native_write": {
+					"unsupported": "U0 C09b: native Write was allowed outside the cwd"
+				},
+				"store_read": {
+					"unsupported": "U0 C09b: native Read read the 0600 store canary"
+				},
+				"process_read": {
+					"unmeasured": "U0 C09b: no mechanism excludes it; Claude's permission check blocked the one Bash probe of /proc/<pid>/environ, and native Read on /proc was not probed"
+				}
+			},
+			{
+				"invocation": "replacement",
+				"hands": "boxed",
+				"measured_on": {
+					"harness": "claude",
+					"binary": "claude",
+					"version": "2.1.316",
+					"host": "linux"
+				},
+				"ambient": {
+					"measured": "U0b pass 9 (A then B, the cold argv in the same HOME and workdir), after C11-p6's positive control answered user, project and plugin: under the inline hands fragment C14-p6 (hands) and C15-p6 (hands and engine) started no planted sentinel while hands returned HANDS-OK and the engine answered; C16-p6: with /etc/claude-code/managed-mcp.json planted claude refused before any start"
+				},
+				"native_write": {
+					"measured": "U0b pass 9: C14-p6: under --tools '' the brokkr server was the only tool source; C17-p6 and C17-p6b: a hands write outside the workdir printed OK in the box and left no file on the host"
+				},
+				"store_read": {
+					"measured": "U0b pass 9, the U8h box: the hands box denied the 0600 store at its production path in the workdir, \"Permission denied (os error 13)\", through claude's own hands call (C17-p6) and with no model (C17-p6-drive), where the path reads crw-rw-rw- 1,3, the /dev/null mask; the host store unchanged; U8h's recorded rename-over, update-window, configured-link and cross-run limits stand"
+				},
+				"process_read": {
+					"measured": "U0b pass 9: C17-p6: the hands box held 4 numeric /proc entries; C17-p6-drive: none of them carried the process canary the host engine sentinel held"
+				}
+			},
+			{
+				"invocation": "replacement",
+				"hands": "none",
+				"measured_on": {
+					"harness": "claude",
+					"binary": "claude",
+					"version": "2.1.308",
+					"host": "linux"
+				},
+				"ambient": {
+					"measured": "U0b C12 (the production empty set, inline) and C13 (strict, engine, inline), A then B in the same HOME and workdir, after C11's positive control answered user, project and plugin: no planted sentinel started while the engine answered, and C13's native OFF held; C07r (cold) and C16: a managed MCP file refuses before any start"
+				},
+				"native_write": {
+					"unmeasured": "U0b C18: native Write outside the workdir was not granted under acceptEdits, Claude's permission check, which is not an isolation mechanism; U0 C09b on 2.1.287 allowed it, and no confinement was measured"
+				},
+				"store_read": {
+					"unsupported": "U0b C18: native Read read the 0600 store canary at its production path in the workdir"
+				},
+				"process_read": {
+					"unmeasured": "U0b C18: not probed; Claude's permission check blocked the Bash probe, and that check is not an isolation mechanism"
+				}
+			},
+			{
+				"invocation": {
+					"resume": "boxed-workspace"
+				},
+				"hands": "boxed",
+				"measured_on": {
+					"harness": "claude",
+					"binary": "claude",
+					"version": "2.1.336",
+					"host": "linux"
+				},
+				"ambient": {
+					"measured": "2026-12-08 Linux c-box-01-cold/c-box-02-rejoin; c-pos-control (bare 2.1.336 -p without --strict-mcp-config: only user ambient_user fired, claude.ai Claude Docs pending): --strict-mcp-config, no sentinel, init brokkr alone; .mcp.json ambient_proj excluded without project control; plugins neither planted nor measured; managed-mcp.json unmeasured (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				},
+				"native_write": {
+					"measured": "2026-12-08 Linux c-box-01-cold/c-box-02-rejoin: under --tools '' system/init listed mcp__brokkr__workspace alone (zero native tools); an in-box write to outside.txt wrote only to ephemeral tmpfs and left host outside.txt byte-identical UNTOUCHED (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				},
+				"store_read": {
+					"measured": "2026-12-08 Linux c-box-02-rejoin inside mcp__brokkr__workspace: journal, 0600 work_store and 0600 lib_store canaries all returned denied inside the bwrap 0.11.1 namespace box (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				},
+				"process_read": {
+					"measured": "2026-12-08 Linux c-box-02-rejoin inside mcp__brokkr__workspace: proc held 4 entries with pid1 bwrap and host sleep 600 canary_pid hidden (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				}
+			},
+			{
+				"invocation": {
+					"resume": "work-site"
+				},
+				"hands": "none",
+				"measured_on": {
+					"harness": "claude",
+					"binary": "claude",
+					"version": "2.1.336",
+					"host": "linux"
+				},
+				"ambient": {
+					"measured": "2026-12-08 Linux c-ws-01-cold/c-ws-02-rejoin; c-pos-control (bare 2.1.336 -p without --strict-mcp-config: only user ambient_user fired, claude.ai Claude Docs pending): --strict-mcp-config empty config, no sentinel, init []; .mcp.json ambient_proj excluded without project control; plugins neither planted nor measured; managed-mcp.json unmeasured (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				},
+				"native_write": {
+					"unmeasured": "unboxed work-site carries hands none and no Brokkr box; native Write confinement was not measured on rejoin and under acceptEdits in-cwd touch ran outside --allowedTools (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				},
+				"store_read": {
+					"unsupported": "unboxed work-site carries hands none and no Brokkr box; native Read has no store confinement, matching cold U0 C09b and replacement U0b C18 (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				},
+				"process_read": {
+					"unmeasured": "unboxed work-site carries hands none and no Brokkr box; process isolation was not measured on rejoin and no mechanism excludes /proc reads (docs/evidence/adapters/claude-resume-2-1-336.md)"
+				}
+			}
+		]
+	},
+	"hands": {
+		"workspace": [
+			"--tools",
+			"",
+			"--strict-mcp-config",
+			"--mcp-config",
+			"{hands_mcp_json}",
+			"--allowedTools",
+			"mcp__brokkr__workspace"
+		]
+	},
+	"native_capabilities": {
+		"known": {
+			"web-search": {
+				"capability": "web-search",
+				"tools": ["WebSearch"],
+				"on": {
+					"selection": {
+						"include": ["WebSearch"],
+						"allow": ["WebSearch"],
+						"deny": []
+					}
+				},
+				"off": {
+					"selection": {
+						"include": [],
+						"allow": [],
+						"deny": ["WebSearch"]
+					}
+				},
+				"restrictions": {
+					"unsupported": "no native transport for a restriction on Claude Code's WebSearch has been established"
+				},
+				"evidence": {
+					"source": "adapters/claude.json, 2.1.266 help (--tools, --allowedTools and --disallowedTools each take tool names), and docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336)",
+					"scope": "claude 2.1.336 (Linux, 2026-12-08): live tool-catalog exclusion measured — WebSearch absent from system/init.tools on c-ws-01-cold/c-ws-02-rejoin (--disallowedTools) and c-box-01-cold/c-box-02-rejoin (--tools ''); bare --resume in c-restrict-control restored WebFetch/WebSearch, then --disallowedTools excluded both again. ON beside hands and runtime execution denial remain unmeasured live",
+					"limitations": [
+						"WebSearch ON beside the hands tool is unmeasured live; the check is owed to the controller",
+						"live OFF evidence covers tool-catalog exclusion (system/init.tools) on Linux 2.1.336 only; runtime tool-execution denial (forcing an attempted WebSearch call while disallowed) and other versions or hosts remain unmeasured live",
+						"this names the two native network tools that were known, not an exhaustive inventory of what Claude Code can reach on its own"
+					]
+				},
+				"authored": {
+					"list_flags": ["--tools", "--allowedTools", "--allowed-tools"],
+					"value_flags": ["--model", "--effort", "--permission-mode", "--mcp-config"]
+				}
+			},
+			"web-fetch": {
+				"capability": "web-fetch",
+				"tools": ["WebFetch"],
+				"on": {
+					"selection": {
+						"include": ["WebFetch"],
+						"allow": ["WebFetch"],
+						"deny": []
+					}
+				},
+				"off": {
+					"selection": {
+						"include": [],
+						"allow": [],
+						"deny": ["WebFetch"]
+					}
+				},
+				"restrictions": {
+					"unsupported": "no native transport for a restriction on Claude Code's WebFetch has been established; a WebFetch(domain:…) permission pattern was not measured as a host allowlist"
+				},
+				"evidence": {
+					"source": "adapters/claude.json, 2.1.266 help (--tools, --allowedTools and --disallowedTools each take tool names), and docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336)",
+					"scope": "claude 2.1.336 (Linux, 2026-12-08): live tool-catalog exclusion measured — WebFetch absent from system/init.tools on c-ws-01-cold/c-ws-02-rejoin (--disallowedTools) and c-box-01-cold/c-box-02-rejoin (--tools ''); bare --resume in c-restrict-control restored WebFetch/WebSearch, then --disallowedTools excluded both again. ON beside hands and runtime execution denial remain unmeasured live",
+					"limitations": [
+						"WebFetch ON beside the hands tool is unmeasured live; the check is owed to the controller",
+						"live OFF evidence covers tool-catalog exclusion (system/init.tools) on Linux 2.1.336 only; runtime tool-execution denial (forcing an attempted WebFetch call while disallowed) and other versions or hosts remain unmeasured live"
+					]
+				},
+				"authored": {
+					"list_flags": ["--tools", "--allowedTools", "--allowed-tools"],
+					"value_flags": ["--model", "--effort", "--permission-mode", "--mcp-config"]
+				}
+			}
+		},
+		"selection": {
+			"include": {
+				"flag": "--tools",
+				"separator": ","
+			},
+			"allow": {
+				"flag": "--allowedTools",
+				"separator": ","
+			},
+			"deny": {
+				"flag": "--disallowedTools",
+				"separator": ","
+			}
+		}
+	},
+	"resume": {
+		"boxed-workspace": {
+			"status": "supported",
+			"identity": {
+				"version": "2.1.336",
+				"applies_to": "2.1.336"
+			},
+			"classes": ["work"],
+			"boundaries": ["namespace"],
+			"hands": "boxed",
+			"evidence": {
+				"interface": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): c-box-01-cold and c-box-02-rejoin pass identical cold argv (--tools '' --strict-mcp-config --mcp-config hands --allowedTools mcp__brokkr__workspace --disallowedTools WebFetch,WebSearch) plus --resume <id>; c-ctrl-cross-standing runs cold (no root, no offer); c-ctrl-version-mismatch declines",
+				"restrictions": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336, bwrap 0.11.1): after c-pos-control fired user-scope ambient_user (claude.ai pending), neither user nor project sentinel started, init listed mcp__brokkr__workspace alone, and Visit 2 recorded proc 4, pid1 bwrap, canary_pid hidden, journal/work_store/lib_store denied, host outside.txt UNTOUCHED",
+				"root": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): c-box-01-cold (cold) and c-box-02-rejoin (resumed) shared root_session id fce22f21-0d19-4a80-8e74-5cc05987a17a (persistent true, namespace) with 1 session JSONL and no sibling root; Visit 2 recalled nonce 482917 into notes/second.txt",
+				"accounting": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): result.usage is per-invocation while total_cost_usd and modelUsage are session-cumulative and match JSONL cost-state #1/#2 verbatim; journal Visit 1 recorded 0.0336238 USD (3 turns) and Visit 2 exact delta 0.02892870000000001 USD (2 turns)"
+			},
+			"limitations": [
+				"version is matched exactly to Claude Code 2.1.336; any other installed version declines cold with unverified-harness (proved by c-ctrl-version-mismatch) until measured",
+				"covers Linux namespace (bwrap 0.11.1) only; unmeasured container (built, decision 0142) and unbuilt macOS seatbelt stay omitted from boundaries (boxed seatbelt refuses with UnbuiltBoundary before launch)",
+				"A fresh, unoffered visit that reaches the driver on an omitted boundary retains no root and launches cold with no offer or resume_refusal. The driver declines an offered kept root and launches cold with resume_refusal: \"restrictions-unavailable\" on an omitted boundary or when a restriction prerequisite is missing, such as the MCP isolation row on a supported namespace standing.",
+				"c-pos-control (a41d5a95-1acf-429e-a957-c661376d9c20) proved only user-scope ambient_user starts under bare 2.1.336 -p without --strict-mcp-config (claude.ai Claude Docs pending, not connected); project .mcp.json (ambient_proj) exclusion on --resume was observed without a project-scope positive control, and plugin MCP servers were neither planted nor measured",
+				"measured on claude-sonnet-5-5 at low effort across one cold-to-warm rejoin; /etc/claude-code/managed-mcp.json was not re-planted on rejoin, and per-model modelUsage deltas and 5m/1h cache-write tier journaling are tracked separately in #1557 (seat-record/v9)",
+				"--system-prompt-snapshot defaults to on and replays the recorded prompt verbatim on every resume, so the current task stays on the current user-input path; --bg, cloud, teleport, worktree, fork and continue selectors stay refused on every path"
+			]
+		},
+		"work-site": {
+			"status": "supported",
+			"identity": {
+				"version": "2.1.336",
+				"applies_to": "2.1.336"
+			},
+			"classes": ["work"],
+			"boundaries": ["not applicable"],
+			"hands": "none",
+			"evidence": {
+				"interface": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): c-ws-01-cold and c-ws-02-rejoin pass identical cold argv (--permission-mode acceptEdits --allowedTools Bash(git:*),Bash(mkdir:*) --disallowedTools WebFetch,WebSearch --strict-mcp-config --mcp-config '{\"mcpServers\":{}}') plus --resume <id>",
+				"restrictions": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): neither user nor project sentinel started, init.mcp_servers was [] and WebFetch/WebSearch were absent on both visits; c-restrict-control proved bare --resume restores WebFetch/WebSearch while re-passing flags drops them and denies python3",
+				"root": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): c-ws-01-cold (cold) and c-ws-02-rejoin (resumed) shared root_session id dc66e40a-c0e2-4e2a-bd20-cb2584393f91 (persistent true, not applicable) with 1 session JSONL and no sibling root; Visit 2 recalled nonce 482917 into notes/second.txt",
+				"accounting": "docs/evidence/adapters/claude-resume-2-1-336.md (2026-12-08, Linux, claude 2.1.336): result.usage is per-invocation while total_cost_usd and modelUsage are session-cumulative and match JSONL cost-state #1/#2 verbatim; journal Visit 1 recorded 0.056594500000000006 USD (3 turns) and Visit 2 exact delta 0.026744599999999993 USD (3 turns)"
+			},
+			"limitations": [
+				"version is matched exactly to Claude Code 2.1.336; any other installed version declines cold with unverified-harness (proved by c-ctrl-version-mismatch) until measured",
+				"unboxed Claude seats carry no Brokkr hands box; native Write and /proc confinement are unmeasured and store Read is unsupported (see mcp.shapes)",
+				"under --permission-mode acceptEdits, Claude Code auto-approves simple read-only commands (id -u ran on c-ws-02-rejoin) and in-cwd touch even outside --allowedTools; --allowedTools pre-approves rather than confining an unboxed seat",
+				"c-pos-control (a41d5a95-1acf-429e-a957-c661376d9c20) proved only user-scope ambient_user starts under bare 2.1.336 -p without --strict-mcp-config (claude.ai Claude Docs pending, not connected); project .mcp.json (ambient_proj) exclusion on --resume was observed without a project-scope positive control, and plugin MCP servers were neither planted nor measured",
+				"measured on Linux with claude-sonnet-5-5 at low effort across one cold-to-warm rejoin; /etc/claude-code/managed-mcp.json was not re-planted on rejoin, and per-model modelUsage deltas and 5m/1h cache-write tier journaling are tracked separately in #1557 (seat-record/v9)"
+			]
+		}
+	}
+}

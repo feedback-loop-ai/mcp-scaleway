@@ -1,0 +1,23 @@
+{
+	"charter": "charters/reviewer.md",
+	"description": "The single-seat reviewer: correctness and security in one pass, for recipes without a review panel.",
+	"efforts": {
+		"opus": "xhigh",
+		"sol": "xhigh"
+	},
+	"hands": {
+		"kind": "workspace",
+		"network": false,
+		"binds": []
+	},
+	"limits": {
+		"max_attempts": 2,
+		"timeout_seconds": 3600
+	},
+	"models": ["opus", "sol"],
+	"tools": {
+		"allow": ["bun", "git", "ls", "rg"],
+		"mcp": []
+	},
+	"access": "read-only"
+}

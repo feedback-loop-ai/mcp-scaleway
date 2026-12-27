@@ -1702,7 +1702,7 @@ bun run test -- --coverage.enabled
 bun run fetch:schemas
 
 # Compare local converted schemas by structure only
-bun run fetch:schemas --snapshot-dir path/to/specs --output .forge/reports/snapshot
+bun run fetch:schemas --snapshot-dir path/to/specs --output .brokkr/state/reports/snapshot
 
 # Evaluate operation discovery locally
 bun run eval:routing
@@ -1733,17 +1733,24 @@ published installations use the `mcp-scaleway` executable without watch mode.
 
 ### Brokkr
 
-The repository includes a Brokkr bundle for intake, implementation, verification,
-review, and delivery closeout. From the repository root:
+Brokkr 0.20 discovers the [project bundle](.brokkr/agents/README.md) automatically.
+On an existing checkout, move any old `.forge/` state before running Brokkr.
+See the [migration notes](.brokkr/agents/README.md#existing-checkouts).
 
 ```bash
 bun install --frozen-lockfile
-brokkr doctor --bundle .
-brokkr run --bundle . --repo . --feature "Describe the change and its acceptance criteria"
+brokkr doctor
+brokkr library recipes list
+brokkr run --feature "Describe the change and its acceptance criteria"
 ```
 
-See [the Brokkr setup](agents/README.md) for verification commands, model and tool
-configuration, and the Spec Kit dialect. Run evidence stays in ignored `.forge/`.
+For [Codex-only delivery](.brokkr/agents/README.md#codex-only-delivery), run
+`brokkr run --recipe delivery-codex --feature "Describe the change and its acceptance criteria"`.
+This keeps the same verification, read-only review and delivery rules.
+
+The verification gate needs Bun and Node inside its offline workspace.
+[Setup instructions](.brokkr/agents/README.md#toolchain) cover user-local Bun installs.
+The journal, task reports and delivery ledgers stay in ignored `.brokkr/state/`.
 
 ### Testing Requirements
 

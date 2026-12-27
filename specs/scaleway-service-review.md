@@ -147,8 +147,8 @@ snapshot="$(mktemp -d)"
 revision=648a2877ecbb9b800a749603b1aba2f90f12ce4f
 curl -fsSL "https://codeload.github.com/distilled-mirror/spec-mirror-scaleway/tar.gz/$revision" \
   | tar -xz -C "$snapshot" --strip-components=1
-bun run fetch:schemas --snapshot-dir "$snapshot/specs" --output .forge/reports/snapshot
-bun run fetch:schemas --output .forge/reports/official
+bun run fetch:schemas --snapshot-dir "$snapshot/specs" --output .brokkr/state/reports/snapshot
+bun run fetch:schemas --output .brokkr/state/reports/official
 ```
 
 Review each official change against its [recorded baseline](../scripts/schema-baselines/README.md)

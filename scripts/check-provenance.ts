@@ -18,7 +18,7 @@
  */
 const REPO = new URL("..", import.meta.url).pathname.replace(/\/+$/, "");
 const MATRIX = `${REPO}/tests/parity-matrix.json`;
-const SCRATCH = `${REPO}/.forge/scratch`;
+const SCRATCH = `${REPO}/.brokkr/state/schema-inputs`;
 
 type Provenance = { url: string; sha256: string; fetched?: string };
 

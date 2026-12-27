@@ -1,0 +1,18 @@
+{
+	"charter": "charters/implementer.md",
+	"description": "Builds the framed task to the repository's conventions and commits the work with its tests.",
+	"efforts": {
+		"sol": "high",
+		"astra": "high"
+	},
+	"limits": {
+		"max_attempts": 2,
+		"timeout_seconds": 5400
+	},
+	"models": ["sol", "astra"],
+	"hands": {
+		"kind": "workspace",
+		"network": false,
+		"binds": []
+	}
+}

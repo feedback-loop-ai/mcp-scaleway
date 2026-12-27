@@ -7,7 +7,7 @@ import additions from "./contract-additions.json";
 import { type SchemaObject, semanticSchema } from "./schema-diff.js";
 
 const root = resolve(import.meta.dir, "..");
-const evidenceDirectory = resolve(root, ".forge/reports/remaining-remediation");
+const evidenceDirectory = resolve(root, ".brokkr/state/reports/remaining-remediation");
 type Source = { id: string; url: string; sha256: string; fetchedAt: string; kind?: string };
 type Route = {
 	method: string;
