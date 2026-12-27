@@ -7,6 +7,7 @@ import {
 	mapScalewayError,
 } from "../../shared/errors.js";
 import { buildPaginatedResponse, paginationToQuery } from "../../shared/pagination.js";
+import { loadSdkConfig } from "../../shared/request-defaults.js";
 import { UpstreamResponseError, upstreamFailureMessage } from "../../shared/response-validation.js";
 import type { ApiErrorType } from "../../shared/types.js";
 import { PrivateEndpointCaFile } from "./types.js";
@@ -62,8 +63,8 @@ async function apiRequest(
 	method: HttpMethod,
 	path: string,
 	options: ApiRequestOptions = {},
+	config = loadAuthConfig(),
 ): Promise<unknown> {
-	const config = loadAuthConfig();
 	const client = createScalewayClient(config);
 
 	const data = await client.fetch<unknown>({
@@ -161,8 +162,9 @@ const caErrorMessages: Partial<Record<ApiErrorType, string>> = {
 
 export async function handleGetPrivateEndpointCa(params: GetPrivateEndpointCaParams) {
 	try {
-		const region = getRegion(params.region);
-		const data = await apiRequest("GET", `${basePath(region)}/private-endpoint-ca`);
+		const config = loadSdkConfig();
+		const region = params.region ?? config.defaultRegion;
+		const data = await apiRequest("GET", `${basePath(region)}/private-endpoint-ca`, {}, config);
 		const file = PrivateEndpointCaFile.safeParse(data);
 		if (!file.success) throw new UpstreamResponseError("invalid_body");
 		return formatResponse(file.data);

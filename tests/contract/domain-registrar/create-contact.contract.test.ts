@@ -6,6 +6,7 @@
  */
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { InMemoryTransport } from "@modelcontextprotocol/sdk/inMemory.js";
+import Ajv from "ajv";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import projection from "../../../scripts/contract-overrides/domain-registrar.json";
 import { createServer } from "../../../src/server.js";
@@ -57,6 +58,7 @@ const association = (publication_jo: string | null) => ({
 	association_info: { publication_jo, publication_jo_page: 1 },
 });
 const malformedPublicationDates = [
+	"T03:04:05Z",
 	"2026-01-01T00:00Z",
 	"2026-01-01T00:00:00+99:99",
 	"2026-01-01T00:00:00-24:00",
@@ -458,6 +460,16 @@ describe("project contact through the MCP server and SDK transport", () => {
 		).data.operations[0].inputSchema;
 		expect(gateway).toEqual(flat);
 		expect(flat?.additionalProperties).toBe(false);
+		if (!flat || !gateway) throw new Error("Missing contact schema");
+		for (const schema of [flat, gateway]) {
+			const validate = new Ajv({ strict: false, validateFormats: false }).compile(schema);
+			for (const date of ["2027-01-02t03:04:05z", "2027-01-02T03:04:05.123+05:30", null]) {
+				expect(validate({ ...input, extension_fr: association(date) })).toBe(true);
+			}
+			for (const date of malformedPublicationDates) {
+				expect(validate({ ...input, extension_fr: association(date) })).toBe(false);
+			}
+		}
 		const properties = flat?.properties as Record<string, { $ref?: string; description?: string }>;
 		expect(properties.company_name.description).toBe("Required for corporate contacts");
 		for (const key of [

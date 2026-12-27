@@ -69,6 +69,7 @@
 					"properties": {
 						"closed_at": {
 							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 							"type": ["string", "null"]
 						},
 						"failing_quotas": {
@@ -85,6 +86,7 @@
 						},
 						"opened_at": {
 							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 							"type": ["string", "null"]
 						},
 						"type": {
@@ -115,6 +117,7 @@
 					"properties": {
 						"created_at": {
 							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 							"type": ["string", "null"]
 						},
 						"current_size": {
@@ -129,10 +132,12 @@
 						},
 						"last_scale_in_at": {
 							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 							"type": ["string", "null"]
 						},
 						"last_scale_out_at": {
 							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 							"type": ["string", "null"]
 						},
 						"load_balancer_configuration": {
@@ -191,6 +196,7 @@
 						},
 						"updated_at": {
 							"format": "date-time",
+							"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 							"type": ["string", "null"]
 						},
 						"srn": {

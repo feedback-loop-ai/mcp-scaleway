@@ -8,6 +8,7 @@ import {
 	mapScalewayError,
 } from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { loadSdkConfig } from "../../shared/request-defaults.js";
 import { UpstreamResponseError } from "../../shared/response-validation.js";
 import { Forwarding, ListForwardingsResponse, MailboxForwarding } from "./types.js";
 import type {
@@ -369,7 +370,7 @@ function forwardingError(error: unknown) {
 
 export async function handleCreateForwarding(params: CreateForwardingParams) {
 	try {
-		const response = await getClient().fetch<Forwarding>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
 			method: "POST",
 			path: `${MAILBOX_API_PREFIX}/forwardings`,
 			body: JSON.stringify({ mailbox_id: params.mailboxId, email: params.email }),
@@ -390,7 +391,7 @@ export async function handleListForwardings(params: ListForwardingsParams) {
 		});
 	}
 	try {
-		const config = loadAuthConfig();
+		const config = loadSdkConfig();
 		const response = await createScalewayClient(config).fetch<ListForwardingsResponse>({
 			method: "GET",
 			path: `${MAILBOX_API_PREFIX}/forwardings`,
@@ -423,7 +424,7 @@ export async function handleListForwardings(params: ListForwardingsParams) {
 
 export async function handleGetForwarding(params: GetForwardingParams) {
 	try {
-		const response = await getClient().fetch<Forwarding>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
 			method: "GET",
 			path: `${MAILBOX_API_PREFIX}/forwardings/${params.forwardingId}`,
 		});
@@ -435,7 +436,7 @@ export async function handleGetForwarding(params: GetForwardingParams) {
 
 export async function handleUpdateForwarding(params: UpdateForwardingParams) {
 	try {
-		const response = await getClient().fetch<Forwarding>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
 			method: "PATCH",
 			path: `${MAILBOX_API_PREFIX}/forwardings/${params.forwardingId}`,
 			body: JSON.stringify({ email: params.email }),
@@ -449,7 +450,7 @@ export async function handleUpdateForwarding(params: UpdateForwardingParams) {
 
 export async function handleDeleteForwarding(params: DeleteForwardingParams) {
 	try {
-		const response = await getClient().fetch<Forwarding>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<Forwarding>({
 			method: "DELETE",
 			path: `${MAILBOX_API_PREFIX}/forwardings/${params.forwardingId}`,
 		});
@@ -461,7 +462,7 @@ export async function handleDeleteForwarding(params: DeleteForwardingParams) {
 
 export async function handleGetMailboxForwarding(params: GetMailboxForwardingParams) {
 	try {
-		const response = await getClient().fetch<MailboxForwarding>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<MailboxForwarding>({
 			method: "GET",
 			path: `${MAILBOX_API_PREFIX}/mailboxes/${params.mailboxId}/forwarding`,
 		});
@@ -480,7 +481,7 @@ export async function handleUpdateMailboxForwarding(params: UpdateMailboxForward
 		});
 	}
 	try {
-		const response = await getClient().fetch<MailboxForwarding>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<MailboxForwarding>({
 			method: "PATCH",
 			path: `${MAILBOX_API_PREFIX}/mailboxes/${params.mailboxId}/forwarding`,
 			body: JSON.stringify({ enabled: params.enabled, keep_copy: params.keepCopy }),

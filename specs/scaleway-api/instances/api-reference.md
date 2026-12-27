@@ -164,8 +164,9 @@ Instances supports 24 operations, including these four dedicated pool operations
 These operations use `https://api.scaleway.com/instance/v2alpha1/zones/{zone}`, the same
 authentication and error mapping as above, and a required zone. Pool IDs and organization IDs
 are UUIDs in the MCP inputs. Both lists accept optional `page_size` (positive uint32) and
-`page_token` (opaque string). Use the previous `next_page_token` for the next request.
-A null or omitted token ends the list. Responses preserve upstream snake_case fields.
+`page_token` (nonempty opaque string). Use the previous `next_page_token` for the next request.
+A null or omitted token ends the list. An empty string yields `502 invalid_schema`.
+Responses preserve upstream snake_case fields.
 
 ### List dedicated pools
 
@@ -209,7 +210,7 @@ The converted mirror leaves required fields unspecified. The validator accepts
 additional fields and permits omission of other response fields.
 
 - `DedicatedPoolSummary` has string fields `id`, `srn`, `organization_id`, `name`, `zone`,
-  a string array `tags`, and nullable timestamps `created_at` and `updated_at`.
+  a string array `tags`, and nullable RFC 3339 timestamps `created_at` and `updated_at`.
 - `DedicatedPool` adds `physical_hosts` with entries `{ id: string }`.
 - `DedicatedPoolServerType` has strings `name` and `sku`, uint32 `vcpu_count`, `gpu_count`
   and `slots_available`, uint64 `memory`, boolean `end_of_service`, and the SDK enums

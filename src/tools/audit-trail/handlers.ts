@@ -7,6 +7,7 @@ import {
 	mapScalewayError,
 } from "../../shared/errors.js";
 import { buildPaginatedResponse } from "../../shared/pagination.js";
+import { loadSdkConfig } from "../../shared/request-defaults.js";
 import { upstreamFailureMessage } from "../../shared/response-validation.js";
 import type {
 	CreateAuditTrailExportJobParams,
@@ -207,7 +208,7 @@ export async function handleListAuditTrailCustomAlertRuleFields(
 	params: ListAuditTrailCustomAlertRuleFieldsParams,
 ) {
 	try {
-		const response = await getClient().fetch<unknown>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
 			method: "GET",
 			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/custom-alert-rule-fields`,
 			urlParams: urlParams(["organization_id", params.organizationId]),
@@ -222,7 +223,7 @@ export async function handleGetAuditTrailCustomAlertRule(
 	params: GetAuditTrailCustomAlertRuleParams,
 ) {
 	try {
-		const response = await getClient().fetch<unknown>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
 			method: "GET",
 			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/custom-alert-rules/${params.customAlertRuleId}`,
 		});
@@ -234,7 +235,7 @@ export async function handleGetAuditTrailCustomAlertRule(
 
 export async function handleGetAuditTrail(params: GetAuditTrailParams) {
 	try {
-		const response = await getClient().fetch<unknown>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
 			method: "GET",
 			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/trails/${params.organizationId}`,
 		});
@@ -246,7 +247,7 @@ export async function handleGetAuditTrail(params: GetAuditTrailParams) {
 
 export async function handleUpdateAuditTrail(params: UpdateAuditTrailParams) {
 	try {
-		const response = await getClient().fetch<unknown>({
+		const response = await createScalewayClient(loadSdkConfig()).fetch<unknown>({
 			method: "PATCH",
 			path: `${AUDIT_TRAIL_API_PREFIX}/${params.region}/trails/${params.organizationId}`,
 			body: JSON.stringify({

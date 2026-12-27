@@ -9,7 +9,9 @@ export type Locality = z.infer<typeof Locality>;
 const dateTime = z.string().datetime({ offset: true });
 export const Rfc3339Timestamp = z
 	.string()
-	.regex(/T[0-9]{2}:[0-9]{2}:[0-9]{2}(?:\.[0-9]+)?(?:Z|[+-](?:[01][0-9]|2[0-3]):[0-5][0-9])$/i)
+	.regex(
+		/^\d{4}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\d|3[01])[Tt](?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d+)?(?:[Zz]|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/,
+	)
 	.refine((value) => dateTime.safeParse(value.toUpperCase()).success);
 
 export const PaginationParams = z.object({

@@ -76,17 +76,23 @@ export function registerBillingTools(server: McpServer): void {
 		},
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_billing_list_discount_lines",
-		"List discount lines for one Scaleway invoice. Returns each discount origin and value with the invoice line ID it applies to.",
-		ListInvoiceLinesParams.shape,
+		{
+			description:
+				"List discount lines for one Scaleway invoice. Returns each discount origin and value with the invoice line ID it applies to.",
+			inputSchema: ListInvoiceLinesParams,
+		},
 		invoiceLinesCallback("discount-lines"),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_billing_list_invoice_lines",
-		"List invoice lines for one Scaleway invoice. Returns product, resource, quantity, unit price and untaxed value for each line.",
-		ListInvoiceLinesParams.shape,
+		{
+			description:
+				"List invoice lines for one Scaleway invoice. Returns product, resource, quantity, unit price and untaxed value for each line.",
+			inputSchema: ListInvoiceLinesParams,
+		},
 		invoiceLinesCallback("lines"),
 	);
 

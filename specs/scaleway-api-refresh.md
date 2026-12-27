@@ -40,10 +40,14 @@ success response yields a 502 with a validation reason and omits the provider pa
 
 ## Shared safeguards
 
-All 16 new writes keep their full strict Zod objects in gateway and flat
-registration. A misspelled field or an unsupported option such as `dryRun`
-fails before HTTP. The existing raw-shape registrations retain their original
-parsing behavior.
+Gateway and flat registration use strict Zod objects for all 16 new writes and
+the six list reads for invoice lines, discount lines, snapshots, forwardings,
+dedicated pools and pool server types. A misspelled filter or an unsupported
+option such as `dryRun` fails before HTTP.
+
+Missing required credentials or invalid SDK configuration produce a sanitized
+500 with setup guidance before dispatch for Mailbox forwarding, Audit Trail
+and the Containers private endpoint CA.
 
 The new JSON operations use the guarded HTTP path for MCP dispatch. It checks
 the declared route, rejects redirects and validates the response before the
@@ -54,8 +58,13 @@ exercise both input and output handling with the SDK logger enabled.
 
 The new list operations accept `total_count` from 0 through 9007199254740991.
 A larger count produces `502 invalid_schema` before pagination to avoid rounding.
-Contact publication dates, snapshot and custom alert timestamps, and invoice
-line dates accept lowercase `t` and `z`. Numeric offsets require a colon.
+Both dedicated pool lists require a nonempty string for a continuation token.
+An omitted or null token ends pagination. An empty string yields `502 invalid_schema`.
+
+The new RFC 3339 fields accept lowercase `t` and `z`. Numeric offsets require a
+colon. This applies to contact publication dates, invoice lines, snapshot and
+custom alert timestamps, SCIM metadata, Mailbox forwarding, group refreshes,
+server commitments, dedicated pools and Load Balancer attachment responses.
 
 ## Offline checks
 

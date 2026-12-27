@@ -112263,6 +112263,7 @@
 						"properties": {
 							"closed_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"failing_quotas": {
@@ -112279,6 +112280,7 @@
 							},
 							"opened_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"type": {
@@ -112309,6 +112311,7 @@
 						"properties": {
 							"created_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"current_size": {
@@ -112323,10 +112326,12 @@
 							},
 							"last_scale_in_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"last_scale_out_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"load_balancer_configuration": {
@@ -112385,6 +112390,7 @@
 							},
 							"updated_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"srn": {
@@ -115202,6 +115208,7 @@
 							},
 							"created_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"description": {
@@ -115278,6 +115285,7 @@
 							},
 							"updated_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"user_data": {
@@ -115304,7 +115312,8 @@
 							},
 							"scheduled_deletion_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"srn": {
 								"type": "string"
@@ -115632,6 +115641,7 @@
 							},
 							"expires_at": {
 								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$",
 								"type": ["string", "null"]
 							},
 							"id": {
@@ -115804,15 +115814,18 @@
 							},
 							"started_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"renew_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"end_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							}
 						}
 					}
@@ -117304,11 +117317,13 @@
 							},
 							"created_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"updated_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"zone": {
 								"type": "string"
@@ -117345,11 +117360,13 @@
 							},
 							"created_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"updated_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"zone": {
 								"type": "string"
@@ -117471,7 +117488,8 @@
 								}
 							},
 							"next_page_token": {
-								"type": ["string", "null"]
+								"type": ["string", "null"],
+								"minLength": 1
 							},
 							"total_count": {
 								"type": "integer",
@@ -117491,7 +117509,8 @@
 								}
 							},
 							"next_page_token": {
-								"type": ["string", "null"]
+								"type": ["string", "null"],
+								"minLength": 1
 							},
 							"total_count": {
 								"type": "integer",
@@ -118542,11 +118561,13 @@
 							},
 							"created_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"updated_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"region": {
 								"type": ["string", "null"]
@@ -118581,11 +118602,13 @@
 							},
 							"created_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"updated_at": {
 								"type": ["string", "null"],
-								"format": "date-time"
+								"format": "date-time",
+								"pattern": "[Tt]\\d{2}:\\d{2}:\\d{2}(?:\\.\\d+)?(?:[Zz]|[+-](?:[01]\\d|2[0-3]):[0-5]\\d)$"
 							},
 							"region": {
 								"type": ["string", "null"]

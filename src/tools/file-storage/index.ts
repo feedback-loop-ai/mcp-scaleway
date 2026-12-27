@@ -94,10 +94,13 @@ export function registerFileStorageTools(server: McpServer): void {
 		async (params) => handleGetSnapshot(GetSnapshotParams.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_file_storage_list_snapshots",
-		"List regional File Storage snapshots by project or organization with optional file system, snapshot ID, name and tag filters",
-		ListSnapshotsParams.shape,
+		{
+			description:
+				"List regional File Storage snapshots by project or organization with optional file system, snapshot ID, name and tag filters",
+			inputSchema: ListSnapshotsParams,
+		},
 		async (params) => handleListSnapshots(ListSnapshotsParams.parse(params)),
 	);
 

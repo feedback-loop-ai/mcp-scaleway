@@ -177,10 +177,13 @@ export function registerMailboxTools(server: McpServer): void {
 		handleCreateForwarding,
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_mailbox_list_forwardings",
-		"List forwarding destinations by project or organization, optionally filtered by mailbox and status",
-		ListForwardingsParams.shape,
+		{
+			description:
+				"List forwarding destinations by project or organization, optionally filtered by mailbox and status",
+			inputSchema: ListForwardingsParams,
+		},
 		async (params) => handleListForwardings(ListForwardingsParams.parse(params)),
 	);
 

@@ -55,10 +55,13 @@ import {
 export function registerInstancesTools(server: McpServer): void {
 	// ── Dedicated pools (v2alpha1) ──
 
-	server.tool(
+	server.registerTool(
 		"scaleway_instances_list_dedicated_pools",
-		"List dedicated pools for an organization in a zone. For example, sort by updated_at_desc and pass next_page_token as page_token to find the next pool.",
-		ListDedicatedPoolsInput.shape,
+		{
+			description:
+				"List dedicated pools for an organization in a zone. For example, sort by updated_at_desc and pass next_page_token as page_token to find the next pool.",
+			inputSchema: ListDedicatedPoolsInput,
+		},
 		async (params) => handleListDedicatedPools(ListDedicatedPoolsInput.parse(params)),
 	);
 
@@ -69,10 +72,13 @@ export function registerInstancesTools(server: McpServer): void {
 		async (params) => handleGetDedicatedPool(GetDedicatedPoolInput.parse(params)),
 	);
 
-	server.tool(
+	server.registerTool(
 		"scaleway_instances_list_dedicated_pool_server_types",
-		"List server types and available slots in a dedicated pool. For example, request page_size 10 and pass next_page_token as page_token to continue.",
-		ListDedicatedPoolServerTypesInput.shape,
+		{
+			description:
+				"List server types and available slots in a dedicated pool. For example, request page_size 10 and pass next_page_token as page_token to continue.",
+			inputSchema: ListDedicatedPoolServerTypesInput,
+		},
 		async (params) =>
 			handleListDedicatedPoolServerTypes(ListDedicatedPoolServerTypesInput.parse(params)),
 	);

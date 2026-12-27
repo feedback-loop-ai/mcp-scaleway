@@ -845,11 +845,11 @@ describe("billing module registration", () => {
 	it("registers all eight billing tools", () => {
 		const server = new McpServer({ name: "test", version: "0.0.1" });
 		const toolSpy = vi.spyOn(server, "tool");
+		const registerSpy = vi.spyOn(server, "registerTool");
 		registerBillingTools(server);
 
-		expect(toolSpy).toHaveBeenCalledTimes(8);
-
-		const toolNames = toolSpy.mock.calls.map((call) => call[0]);
+		const toolNames = [...toolSpy.mock.calls, ...registerSpy.mock.calls].map((call) => call[0]);
+		expect(toolNames).toHaveLength(8);
 		expect(toolNames).toContain("scaleway_billing_list_consumptions");
 		expect(toolNames).toContain("scaleway_billing_list_invoices");
 		expect(toolNames).toContain("scaleway_billing_list_invoice_lines");

@@ -177,7 +177,7 @@ export const ListSnapshotsParams = PaginationParams.extend({
 	name: z.string().min(1).optional().describe("Filter by snapshot name"),
 	tags: z.array(z.string().min(1)).optional().describe("Match any of these tags"),
 	orderBy: ListFileSystemsOrderBy.optional().describe("Sort order (default created_at_asc)"),
-});
+}).strict();
 export type ListSnapshotsParams = z.infer<typeof ListSnapshotsParams>;
 
 export const GetSnapshotParams = z.object({

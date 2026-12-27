@@ -123,9 +123,10 @@ describe("epic #85 response and setup boundaries", () => {
 	async function invokeBoth(
 		op: string,
 		check: (invoke: () => Promise<Record<string, unknown>>) => Promise<void>,
+		extra: Record<string, unknown> = {},
 	) {
 		const name = `scaleway_${op}`;
-		const params = inputs[name];
+		const params = { ...inputs[name], ...extra };
 		const method = wireCatalog.routes[name][0].method;
 		const client = await connect(createServer({ mode: "both", filters: { tools: [op] } }));
 		try {
@@ -142,6 +143,24 @@ describe("epic #85 response and setup boundaries", () => {
 	}
 
 	it.each([
+		["mailbox_list_forwardings", { organization_id: project }],
+		["file_storage_list_snapshots", { project_id: project }],
+		["instances_list_dedicated_pools", { pageToken: "next" }],
+		["instances_list_dedicated_pool_server_types", { pageToken: "next" }],
+		["billing_list_invoice_lines", { page_size: 10 }],
+		["billing_list_discount_lines", { page_size: 10 }],
+	] as const)("rejects unknown filters before dispatch for %s", async (op, extra) => {
+		await invokeBoth(
+			op,
+			async (invoke) => {
+				expect((await invoke()).isError).toBe(true);
+			},
+			extra,
+		);
+		expect(http).not.toHaveBeenCalled();
+	});
+
+	const setupOperations = [
 		"mailbox_create_forwarding",
 		"mailbox_list_forwardings",
 		"mailbox_get_forwarding",
@@ -154,8 +173,15 @@ describe("epic #85 response and setup boundaries", () => {
 		"audit_trail_get_trail",
 		"audit_trail_update_trail",
 		"containers_get_private_endpoint_ca",
-	])("reports invalid local SDK configuration before dispatch for %s", async (op) => {
-		vi.stubEnv("SCW_DEFAULT_ZONE", diagnostic);
+	];
+	it.each(
+		setupOperations.flatMap((op) =>
+			["SCW_DEFAULT_ZONE", "SCW_ACCESS_KEY", "SCW_SECRET_KEY", "SCW_DEFAULT_PROJECT_ID"].map(
+				(variable) => ({ op, variable }),
+			),
+		),
+	)("reports invalid or missing $variable before dispatch for $op", async ({ op, variable }) => {
+		vi.stubEnv(variable, variable === "SCW_DEFAULT_ZONE" ? diagnostic : undefined);
 		await invokeBoth(op, async (invoke) => {
 			const result = await invoke();
 			const error = {
@@ -200,13 +226,60 @@ describe("epic #85 response and setup boundaries", () => {
 		});
 	});
 
+	it.each([
+		["instances_list_dedicated_pools", "dedicated_pools", { id: project }],
+		["instances_list_dedicated_pool_server_types", "server_types", { name: "test" }],
+	] as const)("requires a usable continuation token for %s", async (op, collection, item) => {
+		await invokeBoth(op, async (invoke) => {
+			const page = { [collection]: [item], total_count: 2 };
+			http.mockResolvedValueOnce(Response.json({ ...page, next_page_token: "" }));
+			const result = await invoke();
+			expect(result.isError).toBe(true);
+			expect(textJson(result).error).toMatchObject({
+				statusCode: 502,
+				message: expect.stringContaining("invalid_schema"),
+			});
+			for (const last of [page, { ...page, next_page_token: null }]) {
+				http.mockResolvedValueOnce(Response.json(last));
+				expect(textJson(await invoke())).toEqual(last);
+			}
+		});
+	});
+
 	const timestamps = ["created_at", "updated_at"];
+	const commitmentDates = ["started_at", "renew_at", "end_at"];
 	it.each([
 		{ op: "file_storage_create_snapshot", fields: timestamps },
 		{ op: "file_storage_update_snapshot", fields: timestamps },
 		{ op: "file_storage_delete_snapshot", fields: timestamps },
 		{ op: "file_storage_get_snapshot", fields: timestamps },
 		{ op: "audit_trail_get_custom_alert_rule", fields: timestamps },
+		{ op: "instances_get_dedicated_pool", fields: timestamps },
+		{ op: "instances_update_dedicated_pool", fields: timestamps },
+		{ op: "lb_attach_ipam_ip", fields: timestamps },
+		{ op: "elastic_metal_update_server_commitment", fields: commitmentDates, nested: "commitment" },
+		{
+			op: "elastic_metal_upgrade_server_commitment",
+			fields: commitmentDates,
+			nested: "commitment",
+		},
+		{
+			op: "autoscaling_refresh_instance_group",
+			fields: ["opened_at", "closed_at"],
+			collection: "open_alerts",
+			model: "scaleway.autoscaling.v1alpha2.Alert",
+		},
+		{ op: "lb_attach_ipam_ip", fields: timestamps, collection: "instances", model: "Instance" },
+		{
+			op: "autoscaling_refresh_instance_group",
+			fields: [...timestamps, "last_scale_in_at", "last_scale_out_at"],
+		},
+		{
+			op: "instances_list_dedicated_pools",
+			fields: timestamps,
+			collection: "dedicated_pools",
+			model: "DedicatedPoolSummary",
+		},
 		{
 			op: "file_storage_list_snapshots",
 			fields: timestamps,
@@ -219,7 +292,7 @@ describe("epic #85 response and setup boundaries", () => {
 			collection: "invoice_lines",
 			model: "scaleway.billing.v2beta1.InvoiceLine",
 		},
-	])("checks RFC 3339 offsets on $op", async ({ op, fields, collection, model }) => {
+	])("checks RFC 3339 offsets on $op", async ({ op, fields, collection, model, nested }) => {
 		const [route] = wireCatalog.routes[`scaleway_${op}`];
 		const contract =
 			wireCatalog.documents[route.area].paths[route.sourcePath][route.method.toLowerCase()];
@@ -227,10 +300,12 @@ describe("epic #85 response and setup boundaries", () => {
 		const body = JSON.parse(fixture.body as string);
 		const item = collection
 			? wireValue(route.area, { $ref: `#/components/schemas/${model}` })
-			: body;
+			: nested
+				? body[nested]
+				: body;
 		if (collection) {
 			body[collection] = [{ ...item }, item];
-			body.total_count = 2;
+			if ("total_count" in body) body.total_count = 2;
 		}
 		await invokeBoth(op, async (invoke) => {
 			for (const field of fields) {

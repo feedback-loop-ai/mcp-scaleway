@@ -393,7 +393,7 @@ export const ListForwardingsParams = PaginationParams.extend({
 	orderBy: ListForwardingsOrderBy.optional().describe(
 		"Order by creation time, update time or destination email",
 	),
-});
+}).strict();
 export type ListForwardingsParams = z.infer<typeof ListForwardingsParams>;
 
 export const GetForwardingParams = z.object({

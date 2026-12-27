@@ -148,7 +148,7 @@ export const ListInvoiceLinesParams = PaginationParams.extend({
 	invoice_id: z.string().uuid().describe("Invoice ID"),
 	page: z.number().int().positive().max(2147483647).default(1).describe("Page number (1-indexed)"),
 	pageSize: z.number().int().min(1).max(1000).default(50).describe("Items per page (1-1000)"),
-});
+}).strict();
 export type ListInvoiceLinesParams = z.infer<typeof ListInvoiceLinesParams>;
 
 export const DownloadInvoiceParams = z.object({

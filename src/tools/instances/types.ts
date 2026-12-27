@@ -8,15 +8,17 @@ const poolPagination = {
 	page_token: z.string().min(1).optional().describe("next_page_token from the previous page"),
 };
 
-export const ListDedicatedPoolsInput = z.object({
-	zone: ScalewayZone,
-	organization_id: z.string().uuid().describe("Organization UUID"),
-	order_by: z
-		.enum(["created_at_desc", "created_at_asc", "updated_at_desc", "updated_at_asc"])
-		.optional()
-		.describe("Sort order (default: created_at_desc)"),
-	...poolPagination,
-});
+export const ListDedicatedPoolsInput = z
+	.object({
+		zone: ScalewayZone,
+		organization_id: z.string().uuid().describe("Organization UUID"),
+		order_by: z
+			.enum(["created_at_desc", "created_at_asc", "updated_at_desc", "updated_at_asc"])
+			.optional()
+			.describe("Sort order (default: created_at_desc)"),
+		...poolPagination,
+	})
+	.strict();
 export type ListDedicatedPoolsInput = z.infer<typeof ListDedicatedPoolsInput>;
 
 export const GetDedicatedPoolInput = z.object({
@@ -25,7 +27,8 @@ export const GetDedicatedPoolInput = z.object({
 });
 export type GetDedicatedPoolInput = z.infer<typeof GetDedicatedPoolInput>;
 
-export const ListDedicatedPoolServerTypesInput = GetDedicatedPoolInput.extend(poolPagination);
+export const ListDedicatedPoolServerTypesInput =
+	GetDedicatedPoolInput.extend(poolPagination).strict();
 export type ListDedicatedPoolServerTypesInput = z.infer<typeof ListDedicatedPoolServerTypesInput>;
 
 export const UpdateDedicatedPoolInput = GetDedicatedPoolInput.extend({
